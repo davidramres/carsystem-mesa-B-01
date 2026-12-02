@@ -194,7 +194,7 @@ def responder(mensajes: list[MensajeChat], productos: list[dict], conocimiento: 
             config=types.GenerateContentConfig(
                 system_instruction=INSTRUCCIONES, response_mime_type="application/json",
                 response_schema=SalidaAsistente, temperature=0.3, max_output_tokens=500,
-                thinking_config=types.ThinkingConfig(thinking_budget=0)),
+                **ai_service.opciones_modelo()),
         )
         salida = r.parsed if isinstance(getattr(r, "parsed", None), SalidaAsistente) else SalidaAsistente.model_validate_json(r.text or "")
         return salida, "gemini"

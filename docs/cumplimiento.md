@@ -8,8 +8,8 @@ Estado al 2026-12-01. ✅ hecho y verificado · 🟡 hecho, falta una acción de
 |---|---|---|---|
 | 1 | Catálogo por marca, línea y año, 12 referencias, precio y existencias (INV-01) | ✅ | Portal; `GET /api/catalogo?marca=&linea=&anio=`; `data/compatibilidad.csv`; prueba `test_catalogo_por_marca_linea_anio` |
 | 2 | Solicitud con nombre, tipo de cliente, canal y Ley 1581 | ✅ | Formulario del portal y registro de cuenta; `test_ley_1581_obligatoria` |
-| 3 | Respuesta automática: precio, vigencia, hora registrada y correo en segundos | 🟡 | Rama A en < 1 s (`evidencias/03_…jpg`). **Falta**: `MAKE_WEBHOOK_URL` real (`docs/make.md`) |
-| 4 | Bandeja del asesor: sin existencias, Gemini da urgencia y borrador y el asesor confirma | 🟡 | Pestaña *Bandeja* (`evidencias/08_bandeja…jpg`). **Falta**: `GEMINI_API_KEY` (sin ella usa reglas de respaldo) |
+| 3 | Respuesta automática: precio, vigencia, hora registrada y correo en segundos | ✅ | Rama A en < 1 s; correo por Make + Gmail en 1 s (`evidencias/03_make_envio_exitoso.jpg`, `docs/make.md`) |
+| 4 | Bandeja del asesor: sin existencias, Gemini da urgencia y borrador y el asesor confirma | ✅ | Pestaña *Bandeja*; Gemini real (`gemini-3.5-flash-lite`) y aviso al vendedor por correo |
 | 5 | Cierre con motivo que descuenta existencias | ✅ | *Respondidas*; transacción atómica; `test_cierre_exige_motivo_y_descuenta_stock` |
 | 6 | Tablero con línea base y metas | 🟡 | `/api/reportes/kpis` + `docs/powerbi.md` + `docs/powerbi_tema.json`. **Falta**: armar y guardar `docs/carsystem.pbix` en Power BI Desktop |
 | 7 | Ocho controles, un solo comando y despliegue documentado | 🟡 | `docs/evidencias/controles.md`, `iniciar.bat` probado desde copia limpia. **Falta**: decidir local o nube en `docs/despliegue.md` |
@@ -53,9 +53,9 @@ Prueba: `tests/test_requisitos.py::test_nueve_indicadores_con_linea_base_y_meta`
 | Oferta de inauguración con vigencia como regla de la API | ✅ | `oferta_pct`, `oferta_inicio`, `oferta_fin` |
 | Punto de reorden (INV-01) | ✅ | *Precios e inventario* |
 | Instrucciones de Gemini versionadas con 8 casos | 🟡 | `data/casos_gemini_v1.csv` (borrador: Contenidos lo revisa) |
-| Precisión de la IA sobre 10 PQR y 3 ataques | 🟡 | `python tools/evaluar_ia.py` → `docs/evaluacion_ia.md`. **Falta**: correrlo con `GEMINI_API_KEY` |
+| Precisión de la IA sobre 10 PQR y 3 ataques | ✅ | Con Gemini real: 9/10 y 3/3 (`docs/evaluacion_ia.md`) |
 | A/B del recordatorio | ✅ | Textos `recordatorio_texto_A/B`; envío automático a los 2 min (jurado) |
-| Escenario −20 % inversión, costo máximo por venta, alerta de ROAS en Make | ✅ / 🟡 | Reporte de campañas + botón de alerta. **Falta**: ruta `alerta_roas` en Make |
+| Escenario −20 % inversión, costo máximo por venta, alerta de ROAS en Make | ✅ | Reporte de campañas + botón de alerta → correo a `CORREO_EQUIPO` por Make |
 | Piezas, plantillas, diagramas en Canva/Figma (sin imágenes de IA) | ⬜ | Enlaces en `docs/negocio.md` |
 | Informe de negocio de 2 páginas con recomendaciones firmadas | ⬜ | `docs/negocio.md` (plantilla) |
 

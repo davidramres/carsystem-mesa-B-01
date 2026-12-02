@@ -24,7 +24,7 @@ Eres el arquitecto principal del MVP **Carsystem 360**. Cada línea de código q
   2. Registra `fecha_solicitud` y `fecha_respuesta` (tiempo de respuesta en segundos) y marca `es_automatica = 1`.
   3. Dispara el webhook de Make de forma asíncrona/rápida (< 2 minutos) y devuelve precio + vigencia al cliente.
 - **Rama B (Sin existencias `stock == 0`):**
-  1. La API consulta a Gemini (`gemini-2.5-flash` vía `google-genai`) con un `system_instruction` blindado contra *prompt injection* para clasificar urgencia y redactar el borrador.
+  1. La API consulta a Gemini (`gemini-3.5-flash-lite` por defecto, configurable con `GEMINI_MODEL`; `gemini-2.5-flash` ya no está disponible para cuentas nuevas) con un `system_instruction` blindado contra *prompt injection* para clasificar urgencia y redactar el borrador.
   2. La cotización queda en estado `pendiente_asesor`. Cuando el asesor la revisa y confirma en el dashboard, se calcula `fecha_respuesta` y se dispara Make.
 - **Cierre de Cotización:**
   - Exige siempre un `motivo_cierre` (obligatorio).

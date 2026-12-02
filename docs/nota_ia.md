@@ -54,4 +54,11 @@ envía nada al cliente** (el asesor confirma) y su salida se valida contra un es
 - **Corrección**: programador en la API cada 20 s con `plazo_recordatorio_minutos` (2 para el jurado), respetando
   autorización, máximo 2 y vigencia. Prueba: `test_recordatorio_automatico_respeta_plazo_maximo_y_autorizacion`.
 
+### 7. Modelo de Gemini retirado
+- **Qué pasó**: el plan (generado con IA) fijaba `gemini-2.5-flash`. Con la clave real del equipo, Google respondió
+  404: "no longer available to new users". La app no se caía (usaba el respaldo por reglas), pero la IA real no corría.
+- **Cómo se detectó**: al poner la clave en `.env` y probar una llamada aislada que mostraba el error sin la clave.
+- **Corrección**: modelo por defecto `gemini-3.5-flash-lite` (recomendado por Google, ~1 s), configurable con
+  `GEMINI_MODEL`; el parámetro de razonamiento solo se envía a la familia 2.5, que es la única que lo acepta.
+
 > El equipo debe añadir aquí cualquier otro error que detecte durante la jornada (con fecha y commit).

@@ -1,5 +1,25 @@
 # Escenario de Make (correos y avisos)
 
+## Escenario en funcionamiento (2026-12-01)
+
+**"Carsystem 360 - correos y avisos"** (Make, región us2, escenario 7269974), activo con disparo **inmediato**:
+
+```
+Webhooks · Custom webhook "Carsystem 360 - correos"  →  filtro "Solo si hay destinatario" (correo_para existe)  →  Gmail · Send an email
+                                                                                                                    A: {{1.correo_para}}
+                                                                                                                    Asunto: {{1.asunto}}
+                                                                                                                    Contenido (HTML): {{1.cuerpo_html}}
+```
+
+La API arma el correo completo (`src/services/make_service.py::componer_correo`): destinatario, asunto y cuerpo HTML
+con los textos del cliente escapados. Así Make no tiene lógica y cada tipo de evento sale bien sin rutas. Los avisos
+internos (`aviso_asesor`, `alerta_roas`) van a `CORREO_EQUIPO` del `.env`.
+
+Prueba real: cotización W00002 (Rama A) → API `enviado HTTP 200` → Make **Éxito** en 1 s, 2 operaciones
+(`evidencias/03_make_envio_exitoso.jpg`). La conexión de Gmail vence el 30-may-2027 (reautorizar en Make).
+
+## Referencia
+
 La API envía **un solo webhook** con un campo `tipo`. En Make: *Webhooks → Custom webhook* (disparo inmediato) →
 *Router* con una ruta por `tipo` → módulo de correo (Gmail / Email). Copie la URL del webhook en `.env` como
 `MAKE_WEBHOOK_URL` (solo HTTPS) y reinicie la API. Sin URL, los envíos quedan registrados como `simulado` en la tabla
