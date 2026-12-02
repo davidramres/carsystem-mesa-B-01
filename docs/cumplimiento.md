@@ -67,7 +67,7 @@ Prueba: `tests/test_requisitos.py::test_nueve_indicadores_con_linea_base_y_meta`
 | README con instrucciones de prueba, scripts, carpeta docs | ✅ |
 | `integrantes.txt` con integrantes y URL del MVP, la API y el repositorio | ✅ (actualizar si se publica) |
 | `docs/`: .pbix, evidencias, aportes, nota de IA, despliegue, negocio | 🟡 falta `.pbix`; aportes y negocio por completar |
-| Un solo comando desde copia limpia | ✅ `iniciar.bat` probado el 2026-12-01 · 🟡 `docker compose up --build` pendiente de probar en un equipo con Docker |
+| Un solo comando desde copia limpia | ✅ `iniciar.bat` y ✅ `docker compose up --build`, ambos probados el 2026-12-01 |
 | Tabla de aportes contrastable con commits de cada integrante | ⬜ cada integrante debe hacer sus commits |
 | Usuario de prueba por rol en el formulario docente, nunca en el repo | ⬜ |
 

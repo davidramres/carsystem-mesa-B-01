@@ -24,6 +24,21 @@
   de ejemplo); doble factor en la cuenta de la plataforma y alerta de presupuesto.
 - Tras la calificación: retirar la publicación y revocar `GEMINI_API_KEY` y el webhook de Make.
 
+## Verificación con Docker (2026-12-01, Docker 29.10.1 · Compose v5.8.1)
+
+| Prueba | Resultado |
+|---|---|
+| `docker compose up --build -d` | Imagen `carsystem-mesa-b01` (≈272 MB) construida; contenedor **healthy** |
+| Carga inicial | 12 referencias, 26 compatibilidades, 6 campañas (incluida LAN-01), 96 históricas, 44 ventas, 10 PQR, 12 preguntas, 2 usuarios |
+| Seguridad del contenedor | Corre como usuario `carsystem` (sin privilegios); la imagen no contiene `.env` ni ninguna `.db` |
+| Flujo | Catálogo Mazda 2018 → FR-101; cotización Rama A con reglas; vendedor cambia precio → 403; gerencia ve RFM → 200; asistente sugiere solo FR-101 |
+| Persistencia | `docker compose down` + `up -d`: la cotización, el ajuste de existencias y la auditoría siguen (los CSV no se recargan) |
+| Seguimiento automático | El recordatorio salió solo a los 2 minutos dentro del contenedor (`recordatorio_automatico` en auditoría) |
+| Portal | `evidencias/docker_portal_en_contenedor.jpg`, sin errores en consola |
+
+Comandos útiles: `docker compose logs -f` (registros) · `docker compose down` (detener, conserva datos) ·
+`docker compose down -v` (borra también la base para empezar de cero).
+
 ## Los 8 controles y su evidencia
 
 | # | Control | Dónde está | Cómo se verifica |
