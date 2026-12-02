@@ -2,7 +2,7 @@
 
 Se usó Claude Code (Anthropic) para generar la estructura del repositorio, el código de la API, el frontend, las
 pruebas y la documentación técnica; y Gemini 2.5 Flash dentro del producto (urgencia y borrador de la bandeja).
-Todo el código fue revisado por el equipo y está cubierto por pruebas automáticas.
+El tema visual de Power BI (`docs/powerbi_tema.json`) se generó con Gemini. Todo el código fue revisado por el equipo y está cubierto por pruebas automáticas.
 
 En el producto, la IA **no fija precios** (los calcula `src/services/precios.py` con reglas y margen mínimo), **no
 envía nada al cliente** (el asesor confirma) y su salida se valida contra un esquema y se limpia de cifras de dinero.
@@ -46,5 +46,12 @@ envía nada al cliente** (el asesor confirma) y su salida se valida contra un es
   las de ese mismo segundo, porque la fecha de la cuenta se guardaba sin milisegundos.
 - **Cómo se detectó**: prueba `test_cuenta_sobre_correo_anonimo_no_muestra_historial_previo`.
 - **Corrección**: fecha de creación con milisegundos y comparación estricta.
+
+### 6. Seguimiento que no cumplía el plazo de la guía
+- **Qué pasó**: la primera versión solo tenía recordatorio manual; la guía pide que la API avise a Make y que, para la
+  prueba del jurado, el plazo baje a 2 minutos.
+- **Cómo se detectó**: al contrastar el proyecto requisito por requisito con la guía (`docs/cumplimiento.md`).
+- **Corrección**: programador en la API cada 20 s con `plazo_recordatorio_minutos` (2 para el jurado), respetando
+  autorización, máximo 2 y vigencia. Prueba: `test_recordatorio_automatico_respeta_plazo_maximo_y_autorizacion`.
 
 > El equipo debe añadir aquí cualquier otro error que detecte durante la jornada (con fecha y commit).

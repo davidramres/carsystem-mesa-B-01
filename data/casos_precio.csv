@@ -1,0 +1,6 @@
+caso,sku,segmento,cantidad,fecha,margen_minimo,precio_unitario_esperado,descripcion
+1,FI-601,particular,1,2027-01-15,,59000,Particular sin oferta vigente: paga precio de lista
+2,FR-101,taller_recurrente,4,2026-12-10,,112000,Taller recurrente + volumen (4 u.) + oferta de inauguración: 12.5 % de descuento
+3,EL-402,taller_recurrente,4,2026-12-10,,662700,Alternador (margen de lista 28 %): con descuentos caería bajo el 25 % y se ajusta al piso
+4,EL-401,taller_credito,1,2026-12-10,,369400,Batería a crédito con oferta: queda en el piso de margen
+5,SU-302,particular,1,2027-01-15,0.40,103400,Margen mínimo de 40 %: nunca se vende por debajo aunque supere la lista

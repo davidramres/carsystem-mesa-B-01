@@ -4,6 +4,8 @@ La API es la única puerta a SQLite: el frontend solo llama a /api/*.
 """
 from __future__ import annotations
 
+import asyncio
+import logging
 import math
 import os
 import re
@@ -37,12 +39,28 @@ from .services.make_service import enviar_evento
 from .services.precios import calcular_precio, piso_por_margen, validar_margen, vigencia
 
 STATIC = Path(__file__).resolve().parent / "static"
+log = logging.getLogger("carsystem")
+
+
+async def _programador_recordatorios():
+    """Cada 20 s envía por Make los recordatorios que ya cumplieron el plazo (parámetro plazo_recordatorio_minutos)."""
+    while True:
+        try:
+            await asyncio.to_thread(procesar_recordatorios_automaticos)
+        except Exception as e:  # el programador nunca debe tumbar la API
+            log.warning("Programador de recordatorios: %s", type(e).__name__)
+        await asyncio.sleep(20)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    tarea = None
+    if os.getenv("CARSYSTEM_PROGRAMADOR", "1") != "0":
+        tarea = asyncio.create_task(_programador_recordatorios())
     yield
+    if tarea:
+        tarea.cancel()
 
 
 app = FastAPI(
@@ -151,8 +169,15 @@ def _upsert_cliente(con: sqlite3.Connection, sol: SolicitudCotizacion) -> str:
     return cliente_id
 
 
-def _enlace_baja(request: Request, cliente_id: str) -> str:
-    return str(request.base_url) + "api/seguimiento/baja?t=" + crear_token_baja(cliente_id)
+def _url_base(request: Request | None) -> str:
+    configurada = (os.getenv("PUBLIC_BASE_URL") or "").strip()
+    if configurada:
+        return configurada.rstrip("/") + "/"
+    return str(request.base_url) if request is not None else "http://localhost:8000/"
+
+
+def _enlace_baja(request: Request | None, cliente_id: str) -> str:
+    return _url_base(request) + "api/seguimiento/baja?t=" + crear_token_baja(cliente_id)
 
 
 # ---------------------------------------------------------------- públicos
@@ -488,17 +513,61 @@ def enviar_recordatorio(cot_id: int, request: Request, bg: BackgroundTasks, usua
                            (cot_id,)).fetchone()[0]
     if enviados >= maximo:
         raise HTTPException(409, f"Ya se enviaron {enviados} recordatorios (máximo {maximo})")
+    _enviar_recordatorio(con, cot, params, enviados + 1, maximo, usuario["id"], request)
+    return {"ok": True, "enviados": enviados + 1, "maximo": maximo}
+
+
+def _enviar_recordatorio(con: sqlite3.Connection, cot: sqlite3.Row, params: dict, numero: int, maximo: int,
+                         usuario_id: int | None, request: Request | None) -> None:
     plantilla = params.get(f"recordatorio_texto_{cot['version_ab']}", "")
     texto = (plantilla.replace("{codigo}", cot["codigo"]).replace("{producto}", cot["producto"])
              .replace("{vigencia}", fmt_fecha(cot["vigencia_hasta"])))
     with con:
-        registrar_auditoria(con, usuario["id"], "recordatorio",
-                            f"{cot['codigo']}: recordatorio {enviados + 1}/{maximo} versión {cot['version_ab']}")
+        registrar_auditoria(con, usuario_id, "recordatorio" if usuario_id else "recordatorio_automatico",
+                            f"{cot['codigo']}: recordatorio {numero}/{maximo} versión {cot['version_ab']}")
     payload = {"codigo": cot["codigo"], "cliente_nombre": cot["cliente_nombre"], "cliente_correo": cot["cliente_correo"],
-               "mensaje": texto, "version_ab": cot["version_ab"], "enlace_baja": _enlace_baja(request, cot["cliente_id"])}
-    # Se registra de inmediato para que el conteo del máximo no dependa del envío en segundo plano.
-    enviar_evento("recordatorio", payload, cot_id, cot["version_ab"])
-    return {"ok": True, "enviados": enviados + 1, "maximo": maximo}
+               "producto": cot["producto"], "total": cot["total"], "vigencia_hasta": fmt_fecha(cot["vigencia_hasta"]),
+               "mensaje": texto, "version_ab": cot["version_ab"], "numero": numero, "maximo": maximo,
+               "automatico": usuario_id is None, "enlace_baja": _enlace_baja(request, cot["cliente_id"])}
+    # Se registra de inmediato para que el conteo del máximo no dependa de un envío en segundo plano.
+    enviar_evento("recordatorio", payload, cot["id"], cot["version_ab"])
+
+
+def procesar_recordatorios_automaticos() -> int:
+    """Seguimiento automático: la API avisa a Make cuando una cotización respondida y abierta cumple el plazo
+    (desde la respuesta o el último recordatorio), si el cliente lo autorizó y sin pasar del máximo.
+    Para la prueba del jurado el plazo es 2 minutos (parámetro plazo_recordatorio_minutos)."""
+    con = conectar()
+    try:
+        params = cargar_params(con)
+        if params.get("recordatorio_automatico", "1") != "1":
+            return 0
+        plazo = float(params.get("plazo_recordatorio_minutos", 2))
+        maximo = int(params.get("max_mensajes_seguimiento", 2))
+        momento = ahora()
+        candidatas = con.execute(
+            """SELECT c.id, COUNT(m.id) AS enviados, MAX(m.timestamp) AS ultimo
+               FROM cotizaciones c
+               JOIN clientes cl ON cl.cliente_id = c.cliente_id
+               LEFT JOIN mensajes m ON m.cotizacion_id = c.id AND m.tipo = 'recordatorio'
+               WHERE c.estado IN ('respondida_auto', 'respondida_asesor') AND cl.autoriza_seguimiento = 1
+                 AND c.vigencia_hasta IS NOT NULL
+               GROUP BY c.id HAVING COUNT(m.id) < ?""",
+            (maximo,),
+        ).fetchall()
+        enviados = 0
+        for c in candidatas:
+            cot = _cotizacion(con, c["id"])
+            if datetime.fromisoformat(cot["vigencia_hasta"]) < momento:
+                continue
+            desde = datetime.fromisoformat(c["ultimo"] or cot["fecha_respuesta"])
+            if (momento - desde).total_seconds() / 60 < plazo:
+                continue
+            _enviar_recordatorio(con, cot, params, c["enviados"] + 1, maximo, None, None)
+            enviados += 1
+        return enviados
+    finally:
+        con.close()
 
 
 @app.get("/api/asesor/base-conocimiento", tags=["asesor"])
@@ -554,8 +623,13 @@ def ajustar_stock(sku: str, datos: StockIn, usuario: dict = Depends(solo_gerenci
 
 _PARAM_FRACCION = {"margen_minimo", "desc_taller_recurrente", "desc_taller_credito", "desc_particular",
                    "desc_volumen", "descuento_max_total", "oferta_pct", "meta_tasa_cierre",
-                   "meta_pct_automaticas", "meta_pct_con_canal"}
-_PARAM_ENTERO = {"volumen_min_unidades", "vigencia_horas", "max_mensajes_seguimiento"}
+                   "meta_pct_automaticas", "meta_pct_con_canal", "meta_conversion_segmento", "meta_conversion_ab"}
+# clave -> (mínimo, máximo)
+_PARAM_ENTERO = {"volumen_min_unidades": (1, 1000), "vigencia_horas": (1, 720), "max_mensajes_seguimiento": (0, 2),
+                 "recordatorio_automatico": (0, 1), "plazo_recordatorio_minutos": (1, 10080),
+                 "meta_recuperadas": (0, 100000), "meta_ventas_cruzadas": (0, 100000),
+                 "costo_maximo_por_venta": (0, 100_000_000)}
+_PARAM_DECIMAL = {"meta_mediana_horas", "roas_minimo"}
 _PARAM_FECHA = {"oferta_inicio", "oferta_fin"}
 
 
@@ -570,16 +644,17 @@ def _validar_parametro(clave: str, valor: str) -> str:
             return str(v)
         if clave in _PARAM_ENTERO:
             v = int(valor)
-            if not 0 <= v <= 1000 or (clave == "max_mensajes_seguimiento" and v > 2):
+            minimo, maximo = _PARAM_ENTERO[clave]
+            if not minimo <= v <= maximo:
                 raise ValueError
             return str(v)
-        if clave in _PARAM_FECHA:
-            return date.fromisoformat(valor).isoformat()
-        if clave == "meta_mediana_horas":
+        if clave in _PARAM_DECIMAL:
             v = float(valor)
             if v < 0:
                 raise ValueError
             return str(v)
+        if clave in _PARAM_FECHA:
+            return date.fromisoformat(valor).isoformat()
     except ValueError:
         raise HTTPException(422, f"Valor inválido para {clave}")
     return valor
@@ -740,55 +815,96 @@ def _indicadores(regs: list[dict]) -> dict:
 
 @app.get("/api/reportes/resumen", tags=["reportes"])
 def reporte_resumen(request: Request, con: sqlite3.Connection = Depends(get_db)):
+    """Los 9 indicadores frente a su línea base y su meta."""
     _verificar_token_reporte(request)
     regs = _registros_kpi(con)
     params = cargar_params(con)
     hist = [r for r in regs if r["origen"] == "historico"]
     mvp = [r for r in regs if r["origen"] == "mvp"]
+    meta_seg = float(params.get("meta_conversion_segmento", 0.5))
 
     por_segmento = {}
     for seg in sorted({r["segmento"] for r in regs if r["segmento"]}):
         cerr = [r for r in regs if r["segmento"] == seg and r["cerrada"]]
-        por_segmento[seg] = {"cerradas": len(cerr), "conversion": _tasa(sum(r["estado"] == "Ganada" for r in cerr), len(cerr))}
+        ganadas = [r for r in cerr if r["estado"] == "Ganada"]
+        conv = _tasa(len(ganadas), len(cerr))
+        por_segmento[seg] = {
+            "cerradas": len(cerr), "conversion": conv,
+            "conversion_linea_base": _tasa(sum(r["estado"] == "Ganada" for r in cerr if r["origen"] == "historico"),
+                                           sum(1 for r in cerr if r["origen"] == "historico")),
+            "valor_ventas_cop": sum(r["valor_cop"] or 0 for r in ganadas),
+            "meta": meta_seg, "cumple_meta": conv is not None and conv >= meta_seg,
+        }
 
     por_version = {}
     for v in ("A", "B"):
         con_rec = [r for r in mvp if r["version_ab"] == v and r["recordatorios"] > 0]
-        por_version[v] = {"con_recordatorio": len(con_rec),
-                          "convertidas": sum(r["estado"] == "Ganada" for r in con_rec),
-                          "conversion": _tasa(sum(r["estado"] == "Ganada" for r in con_rec), len(con_rec))}
+        cerradas = [r for r in con_rec if r["cerrada"]]
+        por_version[v] = {"con_recordatorio": len(con_rec), "cerradas": len(cerradas),
+                          "convertidas": sum(r["estado"] == "Ganada" for r in cerradas),
+                          "conversion": _tasa(sum(r["estado"] == "Ganada" for r in cerradas), len(cerradas))}
+    conv_ab = {v: d["conversion"] for v, d in por_version.items() if d["conversion"] is not None}
+    ganadora = max(conv_ab, key=conv_ab.get) if len(conv_ab) == 2 and conv_ab["A"] != conv_ab["B"] else None
 
+    metas = {k: float(params[k]) for k in params if k.startswith("meta_")}
+    metas["roas_minimo"] = float(params.get("roas_minimo", 2))
+    metas["costo_maximo_por_venta"] = float(params.get("costo_maximo_por_venta", 0))
     return {
         "linea_base": _indicadores(hist),
         "mvp": _indicadores(mvp),
         "total": _indicadores(regs),
         "conversion_por_segmento": por_segmento,
         "conversion_por_version_ab": por_version,
+        "version_ab_ganadora": ganadora,
         "roas_por_campana": reporte_campanas(request, con),
-        "metas": {k: float(params[k]) for k in params if k.startswith("meta_")},
+        "metas": metas,
     }
 
 
 @app.get("/api/reportes/campanas", tags=["reportes"])
 def reporte_campanas(request: Request, con: sqlite3.Connection = Depends(get_db)):
+    """ROAS y costo por venta por campaña (expediente + ventas del MVP), escenario con 20 % menos de inversión."""
     _verificar_token_reporte(request)
-    mvp = {r["campana_id"]: (r["n"], r["valor"]) for r in con.execute(
-        """SELECT c.campana_id, COUNT(*) AS n, COALESCE(SUM(v.valor_cop), 0) AS valor
+    params = cargar_params(con)
+    umbral = float(params.get("roas_minimo", 2))
+    costo_max = float(params.get("costo_maximo_por_venta", 0))
+    mvp = {r["campana_id"]: (r["n"], r["ventas"], r["valor"]) for r in con.execute(
+        """SELECT c.campana_id, COUNT(*) AS n, COUNT(v.venta_id) AS ventas, COALESCE(SUM(v.valor_cop), 0) AS valor
            FROM cotizaciones c LEFT JOIN ventas v ON v.cotizacion_id = c.codigo
            WHERE c.campana_id IS NOT NULL GROUP BY c.campana_id""")}
     salida = []
     for c in con.execute("SELECT * FROM campanas ORDER BY campana_id"):
-        n_mvp, valor_mvp = mvp.get(c["campana_id"], (0, 0))
-        ventas = c["valor_ventas_con_origen_cop"] or 0
+        n_mvp, ventas_mvp, valor_mvp = mvp.get(c["campana_id"], (0, 0, 0))
+        valor = (c["valor_ventas_con_origen_cop"] or 0) + valor_mvp
+        n_ventas = (c["ventas_con_origen"] or 0) + ventas_mvp
         inv = c["inversion_cop"] or 0
+        roas = round(valor / inv, 2) if inv else None
+        costo_venta = round(inv / n_ventas) if inv and n_ventas else None
+        inv_20 = round(inv * 0.8)
         salida.append({
             "campana_id": c["campana_id"], "nombre": c["nombre"], "canal": c["canal"], "inversion_cop": inv,
-            "ventas_con_origen": c["ventas_con_origen"], "valor_ventas_cop": ventas,
-            "roas": round(ventas / inv, 2) if inv else None,
-            "costo_por_venta": round(inv / c["ventas_con_origen"]) if inv and c["ventas_con_origen"] else None,
+            "ventas_con_origen": n_ventas, "valor_ventas_cop": valor,
+            "roas": roas, "roas_minimo": umbral, "alerta_roas": roas is not None and roas < umbral,
+            "costo_por_venta": costo_venta, "costo_maximo_por_venta": costo_max or None,
+            "supera_costo_maximo": bool(costo_max and costo_venta and costo_venta > costo_max),
+            # Escenario -20 %: rango entre "las ventas se mantienen" y "las ventas caen en la misma proporción".
+            "escenario_menos_20_inversion": inv_20,
+            "escenario_roas_si_ventas_se_mantienen": round(valor / inv_20, 2) if inv_20 else None,
+            "escenario_roas_si_ventas_caen_20": roas,
+            "escenario_ahorro_cop": inv - inv_20,
             "cotizaciones_mvp": n_mvp, "valor_ventas_mvp_cop": valor_mvp,
         })
     return salida
+
+
+@app.post("/api/admin/alertas/roas", tags=["gerencia"])
+def alertar_roas(request: Request, usuario: dict = Depends(solo_gerencia), con: sqlite3.Connection = Depends(get_db)):
+    """Envía a Make las campañas con ROAS bajo el umbral (Make decide a quién avisar)."""
+    bajas = [c for c in reporte_campanas(request, con) if c["alerta_roas"]]
+    estado = enviar_evento("alerta_roas", {"campanas": bajas, "roas_minimo": float(cargar_params(con).get("roas_minimo", 2))})
+    with con:
+        registrar_auditoria(con, usuario["id"], "alerta_roas", f"{len(bajas)} campaña(s) bajo el umbral; envío {estado}")
+    return {"campanas_en_alerta": bajas, "envio": estado}
 
 
 # ---------------------------------------------------------------- CRM y portal del cliente

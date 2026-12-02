@@ -18,6 +18,7 @@ os.environ.update({
     "GEMINI_API_KEY": "",
     "MAKE_WEBHOOK_URL": "",
     "REPORTES_TOKEN": "",
+    "CARSYSTEM_PROGRAMADOR": "0",
 })
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 

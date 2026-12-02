@@ -84,3 +84,8 @@ Vertical única: **reducir el tiempo de respuesta en la venta**. Entrega dentro 
 - CRM: `src/crm.py` (ficha 360, pipeline, tareas, actividades). La etapa de relación y la recompra se calculan desde `ventas`; no se guardan.
 - Columnas nuevas en bases existentes: lista `MIGRACIONES` en `src/database.py`.
 - Asistente del portal: `src/asistente.py` + `src/static/asistente.js`. Decisión del equipo (2026-12-01): asistente que cumple el control 8 — la IA no da precios ni cierra ventas; existencias y compatibilidad vienen de `buscar_productos` (base), no de la IA. No convertirlo en un chatbot que venda solo.
+- Seguimiento automático: `procesar_recordatorios_automaticos` (main.py) cada 20 s; `plazo_recordatorio_minutos` = 2 para el jurado. En pruebas se desactiva con `CARSYSTEM_PROGRAMADOR=0`.
+- Negocio edita CSV, no código: `casos_precio.csv` (pruebas), `casos_gemini_v1.csv` (8 casos), `evaluacion_ia.csv` (etiquetas de las 10 PQR), `campanas_equipo.csv`, `base_conocimiento.csv`, `parametros.csv`.
+- Estado de cada requisito de la guía: `docs/cumplimiento.md` (mantenerlo al día).
+- En esta máquina, para ejecutar scripts de la carpeta actual en cmd usar `.\iniciar.bat`.
+- Decisión del equipo (2026-12-01): Docker y el asistente son parte del proyecto, no opcionales. Mantener `iniciar.bat` funcionando también (rúbrica: un comando desde copia limpia). Docker: un solo proceso uvicorn (sin `--workers`) para no duplicar el programador de recordatorios.

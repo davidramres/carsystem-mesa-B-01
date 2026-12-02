@@ -1,0 +1,82 @@
+# Matriz de cumplimiento — guía "Bootcamp 2 Carsystem 360, nivel alto"
+
+Estado al 2026-12-01. ✅ hecho y verificado · 🟡 hecho, falta una acción del equipo · ⬜ solo lo puede hacer el equipo.
+
+## Ocho componentes obligatorios
+
+| # | Requisito | Estado | Dónde / evidencia |
+|---|---|---|---|
+| 1 | Catálogo por marca, línea y año, 12 referencias, precio y existencias (INV-01) | ✅ | Portal; `GET /api/catalogo?marca=&linea=&anio=`; `data/compatibilidad.csv`; prueba `test_catalogo_por_marca_linea_anio` |
+| 2 | Solicitud con nombre, tipo de cliente, canal y Ley 1581 | ✅ | Formulario del portal y registro de cuenta; `test_ley_1581_obligatoria` |
+| 3 | Respuesta automática: precio, vigencia, hora registrada y correo en segundos | 🟡 | Rama A en < 1 s (`evidencias/03_…jpg`). **Falta**: `MAKE_WEBHOOK_URL` real (`docs/make.md`) |
+| 4 | Bandeja del asesor: sin existencias, Gemini da urgencia y borrador y el asesor confirma | 🟡 | Pestaña *Bandeja* (`evidencias/08_bandeja…jpg`). **Falta**: `GEMINI_API_KEY` (sin ella usa reglas de respaldo) |
+| 5 | Cierre con motivo que descuenta existencias | ✅ | *Respondidas*; transacción atómica; `test_cierre_exige_motivo_y_descuenta_stock` |
+| 6 | Tablero con línea base y metas | 🟡 | `/api/reportes/kpis` + `docs/powerbi.md` + `docs/powerbi_tema.json`. **Falta**: armar y guardar `docs/carsystem.pbix` en Power BI Desktop |
+| 7 | Ocho controles, un solo comando y despliegue documentado | 🟡 | `docs/evidencias/controles.md`, `iniciar.bat` probado desde copia limpia. **Falta**: decidir local o nube en `docs/despliegue.md` |
+| 8 | Relacionamiento (frente de negocio) | ✅ | CRM (ficha 360, recorrido por segmento, tareas, pipeline), seguimiento A/B automático, RFM |
+
+## Nueve indicadores (línea base → meta)
+
+| Indicador | Línea base | Meta (parámetro editable) | Dónde |
+|---|---|---|---|
+| Tiempo de respuesta (mediana) | 4,0 h | `meta_mediana_horas` 0,5 h | Indicadores / Power BI |
+| Respuestas automáticas | 0 % | `meta_pct_automaticas` 60 % | Idem |
+| Tasa de cierre | 45,8 % | `meta_tasa_cierre` 50 % | Idem |
+| Cotizaciones con canal | 100 % del histórico | `meta_pct_con_canal` 100 % (canal obligatorio) | Idem |
+| Recuperadas tras recordatorio | sin registro | `meta_recuperadas` 3 | Idem |
+| Venta cruzada | sin registro | `meta_ventas_cruzadas` 3 | Cierre con producto adicional |
+| Conversión por segmento | histórico por segmento | `meta_conversion_segmento` 50 % | Tabla de segmentos (con valor) |
+| ROAS por campaña | expediente | `roas_minimo` 2,0 + `costo_maximo_por_venta` | Tabla de campañas, escenario −20 %, alerta |
+| Conversión por versión A/B | — | `meta_conversion_ab` 30 %, se marca la ganadora | Tabla A/B |
+
+Prueba: `tests/test_requisitos.py::test_nueve_indicadores_con_linea_base_y_meta`. Las metas son **provisionales**: las fija el equipo.
+
+## Seguridad y gobierno de datos
+
+| Requisito | Estado | Evidencia |
+|---|---|---|
+| Ocho controles con evidencia | ✅ | `docs/evidencias/controles.md` (regenerable con `python tools/evidencias.py`) + capturas |
+| Usuarios de prueba sin contraseñas por defecto | ✅ | La app no crea usuarios con las claves de `.env.example` |
+| Seguimiento con autorización separada, baja y máximo dos mensajes | ✅ | `test_recordatorio_automatico_respeta_plazo_maximo_y_autorizacion`, enlace de baja firmado |
+| A Gemini solo datos del expediente | ✅ | `test_a_gemini_no_van_datos_personales`, asistente sin precios ni costos |
+| Cartera RFM solo gerencia | ✅ | 403 al vendedor; la ficha CRM oculta RFM |
+| Al publicar: HTTPS, base no expuesta, 2FA, alerta de presupuesto, retiro y revocación | ⬜ | Lista en `docs/despliegue.md` (aplica solo si se publica) |
+
+## Frente de negocio: integraciones técnicas
+
+| Requisito | Estado | Archivo que edita negocio |
+|---|---|---|
+| Cargar sus CSV | ✅ | `data/base_conocimiento.csv`, `data/parametros.csv` (opcional), `data/campanas_equipo.csv` |
+| Guardar el código de campaña (`?c=WA-CMP01` y uno propio) | ✅ | Lanzamiento `LAN-01` → enlace `/?c=WA-LAN01` |
+| Pasar pregunta y regla | ✅ | Base de conocimiento → Gemini y asistente; reglas → `parametros` |
+| Convertir los casos de precio en pruebas | ✅ | `data/casos_precio.csv` → `test_casos_de_precio_del_equipo` (5 casos en verde) |
+| Oferta de inauguración con vigencia como regla de la API | ✅ | `oferta_pct`, `oferta_inicio`, `oferta_fin` |
+| Punto de reorden (INV-01) | ✅ | *Precios e inventario* |
+| Instrucciones de Gemini versionadas con 8 casos | 🟡 | `data/casos_gemini_v1.csv` (borrador: Contenidos lo revisa) |
+| Precisión de la IA sobre 10 PQR y 3 ataques | 🟡 | `python tools/evaluar_ia.py` → `docs/evaluacion_ia.md`. **Falta**: correrlo con `GEMINI_API_KEY` |
+| A/B del recordatorio | ✅ | Textos `recordatorio_texto_A/B`; envío automático a los 2 min (jurado) |
+| Escenario −20 % inversión, costo máximo por venta, alerta de ROAS en Make | ✅ / 🟡 | Reporte de campañas + botón de alerta. **Falta**: ruta `alerta_roas` en Make |
+| Piezas, plantillas, diagramas en Canva/Figma (sin imágenes de IA) | ⬜ | Enlaces en `docs/negocio.md` |
+| Informe de negocio de 2 páginas con recomendaciones firmadas | ⬜ | `docs/negocio.md` (plantilla) |
+
+## Entrega
+
+| Requisito | Estado |
+|---|---|
+| Repositorio con el nombre de la mesa | ✅ `carsystem-mesa-B-01` |
+| README con instrucciones de prueba, scripts, carpeta docs | ✅ |
+| `integrantes.txt` con integrantes y URL del MVP, la API y el repositorio | ✅ (actualizar si se publica) |
+| `docs/`: .pbix, evidencias, aportes, nota de IA, despliegue, negocio | 🟡 falta `.pbix`; aportes y negocio por completar |
+| Un solo comando desde copia limpia | ✅ `iniciar.bat` probado el 2026-12-01 · 🟡 `docker compose up --build` pendiente de probar en un equipo con Docker |
+| Tabla de aportes contrastable con commits de cada integrante | ⬜ cada integrante debe hacer sus commits |
+| Usuario de prueba por rol en el formulario docente, nunca en el repo | ⬜ |
+
+## Decisiones del equipo más allá de la guía (adoptadas)
+
+La guía lista "escribir contenedores" y "chatbots" como fuera de alcance (no son obligatorios). El equipo decidió
+**usarlos** porque no reemplazan nada obligatorio y suman valor:
+
+| Decisión | Cómo cumple igual la rúbrica |
+|---|---|
+| **Docker** (`docker compose up --build`) | Es un solo comando; `iniciar.bat` se mantiene para quien no tenga Docker; claves fuera de la imagen; base en volumen |
+| **Asistente con IA** en el portal | No fija precios ni cierra ventas (control 8): existencias y compatibilidad salen de la base y el precio lo calcula la API al cotizar; resiste manipulación (`tests/test_asistente.py`); deriva al vendedor |

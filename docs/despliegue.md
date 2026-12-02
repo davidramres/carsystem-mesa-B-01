@@ -9,8 +9,13 @@
 - **Cómo se entra**: portal `http://localhost:8000/`, equipo `http://localhost:8000/login.html`, API `/docs`.
   Usuarios de prueba (uno por rol) solo en el formulario docente.
 - **Por qué**: cero costo, sin tarjeta, la base y las claves nunca salen del equipo, arranque reproducible.
-- **Docker (opcional)**: `docker compose up --build`; la base vive en el volumen `datos`, fuera de la imagen, y el
-  contenedor corre con un usuario sin privilegios. En Render/Railway el puerto se toma de `$PORT`.
+- **Docker (decisión del equipo)**: `docker compose up --build`. La imagen (`python:3.12-slim`) lleva el código y los
+  CSV; las claves entran por `env_file: .env` y nunca quedan en la imagen; `carsystem.db` y los respaldos viven en el
+  volumen `datos`; el contenedor corre con un usuario sin privilegios y tiene *healthcheck* sobre `/api/salud`. El
+  mismo `Dockerfile` sirve para publicar en Render o Railway (toman el puerto de `$PORT`; definir las variables de
+  `.env.example` en el panel y un disco persistente montado en `/app/datos`). Se corre **un solo proceso** para que el
+  programador de recordatorios no se duplique.
+- **Sin Docker**: `iniciar.bat` / `iniciar.sh` (verificado desde copia limpia el 2026-12-01).
 
 ### Si se publica en la nube
 - Solo HTTPS (lo da la plataforma); variables de entorno en el panel de la plataforma, nunca en el repositorio.

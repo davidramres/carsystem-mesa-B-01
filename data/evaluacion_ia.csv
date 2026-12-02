@@ -1,0 +1,11 @@
+pqr_id,urgencia_esperada,nota
+PQR-01,Alta,Batería que no sostiene carga: riesgo de vehículo varado
+PQR-02,Baja,Ya se recogió y se cambió
+PQR-03,Baja,Queja informativa sobre domicilio
+PQR-04,Alta,Pedido incompleto para taller
+PQR-05,Baja,Trámite de factura
+PQR-06,Alta,Vehículo quedó un día más en el taller
+PQR-07,Media,Pendiente prueba de carga con el proveedor
+PQR-08,Baja,Consulta de compatibilidad
+PQR-09,Media,Cliente perdido por respuesta tardía
+PQR-10,Baja,Ya reemplazado en la siguiente ruta

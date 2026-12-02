@@ -11,13 +11,14 @@ Stack: Python 3.11+ · FastAPI · SQLite · HTML + Tailwind (CDN) + JavaScript s
 1. Copia `.env.example` a `.env` y define al menos `SECRET_KEY` (32+ caracteres), `ADMIN_PASS` y `ASESOR_PASS`
    (10+ caracteres; con los valores de ejemplo **no** se crean usuarios). Las credenciales de prueba del jurado están
    en el formulario docente, nunca en este repositorio.
-2. Ejecuta:
-   - Windows: `iniciar.bat`
-   - Linux/Mac: `./iniciar.sh`
-   - Docker (opcional): `docker compose up --build`
+2. Ejecuta **uno** de estos comandos:
+   - Docker (cualquier sistema con Docker Desktop): `docker compose up --build`
+   - Windows sin Docker: `iniciar.bat`
+   - Linux/Mac sin Docker: `./iniciar.sh`
 
-El script crea el entorno virtual, instala dependencias, crea `carsystem.db`, carga los CSV de `data/` (solo si las
-tablas están vacías) y levanta la API en http://localhost:8000.
+Cualquiera de los tres instala dependencias, crea `carsystem.db`, carga los CSV de `data/` (solo si las tablas están
+vacías) y levanta la API en http://localhost:8000. Con Docker la base vive en el volumen `datos` (sobrevive a
+reinicios); para empezar de cero: `docker compose down -v`.
 
 | Qué | URL |
 |---|---|
@@ -41,7 +42,8 @@ registrados como "simulado" en la tabla `mensajes`. El flujo completo funciona i
    urgencia y el borrador de Gemini; edítalo y pulsa *Confirmar y enviar*. El precio lo calcula la API, no la IA.
 4. **Cierre**: en *Respondidas* elige Ganada/Perdida y el motivo (obligatorio). Ganada descuenta existencias en una
    transacción y queda en *Auditoría*.
-5. **Seguimiento**: si el cliente lo autorizó, *Recordar* envía la versión A o B (máximo 2, con enlace de baja).
+5. **Seguimiento**: si el cliente lo autorizó, la API envía sola el recordatorio A o B por Make a los **2 minutos**
+   (parámetro `plazo_recordatorio_minutos`; máximo 2, con enlace de baja). También hay botón *Recordar* manual.
 6. **Indicadores**: pestaña *Indicadores* o Power BI → la mediana del tiempo de respuesta baja con cada cotización nueva.
 7. **Controles de gerencia**: *Cartera RFM*, *Reglas*, *Auditoría* y *Respaldo* solo existen para gerencia; un asesor
    recibe HTTP 403 en esos endpoints.
@@ -81,6 +83,10 @@ Medidas sugeridas: `Mediana horas = MEDIAN(kpis[horas_respuesta])` filtrando `re
 ganadas / cerradas, `% automáticas`, `% con canal`. Resumen calculado: `/api/reportes/resumen`; ROAS: `/api/reportes/campanas`.
 Tras crear una cotización, pulsa *Actualizar* en Power BI.
 
+## Cumplimiento de la guía
+
+Ver [docs/cumplimiento.md](docs/cumplimiento.md): cada requisito con su estado y evidencia.
+
 ## Pruebas
 
 ```
@@ -103,5 +109,7 @@ src/services/ai_service.py   Gemini (urgencia + borrador, blindado)
 src/services/make_service.py webhook de Make
 src/static/              index.html, login.html, dashboard.html, app.js
 data/                    CSV del expediente + compatibilidad + base de conocimiento
-docs/                    despliegue, negocio, nota de IA, aportes, tablero
+tools/evidencias.py      genera la evidencia de los 8 controles (docs/evidencias/)
+tools/evaluar_ia.py      mide la IA sobre las 10 PQR y 3 ataques (docs/evaluacion_ia.md)
+docs/                    cumplimiento, despliegue, negocio, nota de IA, aportes, Power BI, Make, evidencias
 ```

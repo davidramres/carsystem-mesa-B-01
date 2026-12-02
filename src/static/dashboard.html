@@ -152,22 +152,32 @@ async function vistaIndicadores() {
     ["Respuestas automáticas", pct(r.linea_base.pct_respuestas_automaticas), pct(r.mvp.pct_respuestas_automaticas), pct(r.total.pct_respuestas_automaticas), pct(r.metas.meta_pct_automaticas)],
     ["Tasa de cierre", pct(r.linea_base.tasa_cierre), pct(r.mvp.tasa_cierre), pct(r.total.tasa_cierre), pct(r.metas.meta_tasa_cierre)],
     ["Cotizaciones con canal", pct(r.linea_base.pct_con_canal), pct(r.mvp.pct_con_canal), pct(r.total.pct_con_canal), pct(r.metas.meta_pct_con_canal)],
-    ["Recuperadas tras recordatorio", r.linea_base.recuperadas_tras_recordatorio, r.mvp.recuperadas_tras_recordatorio, r.total.recuperadas_tras_recordatorio, "—"],
-    ["Ventas cruzadas", r.linea_base.ventas_cruzadas, r.mvp.ventas_cruzadas, r.total.ventas_cruzadas, "—"],
+    ["Recuperadas tras recordatorio", r.linea_base.recuperadas_tras_recordatorio, r.mvp.recuperadas_tras_recordatorio, r.total.recuperadas_tras_recordatorio, r.metas.meta_recuperadas],
+    ["Ventas cruzadas", r.linea_base.ventas_cruzadas, r.mvp.ventas_cruzadas, r.total.ventas_cruzadas, r.metas.meta_ventas_cruzadas],
   ].map(f => el("tr", {}, f.map((v, i) => td(i === 0 ? el("strong", {}, v) : v))));
-  const segs = Object.entries(r.conversion_por_segmento).map(([s, v]) => el("tr", {}, td(s), td(v.cerradas), td(pct(v.conversion))));
-  const ab = Object.entries(r.conversion_por_version_ab).map(([s, v]) => el("tr", {}, td("Versión " + s), td(v.con_recordatorio), td(v.convertidas), td(pct(v.conversion))));
-  const roas = r.roas_por_campana.map(c => el("tr", {}, td(c.campana_id), td(c.nombre), td(COP.format(c.inversion_cop)), td(COP.format(c.valor_ventas_cop)),
-    td(c.roas ?? "—"), td(c.costo_por_venta ? COP.format(c.costo_por_venta) : "—"), td(c.cotizaciones_mvp)));
+  const ok = b => b ? el("span", { class: "text-emerald-700 font-semibold" }, "✔") : el("span", { class: "text-red-600 font-semibold" }, "✖");
+  const segs = Object.entries(r.conversion_por_segmento).map(([s, v]) => el("tr", {}, td(s), td(v.cerradas), td(pct(v.conversion_linea_base)),
+    td(pct(v.conversion)), td(COP.format(v.valor_ventas_cop)), td(pct(v.meta), " ", ok(v.cumple_meta))));
+  const ab = Object.entries(r.conversion_por_version_ab).map(([s, v]) => el("tr", {}, td("Versión " + s + (r.version_ab_ganadora === s ? " 🏆" : "")),
+    td(v.con_recordatorio), td(v.cerradas), td(v.convertidas), td(pct(v.conversion))));
+  const roas = r.roas_por_campana.map(c => el("tr", { class: c.alerta_roas ? "bg-red-50" : "" }, td(c.campana_id), td(c.nombre), td(COP.format(c.inversion_cop)),
+    td(COP.format(c.valor_ventas_cop)), td(c.roas ?? "—", c.alerta_roas ? el("span", { class: "ml-1 text-xs text-red-700 font-semibold" }, "bajo umbral") : null),
+    td(c.costo_por_venta ? COP.format(c.costo_por_venta) : "—", c.supera_costo_maximo ? el("span", { class: "ml-1 text-xs text-red-700" }, "> máximo") : null),
+    td(c.inversion_cop ? `${COP.format(c.escenario_menos_20_inversion)} · ROAS ${c.escenario_roas_si_ventas_caen_20}–${c.escenario_roas_si_ventas_se_mantienen}` : "—"),
+    td(c.cotizaciones_mvp)));
   vista().replaceChildren(
     el("h1", { class: "text-xl font-bold mb-1" }, "Indicadores"),
     el("p", { class: "text-sm text-slate-500 mb-4" }, "Los mismos datos que Power BI lee de /api/reportes/kpis."),
     tabla(["Indicador", "Línea base", "MVP", "Total", "Meta"], filas),
     el("div", { class: "grid md:grid-cols-2 gap-4 mt-4" },
-      el("div", {}, el("h2", { class: "font-semibold mb-2" }, "Conversión por segmento"), tabla(["Segmento", "Cerradas", "Conversión"], segs)),
-      el("div", {}, el("h2", { class: "font-semibold mb-2" }, "Conversión por versión A/B del recordatorio"), tabla(["Versión", "Con recordatorio", "Ganadas", "Conversión"], ab))),
-    el("h2", { class: "font-semibold mt-4 mb-2" }, "ROAS por campaña"),
-    tabla(["Campaña", "Nombre", "Inversión", "Ventas con origen", "ROAS", "Costo por venta", "Cotizaciones MVP"], roas));
+      el("div", {}, el("h2", { class: "font-semibold mb-2" }, "Conversión y valor por segmento"), tabla(["Segmento", "Cerradas", "Línea base", "Conversión", "Valor ventas", "Meta"], segs)),
+      el("div", {}, el("h2", { class: "font-semibold mb-2" }, `Conversión por versión A/B del recordatorio (meta ${pct(r.metas.meta_conversion_ab)})`), tabla(["Versión", "Con recordatorio", "Cerradas", "Ganadas", "Conversión"], ab))),
+    el("div", { class: "flex flex-wrap justify-between items-end mt-4 mb-2 gap-2" },
+      el("h2", { class: "font-semibold" }, `ROAS por campaña (umbral ${r.metas.roas_minimo} · costo máx. por venta ${COP.format(r.metas.costo_maximo_por_venta)})`),
+      ROL === "gerencia" ? el("button", { class: "border rounded-lg px-3 py-1 text-sm", onclick: async () => {
+        try { const a = await api("/api/admin/alertas/roas", { metodo: "POST" }); aviso(`${a.campanas_en_alerta.length} campaña(s) bajo el umbral · envío a Make: ${a.envio}`); }
+        catch (e) { aviso(e.message, "error"); } } }, "Enviar alerta de ROAS a Make") : null),
+    tabla(["Campaña", "Nombre", "Inversión", "Ventas (expediente + MVP)", "ROAS", "Costo por venta", "Escenario −20 % inversión", "Cotizaciones MVP"], roas));
 }
 
 // ---------------------------------------------------------------- Gerencia

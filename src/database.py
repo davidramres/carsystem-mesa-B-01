@@ -312,6 +312,14 @@ PARAMETROS_POR_DEFECTO: list[tuple[str, str, str]] = [
      "Aún tenemos reservado el precio de {producto} (cotización {codigo}) hasta {vigencia}. Responde este correo y lo despachamos.",
      "Recordatorio versión B (Contenidos)"),
     ("max_mensajes_seguimiento", "2", "Máximo de mensajes de seguimiento por cotización"),
+    ("recordatorio_automatico", "1", "1 = la API envía los recordatorios sola por Make; 0 = solo manuales"),
+    ("plazo_recordatorio_minutos", "2", "Minutos desde la respuesta (o el último recordatorio) para recordar. 2 para la prueba del jurado; 1440 (24 h) en operación"),
+    ("meta_recuperadas", "3", "Meta: cotizaciones ganadas después de un recordatorio"),
+    ("meta_ventas_cruzadas", "3", "Meta: cierres con producto adicional (venta cruzada)"),
+    ("meta_conversion_segmento", "0.50", "Meta: conversión mínima de cada segmento"),
+    ("meta_conversion_ab", "0.30", "Meta: conversión de la versión ganadora del recordatorio"),
+    ("roas_minimo", "2.0", "Umbral de ROAS: por debajo, la API marca la campaña y puede alertar a Make"),
+    ("costo_maximo_por_venta", "150000", "Costo máximo aceptable por venta (COP), Marketing"),
 ]
 
 TABLAS_REQUERIDAS = {
@@ -397,8 +405,9 @@ def _cargar_clientes(con: sqlite3.Connection) -> int:
     return len(filas)
 
 
-def _cargar_campanas(con: sqlite3.Connection) -> int:
-    filas = _leer_csv("campanas.csv") + _leer_csv("campanas_equipo.csv")
+def _cargar_campanas(con: sqlite3.Connection, solo_equipo: bool = False) -> int:
+    """Expediente (solo con la tabla vacía) + campañas propias del equipo (se agregan si faltan, en cada arranque)."""
+    filas = ([] if solo_equipo else _leer_csv("campanas.csv")) + _leer_csv("campanas_equipo.csv")
     for c in filas:
         con.execute(
             """INSERT OR IGNORE INTO campanas (campana_id, nombre, canal, tipo, fecha_inicio, fecha_fin,
@@ -539,6 +548,7 @@ def init_db() -> None:
                     if n:
                         log.info("Cargados %d registros en %s", n, tabla)
             _cargar_parametros(con)
+            _cargar_campanas(con, solo_equipo=True)
             _crear_usuarios_iniciales(con)
         total = con.execute("SELECT COUNT(*) FROM referencias").fetchone()[0]
         log.info("Base lista en %s: %d referencias", ruta_db(), total)

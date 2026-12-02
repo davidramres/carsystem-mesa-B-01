@@ -1,0 +1,87 @@
+# Tablero Power BI (docs/carsystem.pbix)
+
+El `.pbix` se arma en Power BI Desktop (Windows) con esta guía, en unos 20 minutos. La API debe estar corriendo
+(`iniciar.bat`). Si se definió `REPORTES_TOKEN`, use la variante con encabezado.
+
+## 0. Tema visual
+
+*Vista → Temas → Buscar temas* → `docs/powerbi_tema.json` ("Carsystem Centro de Inteligencia Q3 2026": azul
+institucional, verde = cumple meta, ámbar = cerca, rojo = no cumple). Tema generado por el equipo con Gemini
+(declarado en `docs/nota_ia.md`).
+
+## 1. Consultas (Inicio → Obtener datos → Consulta en blanco → Editor avanzado)
+
+**kpis** (una fila por cotización: histórico + MVP, sin datos personales)
+
+```m
+let
+    Url = "http://localhost:8000/api/reportes/kpis",
+    Fuente = Json.Document(Web.Contents(Url)),
+    // Con token: Json.Document(Web.Contents(Url, [Headers = [#"X-Reporte-Token" = "valor_del_env"]]))
+    Tabla = Table.FromRecords(Fuente),
+    Tipos = Table.TransformColumnTypes(Tabla, {
+        {"fecha", type date}, {"horas_respuesta", type number}, {"segundos_respuesta", type number},
+        {"cantidad", Int64.Type}, {"valor_cop", Int64.Type}, {"recordatorios", Int64.Type},
+        {"respondida", type logical}, {"es_automatica", type logical}, {"cerrada", type logical},
+        {"con_canal", type logical}, {"recuperada", type logical}, {"venta_cruzada", type logical}})
+in
+    Tipos
+```
+
+**campanas** (ROAS, costo por venta, escenario −20 %, alerta)
+
+```m
+let
+    Fuente = Json.Document(Web.Contents("http://localhost:8000/api/reportes/campanas")),
+    Tabla = Table.FromRecords(Fuente)
+in
+    Tabla
+```
+
+**metas** (las edita gerencia en *Panel → Reglas*)
+
+```m
+let
+    Fuente = Json.Document(Web.Contents("http://localhost:8000/api/reportes/resumen")),
+    Metas = Record.ToTable(Fuente[metas]),
+    Tabla = Table.TransformColumnTypes(Table.RenameColumns(Metas, {{"Name", "meta"}, {"Value", "valor"}}), {{"valor", type number}})
+in
+    Tabla
+```
+
+## 2. Medidas DAX (tabla kpis → Nueva medida)
+
+```dax
+Mediana horas = CALCULATE ( MEDIAN ( kpis[horas_respuesta] ), kpis[respondida] = TRUE () )
+Mediana línea base = CALCULATE ( [Mediana horas], kpis[origen] = "historico" )
+Mediana MVP = CALCULATE ( [Mediana horas], kpis[origen] = "mvp" )
+Meta mediana = LOOKUPVALUE ( metas[valor], metas[meta], "meta_mediana_horas" )
+
+% automáticas = DIVIDE ( CALCULATE ( COUNTROWS ( kpis ), kpis[es_automatica] = TRUE (), kpis[respondida] = TRUE () ),
+                         CALCULATE ( COUNTROWS ( kpis ), kpis[respondida] = TRUE () ) )
+Tasa de cierre = DIVIDE ( CALCULATE ( COUNTROWS ( kpis ), kpis[estado] = "Ganada" ),
+                          CALCULATE ( COUNTROWS ( kpis ), kpis[cerrada] = TRUE () ) )
+% con canal = DIVIDE ( CALCULATE ( COUNTROWS ( kpis ), kpis[con_canal] = TRUE () ), COUNTROWS ( kpis ) )
+Recuperadas = CALCULATE ( COUNTROWS ( kpis ), kpis[recuperada] = TRUE () )
+Ventas cruzadas = CALCULATE ( COUNTROWS ( kpis ), kpis[venta_cruzada] = TRUE () )
+Conversión con recordatorio = DIVIDE ( CALCULATE ( COUNTROWS ( kpis ), kpis[estado] = "Ganada", kpis[recordatorios] > 0 ),
+                                       CALCULATE ( COUNTROWS ( kpis ), kpis[cerrada] = TRUE (), kpis[recordatorios] > 0 ) )
+ROAS total = DIVIDE ( SUM ( campanas[valor_ventas_cop] ), SUM ( campanas[inversion_cop] ) )
+```
+
+## 3. Páginas
+
+| Página | Visuales |
+|---|---|
+| 1. Línea base | Tarjetas: *Mediana línea base* (4,0 h), *Tasa de cierre* filtrada a `origen = historico` (45,8 %), *% con canal*. Barras: motivos de pérdida (`motivo`), cotizaciones por canal. Texto: INV-01 (284 hoja vs 127 físico). |
+| 2. Operación | Visual **KPI** por indicador con la meta como *objetivo*: mediana (MVP vs meta), % automáticas, tasa de cierre, % con canal, recuperadas, ventas cruzadas. Línea: mediana por `fecha`. |
+| 3. Segmentos y A/B | Matriz `segmento` × *Tasa de cierre* y `valor_cop`; columnas `version_ab` × *Conversión con recordatorio*. |
+| 4. Campañas | Tabla de `campanas`: ROAS, costo por venta, `alerta_roas` (formato condicional rojo), escenario −20 %. |
+
+## 4. Prueba del hito ("el tiempo cambia al actualizar")
+
+1. Anote la *Mediana horas* total.
+2. Cree una cotización con existencias en el portal (responde en < 1 s).
+3. En Power BI: **Inicio → Actualizar**. La mediana baja (el histórico tiene 96 registros con mediana 4,0 h).
+
+Guarde el archivo como `docs/carsystem.pbix` y súbalo con un commit propio de quien hizo el tablero.
