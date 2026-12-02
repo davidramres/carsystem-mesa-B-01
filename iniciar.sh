@@ -18,6 +18,7 @@ python -m pip install -q -r requirements.txt
 if [ ! -f ".env" ]; then
     echo "[AVISO] No se encontro archivo .env. Copiando desde .env.example..."
     cp .env.example .env
+    echo "[AVISO] Edita .env: define ADMIN_PASS y ASESOR_PASS (min. 10 caracteres) y SECRET_KEY. Con los valores de ejemplo no se crean usuarios."
 fi
 
 echo "[3/4] Inicializando base de datos SQLite y cargando CSV..."

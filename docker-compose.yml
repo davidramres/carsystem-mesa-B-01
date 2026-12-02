@@ -1,0 +1,12 @@
+services:
+  carsystem:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - datos:/app/datos
+    restart: unless-stopped
+
+volumes:
+  datos:

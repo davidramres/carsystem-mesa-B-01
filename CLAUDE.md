@@ -43,10 +43,10 @@ Los CSV oficiales **no** coinciden 1 a 1 con los nombres de tabla del plan. Mape
   - **Margen actual** = (precio − costo) / precio: entre 28,0 % (EL-401/EL-402) y 42,4 % (FI-601). No existe columna de margen mínimo: lo define el equipo de negocio (guardarlo como parámetro/columna `margen_minimo`, nunca hardcodeado en el cálculo) y el precio final nunca puede quedar por debajo de `costo / (1 − margen_minimo)`.
 - **`clientes.csv` (12)**: `segmento` solo es `Taller` o `Particular`. Los segmentos del plan se derivan: `taller_credito` = Taller con `condicion_pago` que empieza por "Crédito"; `taller_recurrente` = Taller de contado con compras en `ventas.csv`; `particular` = Particular. Teléfonos vienen enmascarados. `autoriza_tratamiento_datos` ∈ {`Sí`, `No registrado`}.
 - **`cotizaciones.csv` (96) → `historico_cotizaciones`**: `horas_respuesta`, `estado` ∈ {`Ganada`, `Perdida`}. `motivo_perdida` (solo en perdidas): Precio 13, Compró a competidor 10, Respuesta tardía 10, Sin seguimiento 7, Sin disponibilidad 7, No registrado 5. Línea base verificada: **mediana 4,0 h** y **tasa de cierre 44/96 = 45,8 %** (COT-01). Inventario registrado 284 vs físico 127 unidades (INV-01, verificado).
-- **`ventas.csv` (43)**: une con cotizaciones por `cotizacion_id`; fuente para RFM (recencia = fecha, frecuencia = nº ventas, monto = `valor_cop`) por `cliente_id`.
+- **`ventas.csv` (44)**: une con cotizaciones por `cotizacion_id`; fuente para RFM (recencia = fecha, frecuencia = nº ventas, monto = `valor_cop`) por `cliente_id`.
 - **`campanas.csv` (5)**: ids `CMP-01`…`CMP-05`. El parámetro `?c=` (ej. `WA-CMP01`) debe mapear a `campana_id`.
-- **`interacciones.csv` (203)**, **`publicaciones.csv` (21)**, **`pqr.csv` (9)**: contexto para analítica y para redactar la base de conocimiento.
-- **No hay CSV de base de conocimiento**: la tabla `base_conocimiento` (12 preguntas/respuestas) la redacta el equipo de negocio; dejar `data/base_conocimiento.csv` con columnas `pregunta,respuesta` y cargarlo si existe.
+- **`interacciones.csv` (204)**, **`publicaciones.csv` (22)**, **`pqr.csv` (10)**: contexto para analítica y para redactar la base de conocimiento.
+- **Base de conocimiento**: `data/base_conocimiento.csv` (pregunta, respuesta, categoria) tiene 12 preguntas BORRADOR redactadas solo con hechos del expediente (garantías, compatibilidad, PQR). El equipo de Contenidos las revisa y reemplaza; se cargan si la tabla está vacía (borrar `carsystem.db` para recargar).
 
 ## 5. Guía oficial del nivel alto (resumen para decidir alcance)
 Vertical única: **reducir el tiempo de respuesta en la venta**. Entrega dentro de las 6 horas; el MVP debe seguir usable por el jurado hasta el 12-dic-2026. Lo que no funcione se califica tal como está.
@@ -72,3 +72,15 @@ Vertical única: **reducir el tiempo de respuesta en la venta**. Entrega dentro 
 **Rúbrica**: flujo funciona 25 % (incluye una prueba no anunciada) · tablero 15 % (el tiempo cambia al actualizar) · seguridad y nube 15 % · negocio 15 % · aportes/commits 15 % · IA responsable 10 % (3 ejemplos declarados y corregidos; la IA no fija precios y resiste manipulación) · ejecución reproducible desde copia limpia 5 %.
 
 **Regla de trabajo**: cada integrante hace commits de su propio trabajo (la tabla de `docs/aportes.md` se contrasta con el historial). Commits pequeños y con mensaje descriptivo en español.
+
+## 6. Estado de la implementación (actualizar al avanzar)
+- Rama A = `stock >= cantidad` (no solo `stock > 0`): si se piden más unidades de las que hay, va a la bandeja del asesor. El `CHECK (stock >= 0)` y el `UPDATE ... WHERE stock >= ?` impiden existencias negativas.
+- Reglas de precio en la tabla `parametros` (editable por gerencia, auditado). Valores provisionales hasta que E-Commerce los defina: margen mínimo 25 %, taller recurrente -5 %, taller crédito -3 %, volumen -3 % (talleres, ≥4 u.), oferta de inauguración -5 % (1–31 dic 2026), tope combinado 15 %, vigencia 48 h. También se pueden sembrar con `data/parametros.csv` (clave, valor, descripcion).
+- Precio: `src/services/precios.py` (función pura, probada). Gemini: `src/services/ai_service.py` (sin clave usa respaldo por reglas; la salida se limpia de cifras de dinero). Make: `src/services/make_service.py` (sin URL registra el envío como "simulado").
+- `?c=WA-CMP01` → `campana_id` `CMP-01` (regex sobre el sufijo). Un código propio de lanzamiento se agrega en `data/campanas_equipo.csv` con las columnas de `campanas.csv`.
+- Pruebas: `python -m pytest -q` (base temporal, sin red).
+- Roles: `gerencia` (en pantalla "Gerente"), `asesor` ("Vendedor") en la tabla `usuarios`; clientes con cuenta en `clientes.password_hash` y token de tipo `cliente` (`src/clientes.py`). Nunca mezclar: los endpoints internos usan `equipo`/`solo_gerencia`, los del cliente `cliente_actual`.
+- Carrito: `POST /api/clientes/carrito/cotizar` → una cotización por línea vía `registrar_cotizacion` (núcleo común con el formulario anónimo), agrupadas por `carrito_id`. No reserva inventario.
+- CRM: `src/crm.py` (ficha 360, pipeline, tareas, actividades). La etapa de relación y la recompra se calculan desde `ventas`; no se guardan.
+- Columnas nuevas en bases existentes: lista `MIGRACIONES` en `src/database.py`.
+- Asistente del portal: `src/asistente.py` + `src/static/asistente.js`. Decisión del equipo (2026-12-01): asistente que cumple el control 8 — la IA no da precios ni cierra ventas; existencias y compatibilidad vienen de `buscar_productos` (base), no de la IA. No convertirlo en un chatbot que venda solo.

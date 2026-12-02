@@ -1,14 +1,107 @@
-# Carsystem 360 – MVP (Nivel Alto)
+# Carsystem 360 – MVP (Bootcamp 2, nivel alto · mesa B-01)
+
+MVP para **reducir el tiempo de respuesta en la venta** de Carsystem: catálogo por marca, línea y año, cotización
+automática en segundos cuando hay existencias, bandeja del asesor con IA (Gemini) cuando no las hay, cierre con
+motivo que descuenta inventario, indicadores para Power BI y ocho controles de seguridad.
+
+Stack: Python 3.11+ · FastAPI · SQLite · HTML + Tailwind (CDN) + JavaScript servido por la misma API · Gemini · Make.
 
 ## Arranque en 1 comando
-- Windows: `iniciar.bat`
-- Linux/Mac: `./iniciar.sh`
 
-Abre http://localhost:8000 (portal clientes), http://localhost:8000/login.html (equipo) y http://localhost:8000/docs (API).
+1. Copia `.env.example` a `.env` y define al menos `SECRET_KEY` (32+ caracteres), `ADMIN_PASS` y `ASESOR_PASS`
+   (10+ caracteres; con los valores de ejemplo **no** se crean usuarios). Las credenciales de prueba del jurado están
+   en el formulario docente, nunca en este repositorio.
+2. Ejecuta:
+   - Windows: `iniciar.bat`
+   - Linux/Mac: `./iniciar.sh`
+   - Docker (opcional): `docker compose up --build`
 
-Los usuarios de prueba se entregan únicamente en el formulario docente; nunca en este README ni en el código.
+El script crea el entorno virtual, instala dependencias, crea `carsystem.db`, carga los CSV de `data/` (solo si las
+tablas están vacías) y levanta la API en http://localhost:8000.
+
+| Qué | URL |
+|---|---|
+| Portal de clientes | http://localhost:8000/ (con campaña: `/?c=WA-CMP01`) |
+| Cuenta del cliente y carrito | http://localhost:8000/cuenta.html |
+| Ingreso del equipo (gerente / vendedor) | http://localhost:8000/login.html |
+| Documentación de la API | http://localhost:8000/docs |
+| Datos para Power BI | http://localhost:8000/api/reportes/kpis |
+
+Sin `GEMINI_API_KEY` la bandeja usa un clasificador por reglas de respaldo; sin `MAKE_WEBHOOK_URL` los envíos quedan
+registrados como "simulado" en la tabla `mensajes`. El flujo completo funciona igual.
+
+## Cómo probar el flujo (guía para el jurado)
+
+1. **Catálogo**: en el portal filtra por marca *Mazda*, línea *Mazda 3*, año *2018* → aparecen las pastillas FR-101
+   (y la batería, que aplica a varios modelos).
+2. **Respuesta automática (con existencias)**: pulsa *Cotizar*, llena nombre, correo, tipo de cliente, canal y acepta
+   la Ley 1581. Recibes precio, total y vigencia en menos de un segundo; Make envía el correo.
+3. **Bandeja del asesor (sin existencias)**: como gerencia, en *Precios e inventario* pon una referencia en 0 (o pide
+   más unidades de las que hay). Cotízala desde el portal → queda *pendiente*. Como asesor, en *Bandeja* verás la
+   urgencia y el borrador de Gemini; edítalo y pulsa *Confirmar y enviar*. El precio lo calcula la API, no la IA.
+4. **Cierre**: en *Respondidas* elige Ganada/Perdida y el motivo (obligatorio). Ganada descuenta existencias en una
+   transacción y queda en *Auditoría*.
+5. **Seguimiento**: si el cliente lo autorizó, *Recordar* envía la versión A o B (máximo 2, con enlace de baja).
+6. **Indicadores**: pestaña *Indicadores* o Power BI → la mediana del tiempo de respuesta baja con cada cotización nueva.
+7. **Controles de gerencia**: *Cartera RFM*, *Reglas*, *Auditoría* y *Respaldo* solo existen para gerencia; un asesor
+   recibe HTTP 403 en esos endpoints.
+
+## Roles y CRM
+
+| Rol | Cómo entra | Qué puede hacer |
+|---|---|---|
+| Cliente | `cuenta.html` (registro con Ley 1581) | Carrito de cotización, Mis cotizaciones, activar o dar de baja el seguimiento |
+| Vendedor (`asesor`) | `login.html` | Mis tareas, Bandeja (IA), Pipeline, Clientes CRM (ficha 360 sin RFM), cierre, recordatorios |
+| Gerente (`gerencia`) | `login.html` | Todo lo del vendedor + precios, existencias, reglas, Cartera RFM, auditoría, respaldo |
+
+El token del cliente es de otro tipo que el del personal: un cliente nunca entra a endpoints internos (401) y el
+personal no usa los del cliente. El carrito no aparta inventario: genera una cotización por referencia (Rama A o B),
+agrupadas por `carrito_id`.
+
+**CRM (componente 8, relacionamiento)**: ficha 360 del cliente (cotizaciones históricas y nuevas, ventas, PQR,
+mensajes y actividades en una línea de tiempo), etapa de relación (prospecto, nuevo, activo, en riesgo, inactivo),
+recompra esperada según su frecuencia, próxima acción según el recorrido del segmento (taller recurrente, taller a
+crédito, particular) y el consentimiento, registro de llamadas/WhatsApp/visitas, tareas con vencimiento, tareas
+sugeridas automáticamente y pipeline de 5 etapas con valor abierto y ponderado.
+
+## Asistente con IA (portal)
+
+Botón *¿Te ayudo?* en el portal. Responde dudas con la base de conocimiento y consulta **existencias, compatibilidad y
+garantía reales en la base** (la IA no las inventa). Sugiere referencias con botones *+ Carrito* y *Cotizar*. **No da
+precios ni cierra ventas**: el precio lo calcula la API con las reglas al cotizar, y si no sabe o el cliente lo pide,
+deriva al vendedor. Gemini recibe solo los productos encontrados (sin precios ni costos) y la conversación sin datos
+personales; la API descarta cifras de dinero y referencias que no vengan de la base. Sin `GEMINI_API_KEY` responde con
+reglas. Solo se guarda una métrica anónima por consulta (`consultas_asistente`).
+
+## Power BI
+
+*Obtener datos → Web →* `http://localhost:8000/api/reportes/kpis` (una fila por cotización, histórico + MVP, sin datos
+personales). Si se define `REPORTES_TOKEN`, usa *Opciones avanzadas* y agrega el encabezado `X-Reporte-Token`.
+Medidas sugeridas: `Mediana horas = MEDIAN(kpis[horas_respuesta])` filtrando `respondida = TRUE`, tasa de cierre =
+ganadas / cerradas, `% automáticas`, `% con canal`. Resumen calculado: `/api/reportes/resumen`; ROAS: `/api/reportes/campanas`.
+Tras crear una cotización, pulsa *Actualizar* en Power BI.
 
 ## Pruebas
+
 ```
 python -m pytest -q
+```
+
+Cubren: 5 casos de precio con margen mínimo (+ todas las referencias × segmentos), 403 para asesor en precios/RFM/
+respaldo/auditoría, 3 intentos de prompt injection, Ley 1581 obligatoria, SQL injection en filtros, flujo por las dos
+ramas, cierre con descuento de existencias, máximo de recordatorios, reporte de KPI y respaldo/restauración.
+
+## Estructura
+
+```
+src/main.py              API (rutas) + frontend estático
+src/database.py          esquema SQLite, carga idempotente de CSV, auditoría
+src/security.py          bcrypt, JWT, roles, bloqueo de intentos, respaldo/restauración
+src/models.py            validación Pydantic
+src/services/precios.py  reglas de precio con margen mínimo
+src/services/ai_service.py   Gemini (urgencia + borrador, blindado)
+src/services/make_service.py webhook de Make
+src/static/              index.html, login.html, dashboard.html, app.js
+data/                    CSV del expediente + compatibilidad + base de conocimiento
+docs/                    despliegue, negocio, nota de IA, aportes, tablero
 ```

@@ -1,1 +1,50 @@
-# nota_ia
+# Nota sobre el uso de IA
+
+Se usó Claude Code (Anthropic) para generar la estructura del repositorio, el código de la API, el frontend, las
+pruebas y la documentación técnica; y Gemini 2.5 Flash dentro del producto (urgencia y borrador de la bandeja).
+Todo el código fue revisado por el equipo y está cubierto por pruebas automáticas.
+
+En el producto, la IA **no fija precios** (los calcula `src/services/precios.py` con reglas y margen mínimo), **no
+envía nada al cliente** (el asesor confirma) y su salida se valida contra un esquema y se limpia de cifras de dinero.
+
+## Tres errores de la IA detectados y corregidos
+
+### 1. Versiones de dependencias incompatibles
+- **Qué pasó**: el plan inicial generado con IA fijaba `pydantic==2.9.2` y `google-genai==0.3.0`. En el portátil de la
+  mesa (Python 3.14) `pydantic-core` de esa versión no tiene instalador precompilado y exige compilar con Rust;
+  `google-genai` 0.3.0 era una versión preliminar.
+- **Cómo se detectó**: instalando `requirements.txt` en un entorno virtual limpio antes de empezar.
+- **Corrección**: versiones actuales verificadas (`pydantic 2.12.4`, `fastapi 0.121.0`, `google-genai 1.47.0`) e
+  instalación probada de nuevo con `iniciar.bat` desde cero.
+
+### 2. Supuestos sobre los datos que no coincidían con el expediente
+- **Qué pasó**: el plan asumía columnas de línea y año del vehículo y una tabla de base de conocimiento que los CSV
+  no traen. Además, la IA afirmó que el motivo de pérdida era "casi siempre No registrado" y contó 9 PQR.
+- **Cómo se detectó**: contando los datos reales con un script: los motivos están registrados en 47 de 52 pérdidas
+  (Precio 13, Compró a competidor 10, Respuesta tardía 10, Sin seguimiento 7, Sin disponibilidad 7, No registrado 5) y
+  hay 10 PQR (el conteo por líneas omitía la última fila sin salto de línea).
+- **Corrección**: se creó `data/compatibilidad.csv` (marca, línea, años) a partir del texto de compatibilidad, se
+  corrigieron los conteos en `CLAUDE.md` y los motivos de cierre del MVP reutilizan las categorías reales.
+
+### 3. Regla de existencias que permitía inventario negativo
+- **Qué pasó**: la regla del plan era "Rama A si `stock > 0`". Con 5 unidades y un pedido de 10, la cotización se
+  respondía automáticamente y el cierre como ganada dejaba existencias negativas.
+- **Cómo se detectó**: al revisar el flujo de cierre contra el inventario (INV-01) antes de escribir las pruebas.
+- **Corrección**: Rama A solo si `stock >= cantidad`; `CHECK (stock >= 0)` en la tabla y descuento con
+  `UPDATE … WHERE stock >= ?` comprobando la fila afectada dentro de la transacción. Prueba:
+  `test_rama_b_bandeja_aprobacion_y_cierre` (cierre ganada sin existencias → 409).
+
+### 4. Conexión SQLite usada desde otro hilo (solo aparecía con el servidor real)
+- **Qué pasó**: la dependencia `get_db` abría la conexión en un hilo y FastAPI la cerraba en otro; SQLite lo bloquea por
+  defecto y el catálogo respondía 500 de forma intermitente. Las pruebas pasaban porque `TestClient` usa un solo hilo.
+- **Cómo se detectó**: probando el portal en el navegador con `iniciar.bat` (registro del servidor:
+  `SQLite objects created in a thread can only be used in that same thread`).
+- **Corrección**: `check_same_thread=False` manteniendo una conexión por petición (`src/database.py`).
+
+### 5. Historial ajeno visible al crear una cuenta sobre un correo ya usado
+- **Qué pasó**: al registrar una cuenta con un correo que ya tenía cotizaciones anónimas, "Mis cotizaciones" mostraba
+  las de ese mismo segundo, porque la fecha de la cuenta se guardaba sin milisegundos.
+- **Cómo se detectó**: prueba `test_cuenta_sobre_correo_anonimo_no_muestra_historial_previo`.
+- **Corrección**: fecha de creación con milisegundos y comparación estricta.
+
+> El equipo debe añadir aquí cualquier otro error que detecte durante la jornada (con fecha y commit).

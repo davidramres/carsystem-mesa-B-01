@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "carsystem", "runtimeExecutable": "cmd", "runtimeArgs": ["/c", "iniciar.bat"], "port": 8000 }
+  ]
+}

@@ -1,1 +1,50 @@
-# despliegue
+# Despliegue y controles de seguridad
+
+## Dónde quedó
+
+> **Pendiente de decisión del equipo.** Opción actual: **local con un comando** (`iniciar.bat` / `iniciar.sh`),
+> verificado desde cero en Windows con Python 3.14. Si se publica (Render/Railway con el `Dockerfile`), completar:
+> URL pública HTTPS, plataforma, por qué se eligió y fecha de retiro tras la calificación.
+
+- **Cómo se entra**: portal `http://localhost:8000/`, equipo `http://localhost:8000/login.html`, API `/docs`.
+  Usuarios de prueba (uno por rol) solo en el formulario docente.
+- **Por qué**: cero costo, sin tarjeta, la base y las claves nunca salen del equipo, arranque reproducible.
+- **Docker (opcional)**: `docker compose up --build`; la base vive en el volumen `datos`, fuera de la imagen, y el
+  contenedor corre con un usuario sin privilegios. En Render/Railway el puerto se toma de `$PORT`.
+
+### Si se publica en la nube
+- Solo HTTPS (lo da la plataforma); variables de entorno en el panel de la plataforma, nunca en el repositorio.
+- La base es un archivo del servidor (disco/volumen persistente), nunca en el navegador ni en un sitio estático.
+- `SECRET_KEY` aleatoria de 32+ caracteres; contraseñas de prueba propias (la app se niega a crear usuarios con las
+  de ejemplo); doble factor en la cuenta de la plataforma y alerta de presupuesto.
+- Tras la calificación: retirar la publicación y revocar `GEMINI_API_KEY` y el webhook de Make.
+
+## Los 8 controles y su evidencia
+
+| # | Control | Dónde está | Cómo se verifica |
+|---|---|---|---|
+| 1 | Autenticación con hash | `src/security.py` (`passlib` + bcrypt), tabla `usuarios.password_hash` | `SELECT password_hash FROM usuarios` muestra `$2b$…`; bloqueo tras 5 intentos fallidos (HTTP 429) |
+| 2 | Rol verificado en la API; solo gerencia cambia precios y ve RFM | `requiere_rol` / `solo_gerencia` en `src/security.py`; rutas `/api/admin/*`, `/api/auditoria` | Prueba `test_asesor_no_puede_cambiar_precio` y `test_asesor_no_puede_ver_rfm` → 403 |
+| 3 | Validación y SQL parametrizado | `src/models.py` (Pydantic, `extra="forbid"`); todas las consultas con `?` | `test_entrada_invalida_y_sql_injection_en_filtros` |
+| 4 | Claves en variables de entorno | `os.getenv` en `security.py`, `ai_service.py`, `make_service.py`; `.env` en `.gitignore` | `git ls-files` no lista `.env` ni `*.db` |
+| 5 | Solo datos del caso a la IA | `ai_service.construir_contenido` (sku, producto, cantidad, segmento, canal, observaciones) | `test_a_gemini_no_van_datos_personales` |
+| 6 | Usuario y hora de cada cambio | tabla `auditoria`; `registrar_auditoria` dentro de la misma transacción | Pestaña *Auditoría* (precio, existencias, estado, parámetros, respaldo) |
+| 7 | Respaldo y restauración de SQLite | `/api/admin/backup` y `/api/admin/restore` (gerencia); valida integridad y respalda antes de restaurar | `test_respaldo_y_restauracion`; pestaña *Respaldo* |
+| 8 | Clave de Gemini solo en la API y el asesor confirma | La IA solo da urgencia + borrador; cifras de dinero se eliminan; el precio lo calcula `precios.py`; nada sale sin *Confirmar y enviar* | `test_inyeccion_no_altera_precio_ni_reglas` (3 ataques) |
+
+Roles: gerente (`gerencia`), vendedor (`asesor`) y cliente. El cliente se autentica con bcrypt igual que el personal,
+pero su token es de tipo `cliente`: los endpoints internos lo rechazan (pruebas en `tests/test_crm_clientes.py`). La
+ficha CRM no muestra RFM al vendedor. Registro de clientes limitado a 5 por minuto por IP.
+
+Asistente con IA (`src/asistente.py`): la verdad de existencias y compatibilidad sale de la base; a Gemini no van
+precios, costos ni datos personales; la salida pasa por un esquema, se eliminan cifras de dinero y referencias
+inventadas; límite de 15 mensajes por minuto por IP. Pruebas: `tests/test_asistente.py` (3 ataques más).
+
+Otros: cabeceras `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`; límite de 20 cotizaciones por minuto
+por IP; el frontend inserta todo texto con `textContent` (sin `innerHTML`); seguimiento con autorización separada,
+máximo 2 mensajes y enlace de baja firmado.
+
+## Capturas de evidencia
+
+Guardar en `docs/evidencias/` (una por control): login, 403 del asesor, auditoría, respaldo, bandeja con borrador IA,
+`git ls-files` sin `.env`, resultado de `pytest`.
