@@ -1,0 +1,27 @@
+sku,marca_vehiculo,linea,anio_desde,anio_hasta,nota
+FR-101,Mazda,Mazda 3,2014,2019,
+FR-101,Mazda,Mazda 2,2015,2020,
+FR-101,Mazda,CX-30,2020,2022,
+FR-102,Renault,Logan,2013,2020,
+FR-102,Renault,Sandero,2013,2020,
+FR-102,Renault,Duster 4x2,2012,2019,
+MO-201,Chevrolet,Spark,,,rosca 3/4-16 UNF
+MO-201,Chevrolet,Sail,,,rosca 3/4-16 UNF
+MO-201,Chevrolet,Aveo,,,rosca 3/4-16 UNF
+MO-201,Renault,Motor 1.4/1.6,,,rosca 3/4-16 UNF
+MO-202,Chevrolet,Sail 1.4,2011,2019,
+MO-202,Chevrolet,Aveo 1.4/1.6,2008,2017,
+SU-301,Renault,Sandero,2012,2019,delantero; aplica ambos lados
+SU-301,Renault,Logan,2012,2019,delantero; aplica ambos lados
+SU-302,Chevrolet,Spark GT,2011,2021,
+SU-302,Chevrolet,Beat,2011,2021,
+EL-401,Varios,Varios modelos,,,polaridad y borne según vehículo: confirmar con asesor
+EL-402,Chevrolet,Sail 1.4,2013,2019,conector de 3 pines
+RE-501,Chevrolet,Spark GT,2011,2020,transmisión mecánica
+RE-501,Chevrolet,Beat,2011,2020,transmisión mecánica
+RE-502,Renault,Motor K4M 1.6 16V,,,
+FI-601,Renault,Logan 1.6,,,
+FI-601,Renault,Sandero 1.6,,,
+FI-601,Renault,Duster 1.6,,,
+FI-602,Chevrolet,Sail,,,filtro en línea
+FI-602,Chevrolet,Aveo,,,filtro en línea
