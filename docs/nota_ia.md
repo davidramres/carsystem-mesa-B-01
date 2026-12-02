@@ -61,4 +61,10 @@ envía nada al cliente** (el asesor confirma) y su salida se valida contra un es
 - **Corrección**: modelo por defecto `gemini-3.5-flash-lite` (recomendado por Google, ~1 s), configurable con
   `GEMINI_MODEL`; el parámetro de razonamiento solo se envía a la familia 2.5, que es la única que lo acepta.
 
+### 8. Tema de Power BI inválido (generado con Gemini)
+- **Qué pasó**: el tema `docs/powerbi_tema.json` usaba `""` como selector en `visualStyles`; Power BI lo rechazó al
+  importarlo ("Additional properties are not allowed (found '')" en `page` y `cardVisual`).
+- **Cómo se detectó**: al importar el tema en Power BI Desktop (*Diseño → Importar tema*).
+- **Corrección**: el selector comodín correcto es `"*"`; se reemplazó en todas las secciones y el tema se importó bien.
+
 > El equipo debe añadir aquí cualquier otro error que detecte durante la jornada (con fecha y commit).

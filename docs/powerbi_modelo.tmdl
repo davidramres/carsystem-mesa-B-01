@@ -1,0 +1,297 @@
+createOrReplace
+
+	table kpis
+
+		measure 'Mediana horas' = CALCULATE ( MEDIAN ( kpis[horas_respuesta] ), kpis[respondida] = TRUE () )
+			formatString: 0.00
+
+		measure 'Mediana línea base' = CALCULATE ( [Mediana horas], kpis[origen] = "historico" )
+			formatString: 0.00
+
+		measure 'Mediana MVP' = CALCULATE ( MEDIAN ( kpis[segundos_respuesta] ), kpis[origen] = "mvp", kpis[respondida] = TRUE () )
+			formatString: 0.000 "s"
+
+		measure 'Meta mediana' = LOOKUPVALUE ( metas[valor], metas[meta], "meta_mediana_horas" )
+			formatString: 0.00
+
+		measure '% automáticas' = DIVIDE ( CALCULATE ( COUNTROWS ( kpis ), kpis[es_automatica] = TRUE (), kpis[respondida] = TRUE () ), CALCULATE ( COUNTROWS ( kpis ), kpis[respondida] = TRUE () ) )
+			formatString: 0.0%
+
+		measure 'Meta % automáticas' = LOOKUPVALUE ( metas[valor], metas[meta], "meta_pct_automaticas" )
+			formatString: 0.0%
+
+		measure 'Tasa de cierre' = DIVIDE ( CALCULATE ( COUNTROWS ( kpis ), kpis[estado] = "Ganada" ), CALCULATE ( COUNTROWS ( kpis ), kpis[cerrada] = TRUE () ) )
+			formatString: 0.0%
+
+		measure 'Tasa de cierre línea base' = CALCULATE ( [Tasa de cierre], kpis[origen] = "historico" )
+			formatString: 0.0%
+
+		measure 'Meta tasa de cierre' = LOOKUPVALUE ( metas[valor], metas[meta], "meta_tasa_cierre" )
+			formatString: 0.0%
+
+		measure '% con canal' = DIVIDE ( CALCULATE ( COUNTROWS ( kpis ), kpis[con_canal] = TRUE () ), COUNTROWS ( kpis ) )
+			formatString: 0.0%
+
+		measure Recuperadas = CALCULATE ( COUNTROWS ( kpis ), kpis[recuperada] = TRUE () ) + 0
+			formatString: 0
+
+		measure 'Ventas cruzadas' = CALCULATE ( COUNTROWS ( kpis ), kpis[venta_cruzada] = TRUE () ) + 0
+			formatString: 0
+
+		measure 'Conversión con recordatorio' = DIVIDE ( CALCULATE ( COUNTROWS ( kpis ), kpis[estado] = "Ganada", kpis[recordatorios] > 0 ), CALCULATE ( COUNTROWS ( kpis ), kpis[cerrada] = TRUE (), kpis[recordatorios] > 0 ) )
+			formatString: 0.0%
+
+		measure Cotizaciones = COUNTROWS ( kpis )
+			formatString: 0
+
+		column origen
+			dataType: string
+			summarizeBy: none
+			sourceColumn: origen
+
+		column cotizacion_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: cotizacion_id
+
+		column fecha
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: fecha
+
+		column cliente_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: cliente_id
+
+		column segmento
+			dataType: string
+			summarizeBy: none
+			sourceColumn: segmento
+
+		column sku
+			dataType: string
+			summarizeBy: none
+			sourceColumn: sku
+
+		column categoria
+			dataType: string
+			summarizeBy: none
+			sourceColumn: categoria
+
+		column cantidad
+			dataType: int64
+			summarizeBy: sum
+			sourceColumn: cantidad
+
+		column canal
+			dataType: string
+			summarizeBy: none
+			sourceColumn: canal
+
+		column con_canal
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: con_canal
+
+		column campana_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: campana_id
+
+		column codigo_campana
+			dataType: string
+			summarizeBy: none
+			sourceColumn: codigo_campana
+
+		column horas_respuesta
+			dataType: double
+			summarizeBy: none
+			sourceColumn: horas_respuesta
+
+		column segundos_respuesta
+			dataType: double
+			summarizeBy: none
+			sourceColumn: segundos_respuesta
+
+		column respondida
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: respondida
+
+		column es_automatica
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: es_automatica
+
+		column rama
+			dataType: string
+			summarizeBy: none
+			sourceColumn: rama
+
+		column estado
+			dataType: string
+			summarizeBy: none
+			sourceColumn: estado
+
+		column cerrada
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: cerrada
+
+		column motivo
+			dataType: string
+			summarizeBy: none
+			sourceColumn: motivo
+
+		column version_ab
+			dataType: string
+			summarizeBy: none
+			sourceColumn: version_ab
+
+		column recordatorios
+			dataType: int64
+			summarizeBy: sum
+			sourceColumn: recordatorios
+
+		column recuperada
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: recuperada
+
+		column venta_cruzada
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: venta_cruzada
+
+		column valor_cop
+			dataType: int64
+			formatString: \$#,0
+			summarizeBy: sum
+			sourceColumn: valor_cop
+
+		partition kpis = m
+			mode: import
+			source =
+					let
+					    Fuente = Json.Document(Web.Contents("http://localhost:8000/api/reportes/kpis")),
+					    Tabla = Table.FromRecords(Fuente, {"origen", "cotizacion_id", "fecha", "cliente_id", "segmento", "sku", "categoria", "cantidad", "canal", "con_canal", "campana_id", "codigo_campana", "horas_respuesta", "segundos_respuesta", "respondida", "es_automatica", "rama", "estado", "cerrada", "motivo", "version_ab", "recordatorios", "recuperada", "venta_cruzada", "valor_cop"}, MissingField.UseNull),
+					    Tipos = Table.TransformColumnTypes(Tabla, {{"fecha", type date}, {"cantidad", Int64.Type}, {"horas_respuesta", type number}, {"segundos_respuesta", type number}, {"recordatorios", Int64.Type}, {"valor_cop", Int64.Type}, {"con_canal", type logical}, {"respondida", type logical}, {"es_automatica", type logical}, {"cerrada", type logical}, {"recuperada", type logical}, {"venta_cruzada", type logical}})
+					in
+					    Tipos
+
+	table campanas
+
+		measure 'ROAS total' = DIVIDE ( SUM ( campanas[valor_ventas_cop] ), SUM ( campanas[inversion_cop] ) )
+			formatString: 0.00
+
+		column campana_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: campana_id
+
+		column nombre
+			dataType: string
+			summarizeBy: none
+			sourceColumn: nombre
+
+		column canal
+			dataType: string
+			summarizeBy: none
+			sourceColumn: canal
+
+		column inversion_cop
+			dataType: int64
+			formatString: \$#,0
+			summarizeBy: sum
+			sourceColumn: inversion_cop
+
+		column ventas_con_origen
+			dataType: int64
+			summarizeBy: sum
+			sourceColumn: ventas_con_origen
+
+		column valor_ventas_cop
+			dataType: int64
+			formatString: \$#,0
+			summarizeBy: sum
+			sourceColumn: valor_ventas_cop
+
+		column roas
+			dataType: double
+			formatString: 0.00
+			summarizeBy: none
+			sourceColumn: roas
+
+		column roas_minimo
+			dataType: double
+			summarizeBy: none
+			sourceColumn: roas_minimo
+
+		column alerta_roas
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: alerta_roas
+
+		column costo_por_venta
+			dataType: double
+			formatString: \$#,0
+			summarizeBy: none
+			sourceColumn: costo_por_venta
+
+		column supera_costo_maximo
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: supera_costo_maximo
+
+		column escenario_menos_20_inversion
+			dataType: double
+			formatString: \$#,0
+			summarizeBy: none
+			sourceColumn: escenario_menos_20_inversion
+
+		column escenario_roas_si_ventas_se_mantienen
+			dataType: double
+			formatString: 0.00
+			summarizeBy: none
+			sourceColumn: escenario_roas_si_ventas_se_mantienen
+
+		column cotizaciones_mvp
+			dataType: int64
+			summarizeBy: sum
+			sourceColumn: cotizaciones_mvp
+
+		partition campanas = m
+			mode: import
+			source =
+					let
+					    Fuente = Json.Document(Web.Contents("http://localhost:8000/api/reportes/campanas")),
+					    Tabla = Table.FromRecords(Fuente, {"campana_id", "nombre", "canal", "inversion_cop", "ventas_con_origen", "valor_ventas_cop", "roas", "roas_minimo", "alerta_roas", "costo_por_venta", "supera_costo_maximo", "escenario_menos_20_inversion", "escenario_roas_si_ventas_se_mantienen", "cotizaciones_mvp"}, MissingField.UseNull),
+					    Tipos = Table.TransformColumnTypes(Tabla, {{"inversion_cop", Int64.Type}, {"ventas_con_origen", Int64.Type}, {"valor_ventas_cop", Int64.Type}, {"roas", type number}, {"roas_minimo", type number}, {"alerta_roas", type logical}, {"costo_por_venta", type number}, {"supera_costo_maximo", type logical}, {"escenario_menos_20_inversion", type number}, {"escenario_roas_si_ventas_se_mantienen", type number}, {"cotizaciones_mvp", Int64.Type}})
+					in
+					    Tipos
+
+	table metas
+
+		column meta
+			dataType: string
+			summarizeBy: none
+			sourceColumn: meta
+
+		column valor
+			dataType: double
+			summarizeBy: none
+			sourceColumn: valor
+
+		partition metas = m
+			mode: import
+			source =
+					let
+					    Fuente = Json.Document(Web.Contents("http://localhost:8000/api/reportes/resumen")),
+					    Metas = Record.ToTable(Fuente[metas]),
+					    Renombrada = Table.RenameColumns(Metas, {{"Name", "meta"}, {"Value", "valor"}}),
+					    Tipos = Table.TransformColumnTypes(Renombrada, {{"valor", type number}})
+					in
+					    Tipos
+

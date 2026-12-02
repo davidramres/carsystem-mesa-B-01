@@ -43,8 +43,8 @@
     }
   },
   "visualStyles": {
-    "": {
-      "": {
+    "*": {
+      "*": {
         "background": [
           {
             "color": {
@@ -96,7 +96,7 @@
       }
     },
     "page": {
-      "": {
+      "*": {
         "background": [
           {
             "color": {
@@ -110,7 +110,7 @@
       }
     },
     "cardVisual": {
-      "": {
+      "*": {
         "shape": [
           {
             "tileShape": "rectangleRounded",

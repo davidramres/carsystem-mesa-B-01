@@ -1,5 +1,28 @@
 # Tablero Power BI (docs/carsystem.pbix)
 
+## Estado (2026-12-02)
+
+`docs/carsystem.pbix` está armado y conectado a la API local (`http://localhost:8000`, que debe estar corriendo):
+
+- **Modelo**: creado con la vista **TMDL** de Power BI Desktop pegando `docs/powerbi_modelo.tmdl` (3 tablas importadas
+  desde la API con `Web.Contents` + 15 medidas). Para recrearlo: vista TMDL → pegar el script → *Aplicar* → *Actualizar*.
+  Si el archivo ya tiene tablas, cambie solo medidas con `createOrReplace` + `ref table kpis` (reemplazar la tabla
+  completa choca con la tabla de fechas automática).
+- **Tema**: `docs/powerbi_tema.json` (Diseño → Importar tema).
+- **Página 1**: tarjeta con línea base, MVP y metas (mediana, tasa de cierre, % automáticas, % con canal,
+  recuperadas, ventas cruzadas); barras de motivos; tasa de cierre por segmento; tabla de campañas con ROAS, alerta
+  y escenario −20 %.
+
+### Hito "el tiempo cambia al actualizar" (verificado)
+
+El histórico tiene muchas respuestas de exactamente 4,0 h, así que la **mediana total** casi no se mueve con pocas
+cotizaciones nuevas. Por eso el tablero muestra la línea base (4,00 h) junto a la **Mediana MVP en segundos**:
+antes de actualizar 0,001 s (2 cotizaciones automáticas); después de dos solicitudes sin existencias confirmadas por el
+vendedor y *Inicio → Actualizar*: **7,843 s** (`evidencias/06_powerbi_antes_de_actualizar.jpg` y
+`evidencias/06_powerbi_despues_de_actualizar.jpg`).
+
+## Guía manual (alternativa)
+
 El `.pbix` se arma en Power BI Desktop (Windows) con esta guía, en unos 20 minutos. La API debe estar corriendo
 (`iniciar.bat`). Si se definió `REPORTES_TOKEN`, use la variante con encabezado.
 

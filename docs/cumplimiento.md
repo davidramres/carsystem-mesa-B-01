@@ -11,7 +11,7 @@ Estado al 2026-12-01. ✅ hecho y verificado · 🟡 hecho, falta una acción de
 | 3 | Respuesta automática: precio, vigencia, hora registrada y correo en segundos | ✅ | Rama A en < 1 s; correo por Make + Gmail en 1 s (`evidencias/03_make_envio_exitoso.jpg`, `docs/make.md`) |
 | 4 | Bandeja del asesor: sin existencias, Gemini da urgencia y borrador y el asesor confirma | ✅ | Pestaña *Bandeja*; Gemini real (`gemini-3.5-flash-lite`) y aviso al vendedor por correo |
 | 5 | Cierre con motivo que descuenta existencias | ✅ | *Respondidas*; transacción atómica; `test_cierre_exige_motivo_y_descuenta_stock` |
-| 6 | Tablero con línea base y metas | 🟡 | `/api/reportes/kpis` + `docs/powerbi.md` + `docs/powerbi_tema.json`. **Falta**: armar y guardar `docs/carsystem.pbix` en Power BI Desktop |
+| 6 | Tablero con línea base y metas | ✅ | `docs/carsystem.pbix` (modelo TMDL, tema del equipo); la mediana del MVP cambió de 0,001 s a 7,843 s al actualizar (`evidencias/06_powerbi_*.jpg`) |
 | 7 | Ocho controles, un solo comando y despliegue documentado | 🟡 | `docs/evidencias/controles.md`, `iniciar.bat` probado desde copia limpia. **Falta**: decidir local o nube en `docs/despliegue.md` |
 | 8 | Relacionamiento (frente de negocio) | ✅ | CRM (ficha 360, recorrido por segmento, tareas, pipeline), seguimiento A/B automático, RFM |
 
@@ -66,7 +66,7 @@ Prueba: `tests/test_requisitos.py::test_nueve_indicadores_con_linea_base_y_meta`
 | Repositorio con el nombre de la mesa | ✅ `carsystem-mesa-B-01` |
 | README con instrucciones de prueba, scripts, carpeta docs | ✅ |
 | `integrantes.txt` con integrantes y URL del MVP, la API y el repositorio | ✅ (actualizar si se publica) |
-| `docs/`: .pbix, evidencias, aportes, nota de IA, despliegue, negocio | 🟡 falta `.pbix`; aportes y negocio por completar |
+| `docs/`: .pbix, evidencias, aportes, nota de IA, despliegue, negocio | 🟡 `.pbix` ✅; aportes y negocio por completar |
 | Un solo comando desde copia limpia | ✅ `iniciar.bat` y ✅ `docker compose up --build`, ambos probados el 2026-12-01 |
 | Tabla de aportes contrastable con commits de cada integrante | ⬜ cada integrante debe hacer sus commits |
 | Usuario de prueba por rol en el formulario docente, nunca en el repo | ⬜ |
