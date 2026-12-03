@@ -126,3 +126,14 @@ def test_casos_gemini_versionados_en_instrucciones():
     texto = ai_service.instrucciones()
     assert "CASOS DE REFERENCIA (v1" in texto
     assert sum(1 for linea in texto.splitlines() if linea.startswith('- "')) == 8
+
+
+def test_linea_base_de_origen_viene_de_interacciones(client):
+    """La guía: muchas cotizaciones no tienen canal de origen. La línea base sale de interacciones.csv."""
+    r = client.get("/api/reportes/resumen").json()
+    assert r["linea_base"]["pct_con_canal"] == pytest.approx(79 / 96, abs=1e-4)  # 82,3 %
+    regs = [x for x in client.get("/api/reportes/kpis").json() if x["origen"] == "historico"]
+    assert sum(1 for x in regs if x["campana_id"]) == 27
+    assert all(x["origen_contacto"] != "No registrado" for x in regs if x["con_canal"])
+    mvp = [x for x in client.get("/api/reportes/kpis").json() if x["origen"] == "mvp"]
+    assert all(x["con_canal"] and x["origen_contacto"] for x in mvp)

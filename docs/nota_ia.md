@@ -67,4 +67,14 @@ envía nada al cliente** (el asesor confirma) y su salida se valida contra un es
 - **Cómo se detectó**: al importar el tema en Power BI Desktop (*Diseño → Importar tema*).
 - **Corrección**: el selector comodín correcto es `"*"`; se reemplazó en todas las secciones y el tema se importó bien.
 
+### 9. Indicador "cotizaciones con canal" mal definido
+- **Qué pasó**: la línea base se calculaba con el canal por el que se respondió cada cotización, que en el histórico
+  siempre está, y daba 100 %. Así el indicador no mostraba el problema que describe la guía ("muchas ventas no tienen
+  canal").
+- **Cómo se detectó**: revisando `interacciones.csv`: 34 de 131 contactos con cotización tienen origen
+  "No registrado" y solo el 28 % tiene campaña.
+- **Corrección**: se cargan las interacciones en la base; la línea base mide el **origen de contacto registrado**
+  (79/96 = 82,3 %) y el histórico queda atribuido a sus campañas. Prueba:
+  `test_linea_base_de_origen_viene_de_interacciones`.
+
 > El equipo debe añadir aquí cualquier otro error que detecte durante la jornada (con fecha y commit).

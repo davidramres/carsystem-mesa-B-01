@@ -754,13 +754,24 @@ def _registros_kpi(con: sqlite3.Connection) -> list[dict]:
         "SELECT cliente_id FROM ventas WHERE origen = 'expediente' GROUP BY cliente_id HAVING COUNT(*) >= 2")}
     categorias = {r["sku"]: r["categoria"] for r in con.execute("SELECT sku, categoria FROM referencias")}
     valores = {v["cotizacion_id"]: v["valor_cop"] for v in con.execute("SELECT cotizacion_id, valor_cop FROM ventas")}
+    # Atribución del histórico: una cotización tiene origen si alguna de sus interacciones registró por dónde
+    # llegó el cliente (origen_contacto distinto de "No registrado"); la campaña sale de la misma interacción.
+    origen_hist: dict[str, str] = {}
+    campana_hist: dict[str, str] = {}
+    for x in con.execute("SELECT cotizacion_id, origen_contacto, campana_id FROM interacciones "
+                         "WHERE cotizacion_id IS NOT NULL ORDER BY fecha, hora_entrada"):
+        if x["origen_contacto"] and x["origen_contacto"] != "No registrado":
+            origen_hist.setdefault(x["cotizacion_id"], x["origen_contacto"])
+        if x["campana_id"]:
+            campana_hist.setdefault(x["cotizacion_id"], x["campana_id"])
     salida = []
     for h in con.execute("SELECT * FROM historico_cotizaciones ORDER BY fecha"):
         salida.append({
             "origen": "historico", "cotizacion_id": h["cotizacion_id"], "fecha": h["fecha"], "cliente_id": h["cliente_id"],
             "segmento": _segmento_historico(clientes.get(h["cliente_id"]), recurrentes), "sku": h["sku"],
             "categoria": categorias.get(h["sku"]), "cantidad": h["cantidad"], "canal": h["canal"],
-            "con_canal": bool(h["canal"]), "campana_id": None, "codigo_campana": None,
+            "con_canal": h["cotizacion_id"] in origen_hist, "origen_contacto": origen_hist.get(h["cotizacion_id"]),
+            "campana_id": campana_hist.get(h["cotizacion_id"]), "codigo_campana": None,
             "horas_respuesta": h["horas_respuesta"], "segundos_respuesta": round(h["horas_respuesta"] * 3600, 1) if h["horas_respuesta"] is not None else None,
             "respondida": h["horas_respuesta"] is not None, "es_automatica": False, "rama": None,
             "estado": h["estado"], "cerrada": True, "motivo": h["motivo_perdida"], "version_ab": None,
@@ -775,7 +786,7 @@ def _registros_kpi(con: sqlite3.Connection) -> list[dict]:
         salida.append({
             "origen": "mvp", "cotizacion_id": c["codigo"], "fecha": c["fecha_solicitud"][:10], "cliente_id": c["cliente_id"],
             "segmento": c["segmento"], "sku": c["sku"], "categoria": categorias.get(c["sku"]), "cantidad": c["cantidad"],
-            "canal": c["canal"], "con_canal": bool(c["canal"]), "campana_id": c["campana_id"],
+            "canal": c["canal"], "con_canal": bool(c["canal"]), "origen_contacto": c["canal"], "campana_id": c["campana_id"],
             "codigo_campana": c["codigo_campana"], "horas_respuesta": round(seg / 3600, 6) if seg is not None else None,
             "segundos_respuesta": seg, "respondida": seg is not None, "es_automatica": bool(c["es_automatica"]),
             "rama": c["rama"], "estado": nombres_estado[c["estado"]], "cerrada": c["estado"] in ("ganada", "perdida"),

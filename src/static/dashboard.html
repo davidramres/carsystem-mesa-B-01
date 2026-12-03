@@ -151,7 +151,7 @@ async function vistaIndicadores() {
     ["Mediana tiempo de respuesta", horas(r.linea_base.mediana_horas_respuesta), horas(r.mvp.mediana_horas_respuesta), horas(r.total.mediana_horas_respuesta), horas(r.metas.meta_mediana_horas)],
     ["Respuestas automáticas", pct(r.linea_base.pct_respuestas_automaticas), pct(r.mvp.pct_respuestas_automaticas), pct(r.total.pct_respuestas_automaticas), pct(r.metas.meta_pct_automaticas)],
     ["Tasa de cierre", pct(r.linea_base.tasa_cierre), pct(r.mvp.tasa_cierre), pct(r.total.tasa_cierre), pct(r.metas.meta_tasa_cierre)],
-    ["Cotizaciones con canal", pct(r.linea_base.pct_con_canal), pct(r.mvp.pct_con_canal), pct(r.total.pct_con_canal), pct(r.metas.meta_pct_con_canal)],
+    ["Cotizaciones con canal de origen", pct(r.linea_base.pct_con_canal), pct(r.mvp.pct_con_canal), pct(r.total.pct_con_canal), pct(r.metas.meta_pct_con_canal)],
     ["Recuperadas tras recordatorio", r.linea_base.recuperadas_tras_recordatorio, r.mvp.recuperadas_tras_recordatorio, r.total.recuperadas_tras_recordatorio, r.metas.meta_recuperadas],
     ["Ventas cruzadas", r.linea_base.ventas_cruzadas, r.mvp.ventas_cruzadas, r.total.ventas_cruzadas, r.metas.meta_ventas_cruzadas],
   ].map(f => el("tr", {}, f.map((v, i) => td(i === 0 ? el("strong", {}, v) : v))));

@@ -22,7 +22,7 @@ Estado al 2026-12-01. ✅ hecho y verificado · 🟡 hecho, falta una acción de
 | Tiempo de respuesta (mediana) | 4,0 h | `meta_mediana_horas` 0,5 h | Indicadores / Power BI |
 | Respuestas automáticas | 0 % | `meta_pct_automaticas` 60 % | Idem |
 | Tasa de cierre | 45,8 % | `meta_tasa_cierre` 50 % | Idem |
-| Cotizaciones con canal | 100 % del histórico | `meta_pct_con_canal` 100 % (canal obligatorio) | Idem |
+| Cotizaciones con canal de origen | 82,3 % (79/96 con origen registrado en `interacciones.csv`) | `meta_pct_con_canal` 100 % (canal obligatorio en el formulario) | Idem |
 | Recuperadas tras recordatorio | sin registro | `meta_recuperadas` 3 | Idem |
 | Venta cruzada | sin registro | `meta_ventas_cruzadas` 3 | Cierre con producto adicional |
 | Conversión por segmento | histórico por segmento | `meta_conversion_segmento` 50 % | Tabla de segmentos (con valor) |

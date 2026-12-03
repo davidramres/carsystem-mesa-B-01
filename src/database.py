@@ -152,6 +152,25 @@ CREATE TABLE IF NOT EXISTS ventas (
     origen TEXT NOT NULL DEFAULT 'expediente'
 );
 
+-- Contactos del expediente (origen y campaña de cada conversación): línea base de atribución.
+CREATE TABLE IF NOT EXISTS interacciones (
+    interaccion_id TEXT PRIMARY KEY,
+    fecha TEXT,
+    hora_entrada TEXT,
+    canal TEXT,
+    cliente_id TEXT,
+    origen_contacto TEXT,
+    campana_id TEXT,
+    asesor_id TEXT,
+    motivo TEXT,
+    cotizacion_id TEXT,
+    sku_consultado TEXT,
+    minutos_primera_respuesta REAL,
+    minutos_envio_precio REAL,
+    resultado TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_inter_cot ON interacciones(cotizacion_id);
+
 CREATE TABLE IF NOT EXISTS pqr (
     pqr_id TEXT PRIMARY KEY,
     fecha TEXT,
@@ -351,9 +370,13 @@ def _float(valor: str | None) -> float | None:
     return float(valor)
 
 
+# Tablas que no exige la validación de un respaldo (se crean solas al restaurar con init_db).
+TABLAS_OPCIONALES = {"interacciones", "consultas_asistente"}
+
+
 def _vacia(con: sqlite3.Connection, tabla: str) -> bool:
     # `tabla` siempre es una constante de este módulo, nunca entrada del usuario.
-    assert tabla in TABLAS_REQUERIDAS
+    assert tabla in TABLAS_REQUERIDAS | TABLAS_OPCIONALES
     return con.execute("SELECT COUNT(*) FROM " + tabla).fetchone()[0] == 0
 
 
@@ -503,6 +526,21 @@ def _crear_usuarios_iniciales(con: sqlite3.Connection) -> None:
         log.info("Usuario inicial creado: %s (%s)", email, rol)
 
 
+def _cargar_interacciones(con: sqlite3.Connection) -> int:
+    filas = _leer_csv("interacciones.csv")
+    for x in filas:
+        con.execute(
+            """INSERT INTO interacciones (interaccion_id, fecha, hora_entrada, canal, cliente_id, origen_contacto,
+                   campana_id, asesor_id, motivo, cotizacion_id, sku_consultado, minutos_primera_respuesta,
+                   minutos_envio_precio, resultado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (x["interaccion_id"], x["fecha"], x["hora_entrada"], x["canal"] or None, x["cliente_id"] or None,
+             x["origen_contacto"] or None, x["campana_id"] or None, x["asesor_id"] or None, x["motivo"] or None,
+             x["cotizacion_id"] or None, x["sku_consultado"] or None, _float(x["minutos_primera_respuesta"]),
+             _float(x["minutos_envio_precio"]), x["resultado"] or None),
+        )
+    return len(filas)
+
+
 CARGAS = [
     ("referencias", _cargar_referencias),
     ("compatibilidad", _cargar_compatibilidad),
@@ -512,6 +550,7 @@ CARGAS = [
     ("ventas", _cargar_ventas),
     ("pqr", _cargar_pqr),
     ("base_conocimiento", _cargar_base_conocimiento),
+    ("interacciones", _cargar_interacciones),
 ]
 
 
