@@ -2,15 +2,17 @@
 
 Autora del contenido y las piezas (diseñadas en Canva): **Girletza Romero Córdoba**. Integración al MVP: David Ramírez (con Claude Code).
 Original sin cambios: [`original_girletza/`](original_girletza/README.md). Página integrada: `/campanas.html`.
+Las piezas `_v2` (4 de diciembre de 2026) son las de Girletza con la ortografía corregida (VARADO, REFRIGERACIÓN,
+ENVÍO, ENVÍANOS, ASESORÍA, ITAGÜÍ); el detalle está en la fe de erratas de [`original_girletza/`](original_girletza/README.md).
 
 ## Las cuatro campañas y cómo se rastrean
 
 | Código | Campaña | Público | Enlace para la pieza | Pieza |
 |---|---|---|---|---|
-| `LAN-01` | Lanzamiento de la plataforma ("Garaje digital VIP") | Todos | `/?c=WA-LAN01` | `campana_lanzamiento_garaje_vip.jpg` |
+| `LAN-01` | Lanzamiento de la plataforma ("Garaje digital VIP") | Todos | `/?c=WA-LAN01` | `campana_lanzamiento_garaje_vip_v2.jpg` |
 | `TALL-01` | Tu taller no se detiene | Talleres (B2B) | `/?c=WA-TALL01` | — (texto de la página) |
-| `PART-01` | El repuesto correcto a la primera | Particulares (B2C) | `/?c=IG-PART01` | `campana_b2c_repuesto_correcto.jpg` |
-| `EXPR-01` | Conversión Exprés: cotiza y recibe el mismo día | Quien necesita el repuesto ya | `/?c=WA-EXPR01` | `campana_conversion_expres.jpg` |
+| `PART-01` | El repuesto correcto a la primera | Particulares (B2C) | `/?c=IG-PART01` | `campana_b2c_repuesto_correcto_v2.jpg` |
+| `EXPR-01` | Conversión Exprés: cotiza y recibe el mismo día | Quien necesita el repuesto ya | `/?c=WA-EXPR01` | `campana_conversion_expres_v2.jpg` |
 
 El prefijo (`WA`, `IG`) dice el canal donde se publicó; la API lo guarda en `codigo_campana` y lo asocia a la
 campaña (`campana_id`). Las campañas están en `data/campanas_equipo.csv` (se cargan solas al arrancar) con
@@ -37,4 +39,6 @@ Cifras verificadas contra el expediente (`data/`): ventas $ 27.515.000 en 44 ven
   Exprés con "15 minutos", y la página de campañas de Girletza (v2) promete **primera respuesta en menos de 1 minuto
   (mediana de 0,15 s)**; `/campanas.html` dice "menos de 1 minuto" (con existencias responde en menos de 1 s).
 - Teléfono y sitio de las piezas (`310 1234 567`, `300-1234 567`, `www.carsystem.com`) son de ejemplo: confirmarlos.
+- Detalles menores que quedan en las piezas: "ingresa" en minúscula (PART-01); doble espacio en "línea  y" y
+  "EXPRESS" en vez de "exprés" (EXPR-01).
 - Registrar la inversión de cada campaña en `data/campanas_equipo.csv` o en el panel.
