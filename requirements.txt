@@ -3,6 +3,8 @@
 fastapi==0.165.1
 starlette==1.10.0
 uvicorn==0.55.0
+# FastAPI 0.165 instala opentelemetry-api >= 1.44; la 1.46.0 (4 dic. 2026) rompe todas las respuestas (500 en get_logger).
+opentelemetry-api==1.45.3
 google-genai==3.7.0
 httpx==0.29.0
 passlib[bcrypt]==1.7.4
