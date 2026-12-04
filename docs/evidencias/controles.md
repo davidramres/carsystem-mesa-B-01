@@ -1,4 +1,4 @@
-# Evidencia de los 8 controles (2026-12-01 21:20)
+# Evidencia de los 8 controles (2026-12-03 20:04)
 
 Generada con `python tools/evidencias.py` sobre una base temporal. Las capturas de pantalla están en esta carpeta.
 
@@ -46,15 +46,15 @@ lo necesito pronto
 
 ## 6. Usuario y hora de cada cambio (auditoría)
 ```
-2026-12-01T21:20:47-05:00 | sistema | registro_cliente | Cuenta de cliente CWB8EFA1 creada (Ley 1581 aceptada)
-2026-12-01T21:20:46-05:00 | gerencia@evidencia.local | cambio_precio | FR-101: 128000 -> 130000 COP
+2026-12-03T20:04:40-05:00 | sistema | registro_cliente | Cuenta de cliente CW68822E creada (Ley 1581 aceptada)
+2026-12-03T20:04:40-05:00 | gerencia@evidencia.local | cambio_precio | FR-101: 128000 -> 130000 COP
 ```
 
 ## 7. Respaldo y restauración
 ```
-GET /api/admin/backup -> 200, 151552 bytes, cabecera b'SQLite format 3'
+GET /api/admin/backup -> 200, 196608 bytes, cabecera b'SQLite format 3'
 Restaurar archivo inválido -> 422 El archivo no es una base SQLite
-Restaurar respaldo válido  -> 200 {'ok': True, 'respaldo_previo': 'carsystem_20261201_212047_6a05f9.db'}
+Restaurar respaldo válido  -> 200 {'ok': True, 'respaldo_previo': 'carsystem_20261203_200440_a95247.db'}
 ```
 
 ## 8. La IA no fija precios y el vendedor confirma
@@ -67,5 +67,5 @@ Rama B: la cotización queda 'pendiente_asesor' y solo sale al cliente con POST 
 
 ## Pruebas automáticas
 ```
-62 passed, 3 warnings in 5.81s
+74 passed, 3 warnings in 6.62s
 ```

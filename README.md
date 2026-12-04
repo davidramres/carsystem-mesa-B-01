@@ -66,6 +66,13 @@ recompra esperada según su frecuencia, próxima acción según el recorrido del
 crédito, particular) y el consentimiento, registro de llamadas/WhatsApp/visitas, tareas con vencimiento, tareas
 sugeridas automáticamente y pipeline de 5 etapas con valor abierto y ponderado.
 
+## Control de bots ("Soy humano")
+
+Al cotizar, registrarse, iniciar sesión o usar el asistente, el portal pide una verificación rápida "Soy humano" (una
+vez cada 30 minutos). Localmente es una casilla propia con trampa invisible y tiempo mínimo; con
+`TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` en `.env` se usa Cloudflare Turnstile. La API rechaza con 403 a quien
+llame sin el pase (un bot que se salte el formulario).
+
 ## Asistente con IA (portal)
 
 Botón *¿Te ayudo?* en el portal. Responde dudas con la base de conocimiento y consulta **existencias, compatibilidad y

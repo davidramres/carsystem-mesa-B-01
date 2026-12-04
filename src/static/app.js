@@ -136,7 +136,7 @@ async function api(ruta, { metodo = "GET", cuerpo, crudo = false, headers = {} }
       opciones.headers["Content-Type"] = "application/json";
     }
   }
-  const r = await fetch(ruta, opciones);
+  const r = await fetchHumano(ruta, opciones);
   if (r.status === 401 && location.pathname.includes("dashboard")) {
     sessionStorage.clear();
     location.href = "/login.html";
@@ -151,7 +151,116 @@ async function api(ruta, { metodo = "GET", cuerpo, crudo = false, headers = {} }
 function mensajeError(datos) {
   if (!datos || !datos.detail) return "";
   if (typeof datos.detail === "string") return datos.detail;
+  if (!Array.isArray(datos.detail)) return datos.detail.mensaje || "";
   return datos.detail.map(d => (d.msg || "").replace(/^Value error, /, "")).join(" · ");
+}
+
+// ---------------------------------------------------------------- Control de bots ("Soy humano")
+// La API exige un pase de humano para cotizar, registrarse, iniciar sesión y usar el asistente. Si responde
+// 403 "humano_requerido", se abre la verificación, se obtiene el pase (30 min) y la petición se repite sola.
+// Con claves de Cloudflare Turnstile en el servidor se muestra su widget; sin ellas, una casilla propia.
+const PASE_HUMANO = "cs_pase_humano";
+
+function paseVigente() {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(PASE_HUMANO) || "null");
+    return p && p.vence > Date.now() + 60000 ? p.pase : null;
+  } catch { return null; }
+}
+
+async function fetchHumano(ruta, opciones = {}) {
+  const conPase = () => {
+    const pase = paseVigente();
+    return { ...opciones, headers: { ...(opciones.headers || {}), ...(pase ? { "X-Humano": pase } : {}) } };
+  };
+  const r = await fetch(ruta, conPase());
+  if (r.status !== 403) return r;
+  const d = await r.clone().json().catch(() => ({}));
+  if (!d.detail || d.detail.codigo !== "humano_requerido") return r;
+  await asegurarHumano();
+  return fetch(ruta, conPase());
+}
+
+let _verificacionEnCurso = null;
+function asegurarHumano() {
+  if (paseVigente()) return Promise.resolve(paseVigente());
+  if (_verificacionEnCurso) return _verificacionEnCurso;
+  _verificacionEnCurso = new Promise((resolver, rechazar) => mostrarVerificacion(resolver, rechazar))
+    .finally(() => { _verificacionEnCurso = null; });
+  return _verificacionEnCurso;
+}
+
+function cargarTurnstile() {
+  if (window.turnstile) return Promise.resolve();
+  return new Promise((ok, falla) => {
+    const s = el("script", { src: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", async: true });
+    s.onload = ok; s.onerror = () => falla(new Error("No se pudo cargar la verificación de Cloudflare"));
+    document.head.append(s);
+  });
+}
+
+async function mostrarVerificacion(resolver, rechazar) {
+  let cfg;
+  try { cfg = await (await fetch("/api/antibot/config", { cache: "no-store" })).json(); }
+  catch { return rechazar(new Error("No se pudo iniciar la verificación")); }
+  const abierta = Date.now();
+  let tokenTurnstile = null;
+  const errorTxt = el("p", { class: "hidden text-sm text-red-700", role: "alert" });
+  // Trampa: campo fuera de la vista que una persona no ve ni llena (los bots suelen llenar todo).
+  const trampa = el("input", { type: "text", name: "sitio_web", tabindex: "-1", autocomplete: "off", "aria-hidden": "true",
+    style: "position:absolute;left:-10000px;width:1px;height:1px;opacity:0" });
+  const casilla = el("input", { type: "checkbox", id: "soy-humano", class: "w-5 h-5 accent-marca-900" });
+  const zonaTurnstile = el("div", { class: "min-h-[65px]" });
+  const continuar = el("button", { type: "submit", class: "w-full bg-marca-900 text-white rounded-lg py-2.5 font-medium hover:bg-marca-700 disabled:opacity-50", disabled: true }, "Continuar");
+  const cuerpo = cfg.modo === "turnstile"
+    ? zonaTurnstile
+    : el("label", { for: "soy-humano", class: "flex items-center gap-3 border border-slate-300 rounded-lg p-3 cursor-pointer" },
+        casilla, el("span", { class: "font-medium" }, "Soy humano"));
+  const form = el("form", { class: "bg-white rounded-xl shadow-xl w-full max-w-sm p-6 space-y-4 relative" },
+    el("div", { class: "flex justify-between items-start" },
+      el("h2", { class: "font-semibold text-lg text-marca-900", id: "titulo-humano" }, "Verificación rápida"),
+      botonCerrar(() => cerrar(new Error("Verificación cancelada")))),
+    el("p", { class: "text-sm text-slate-600" }, "Para proteger el sitio de programas automáticos, confirma que eres una persona."),
+    cuerpo, trampa, errorTxt, continuar);
+  const capa = el("div", { class: "fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4", role: "dialog",
+    "aria-modal": "true", "aria-labelledby": "titulo-humano" }, form);
+  document.body.append(capa);
+  let terminado = false;
+  function cerrar(error, pase) {
+    if (terminado) return;
+    terminado = true;
+    cerrarDialogo(capa);
+    capa.remove();
+    error ? rechazar(error) : resolver(pase);
+  }
+  abrirDialogo(capa, { alCerrar: () => cerrar(new Error("Verificación cancelada")) });
+  casilla.addEventListener("change", () => { continuar.disabled = !casilla.checked; });
+  if (cfg.modo === "turnstile") {
+    try {
+      await cargarTurnstile();
+      window.turnstile.render(zonaTurnstile, { sitekey: cfg.sitekey, language: "es",
+        callback: t => { tokenTurnstile = t; continuar.disabled = false; },
+        "expired-callback": () => { tokenTurnstile = null; continuar.disabled = true; } });
+    } catch (e) { errorTxt.textContent = e.message; errorTxt.classList.remove("hidden"); }
+  }
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const espera = (cfg.min_ms || 0) - (Date.now() - abierta);
+    continuar.disabled = true; continuar.textContent = "Verificando…";
+    if (espera > 0) await new Promise(r => setTimeout(r, espera));
+    try {
+      const r = await fetch("/api/antibot/verificar", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ desafio: cfg.desafio, casilla: casilla.checked, turnstile: tokenTurnstile, trampa: trampa.value || null }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(mensajeError(d) || "No pudimos verificar que eres humano");
+      sessionStorage.setItem(PASE_HUMANO, JSON.stringify({ pase: d.pase, vence: Date.now() + d.expira_en_s * 1000 }));
+      cerrar(null, d.pase);
+    } catch (e) {
+      errorTxt.textContent = e.message; errorTxt.classList.remove("hidden");
+      continuar.textContent = "Continuar"; continuar.disabled = cfg.modo === "turnstile" ? !tokenTurnstile : !casilla.checked;
+      if (cfg.modo === "turnstile" && window.turnstile) { window.turnstile.reset(zonaTurnstile); tokenTurnstile = null; }
+    }
+  });
 }
 
 // Avisos apilados (no se tapan entre sí). En celular van arriba para no cubrir los botones del carrito.

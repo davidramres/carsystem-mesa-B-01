@@ -19,6 +19,10 @@ os.environ.update({
     "MAKE_WEBHOOK_URL": "",
     "REPORTES_TOKEN": "",
     "CARSYSTEM_PROGRAMADOR": "0",
+    "CARSYSTEM_ANTIBOT": "1",
+    "ANTIBOT_MIN_MS": "0",
+    "TURNSTILE_SITE_KEY": "",
+    "TURNSTILE_SECRET_KEY": "",
 })
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -37,6 +41,10 @@ def _reiniciar_limites():
 @pytest.fixture(scope="session")
 def client():
     with TestClient(app) as c:
+        # Como un navegador: pide el desafío, marca "Soy humano" y envía el pase en cada petición.
+        desafio = c.get("/api/antibot/config").json()["desafio"]
+        pase = c.post("/api/antibot/verificar", json={"desafio": desafio, "casilla": True}).json()["pase"]
+        c.headers["X-Humano"] = pase
         yield c
 
 
