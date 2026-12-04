@@ -33,7 +33,8 @@ Cifras verificadas contra el expediente (`data/`): ventas $ 27.515.000 en 44 ven
 
 ## Pendiente para Girletza
 
-- Unificar la promesa de tiempo: la pieza de Conversión Exprés dice "ruta express en 15 minutos"; la página y la
-  meta del sistema usan **primera respuesta en menos de 30 minutos**.
+- ~~Unificar la promesa de tiempo~~ (resuelto el 4 de diciembre): el profesor aprobó dejar la pieza de Conversión
+  Exprés con "15 minutos", y la página de campañas de Girletza (v2) promete **primera respuesta en menos de 1 minuto
+  (mediana de 0,15 s)**; `/campanas.html` dice "menos de 1 minuto" (con existencias responde en menos de 1 s).
 - Teléfono y sitio de las piezas (`310 1234 567`, `300-1234 567`, `www.carsystem.com`) son de ejemplo: confirmarlos.
 - Registrar la inversión de cada campaña en `data/campanas_equipo.csv` o en el panel.

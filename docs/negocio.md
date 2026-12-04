@@ -54,8 +54,9 @@ Piezas de Girletza en `docs/marketing/original_girletza/`: logo de Carsystem (en
 lanzamiento de la plataforma (historia), "¿Miedo a comprar un repuesto equivocado?" (feed), "¿Otro carro barado
 esperando cotización?" (16:9) y encabezado del tablero.
 Las piezas las diseñó Girletza en **Canva**, frente al equipo; por su poca experiencia con GitHub, el jurado aprobó
-que las entregara como imágenes. Pendiente: corregir "15 minutos" por "menos de 30 minutos" en la pieza de
-Conversión Exprés.
+que las entregara como imágenes. El profesor revisó las campañas el 3 de diciembre: la pieza de Conversión Exprés
+("15 minutos") queda como está porque va acorde con la velocidad de la plataforma, y la página de campañas de
+Girletza se actualizó el 4 de diciembre a "primera respuesta en menos de 1 minuto (mediana de 0,15 s)".
 
 ## 7. Recomendaciones (para firmar)
 
