@@ -7,24 +7,27 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/app.js"></script>
 </head>
-<body class="bg-slate-900 min-h-screen flex items-center justify-center p-4">
+<body class="bg-marca-900 text-slate-900 min-h-screen flex items-center justify-center p-4">
   <form id="login" class="bg-white rounded-xl shadow-xl w-full max-w-sm p-6 space-y-4">
     <div>
-      <p class="text-xl font-bold">Carsystem <span class="text-amber-500">360</span></p>
-      <p class="text-sm text-slate-500">Ingreso de asesores y gerencia</p>
+      <!-- LOGO: reemplazar por <img src="/logo.svg" alt="Carsystem 360" class="h-10 w-auto"> cuando esté listo. -->
+      <h1 class="text-xl font-bold text-marca-900">Carsystem <span class="text-acento-700">360</span></h1>
+      <p class="text-sm text-slate-600">Ingreso de asesores y gerencia</p>
     </div>
     <label class="block text-sm">Correo
       <input name="email" type="email" required autocomplete="username" class="mt-1 w-full border rounded-lg px-3 py-2"></label>
     <label class="block text-sm">Contraseña
       <input name="password" type="password" required autocomplete="current-password" class="mt-1 w-full border rounded-lg px-3 py-2"></label>
-    <p id="error" class="hidden text-sm text-red-600" role="alert"></p>
-    <button class="w-full bg-slate-900 text-white rounded-lg py-2.5 font-medium hover:bg-slate-700">Ingresar</button>
-    <a href="/" class="block text-center text-sm text-slate-500 hover:underline">Volver al portal de clientes</a>
+    <p id="error" class="hidden text-sm text-red-700" role="alert"></p>
+    <button id="btn-ingresar" class="w-full bg-marca-900 text-white rounded-lg py-2.5 font-medium hover:bg-marca-700 disabled:opacity-60">Ingresar</button>
+    <a href="/" class="block text-center text-sm text-slate-600 hover:underline">Volver al portal de clientes</a>
   </form>
 <script>
 document.getElementById("login").addEventListener("submit", async ev => {
   ev.preventDefault();
   const f = ev.target;
+  const btn = document.getElementById("btn-ingresar");
+  btn.disabled = true; btn.textContent = "Ingresando…";
   try {
     const r = await api("/api/auth/login", { metodo: "POST", cuerpo: { email: f.email.value, password: f.password.value } });
     sessionStorage.setItem("cs_token", r.access_token);
@@ -34,6 +37,7 @@ document.getElementById("login").addEventListener("submit", async ev => {
   } catch (e) {
     const err = document.getElementById("error");
     err.textContent = e.message; err.classList.remove("hidden");
+    btn.disabled = false; btn.textContent = "Ingresar";
   }
 });
 </script>
