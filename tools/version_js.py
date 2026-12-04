@@ -17,7 +17,8 @@ SCRIPTS = tuple(sorted(p.relative_to(STATIC).as_posix() for p in STATIC.rglob("*
 
 
 def huella(nombre: str) -> str:
-    return hashlib.sha256((STATIC / nombre).read_bytes()).hexdigest()[:8]
+    # Fin de línea normalizado: la huella es la misma en Windows (CRLF) y en Linux/CI (LF).
+    return hashlib.sha256((STATIC / nombre).read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]
 
 
 def actualizar() -> list[str]:
