@@ -6,9 +6,12 @@ contrastar con lo que quedó integrado en el MVP (`/campanas.html` y el logo de 
 | Archivo | Qué es | Dónde se usa en el MVP |
 |---|---|---|
 | `plataforma_campanas_marketing.html` | Propuesta de tres campañas digitales (v2, 4 de diciembre: lanzamiento con Garaje Digital VIP, B2C particulares y Conversión Exprés con respuesta en menos de 1 minuto) con cifras del expediente | Contenido de `/campanas.html` |
-| `campana_lanzamiento_garaje_vip.jpg` | Pieza de lanzamiento de la plataforma (historia, 9:16) | Campaña `LAN-01` |
-| `campana_b2c_repuesto_correcto.jpg` | "¿Miedo a comprar un repuesto equivocado?" (feed, 4:5) | Campaña B2C `PART-01` |
-| `campana_conversion_expres.jpg` | "¿Otro carro barado esperando cotización?" (16:9) | Campaña Conversión Exprés `EXPR-01` |
+| `campana_lanzamiento_garaje_vip.jpg` | Pieza de lanzamiento de la plataforma (historia, 9:16), original | — (reemplazada por `_v2`) |
+| `campana_lanzamiento_garaje_vip_v2.jpg` | La misma pieza con la ortografía corregida (4 dic.) | Campaña `LAN-01` |
+| `campana_b2c_repuesto_correcto.jpg` | "¿Miedo a comprar un repuesto equivocado?" (feed, 4:5), original | — (reemplazada por `_v2`) |
+| `campana_b2c_repuesto_correcto_v2.jpg` | La misma pieza con la ortografía corregida (4 dic.) | Campaña B2C `PART-01` |
+| `campana_conversion_expres.jpg` | "¿Otro carro barado esperando cotización?" (16:9), original | — (reemplazada por `_v2`) |
+| `campana_conversion_expres_v2.jpg` | "¿Otro carro varado esperando cotización?", ortografía corregida (4 dic.) | Campaña Conversión Exprés `EXPR-01` |
 | `banner_dashboard_kpis.jpg` | Encabezado para el tablero de Power BI | `docs/powerbi.md` |
 | `logo_carsystem.png` | Logo de Carsystem en alta calidad (entregado el 3 de diciembre de 2026) | Encabezado de todas las páginas y favicon |
 
@@ -19,3 +22,20 @@ recorte de baja calidad tomado de las piezas.
 Esta página original es una **maqueta independiente** (calculadoras simuladas, datos guardados en el navegador,
 librerías externas). No se sirve desde la API; su contenido se adaptó a `/campanas.html` con los datos y flujos
 reales del MVP (ver `docs/marketing/campanas.md`).
+
+## Fe de erratas de las piezas (4 de diciembre de 2026)
+
+En la revisión final el equipo encontró errores de ortografía en las piezas. Girletza las corrigió en Canva el mismo
+día (`*_v2.jpg`); los originales se conservan sin cambios. `/campanas.html` y el plan de marketing usan las `_v2`.
+
+| Pieza | Decía | Dice ahora |
+|---|---|---|
+| `LAN-01` lanzamiento | REFIGERACIÓN · ENVIO · ITAGÜI | REFRIGERACIÓN · ENVÍO · ITAGÜÍ |
+| `PART-01` particulares | ¡ASESORIA A UN CLIC! | ¡ASESORÍA A UN CLIC! |
+| `EXPR-01` Conversión Exprés | ¿Otro carro BARADO…? · ENVIANOS · ITAGÚI | VARADO · ENVÍANOS · ITAGÜÍ |
+
+Pendientes menores, anotados para la próxima versión de las piezas:
+
+- `PART-01`: "ingresa tu placa…" empieza en minúscula (debe ser "Ingresa").
+- `EXPR-01`: doble espacio en "nuestra línea  y"; "Ruta EXPRESS" (en español, "exprés", como el nombre de la campaña).
+- `banner_dashboard_kpis.jpg` repite "DASHBOARD DE KPIS"; el tablero de Power BI ya usa una copia corregida.
