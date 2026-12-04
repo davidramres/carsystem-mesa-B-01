@@ -54,3 +54,10 @@ def test_con_token_activo_el_panel_lee_indicadores_con_su_sesion(client, monkeyp
     assert client.get("/api/reportes/resumen", headers={"Authorization": "Bearer falso.token.x"}).status_code == 401
     assert client.get("/api/reportes/resumen", headers=asesor).status_code == 200
     assert client.get("/api/reportes/resumen", headers={"X-Reporte-Token": "token-de-prueba-123"}).status_code == 200
+
+
+def test_token_de_reporte_solo_en_el_encabezado(client, monkeypatch):
+    """El token en la dirección se rechaza: quedaría escrito en los registros del servidor."""
+    monkeypatch.setenv("REPORTES_TOKEN", "token-de-prueba-123")
+    assert client.get("/api/reportes/kpis", params={"token": "token-de-prueba-123"}).status_code == 401
+    assert client.get("/api/reportes/kpis", headers={"X-Reporte-Token": "token-de-prueba-123"}).status_code == 200

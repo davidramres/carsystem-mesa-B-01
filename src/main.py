@@ -778,7 +778,8 @@ def _verificar_token_reporte(request: Request) -> None:
     esperado = os.getenv("REPORTES_TOKEN", "")
     if not esperado:
         return
-    recibido = request.headers.get("X-Reporte-Token") or request.query_params.get("token") or ""
+    # Solo en el encabezado: un token en la dirección (?token=) quedaría escrito en los registros del servidor.
+    recibido = request.headers.get("X-Reporte-Token") or ""
     if recibido and secrets.compare_digest(recibido, esperado):
         return
     # La pestaña Indicadores del panel lee los mismos reportes con la sesión del equipo (asesor o gerencia).
