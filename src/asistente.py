@@ -146,6 +146,30 @@ def buscar_conocimiento(con: sqlite3.Connection, texto: str, limite: int = 3) ->
     return [b for _, b in puntuadas[:limite]]
 
 
+# ---------------------------------------------------------------- saludos y cortesías
+# Un mensaje que es solo un saludo o un agradecimiento no lleva búsqueda ni IA: se responde con un texto fijo
+# (sin precios ni datos del cliente). Evita el "No encontré esa referencia" ante un simple "hola".
+_SALUDOS = {"hola", "holi", "ola", "hey", "buenas", "buenos", "buen", "dia", "dias", "tarde", "tardes", "noche",
+            "noches", "saludos", "que", "tal", "como", "estas", "esta", "estan", "todos", "ustedes", "gusto"}
+_CORTESIAS = {"gracias", "muchas", "mil", "ok", "listo", "vale", "perfecto", "chao", "adios", "hasta", "luego",
+              "excelente", "genial", "bien", "entendido"}
+_RESP_SALUDO = ("¡Hola! Soy el asistente de Carsystem. Te ayudo a encontrar el repuesto para tu vehículo, ver "
+                "existencias y resolver dudas de garantía o entregas. ¿Qué necesitas? Por ejemplo: "
+                "«pastillas para Mazda 3 2018».")
+_RESP_CORTESIA = ("¡Con gusto! Si necesitas algo más, cuéntame el repuesto y tu vehículo, o usa «Cotizar» para que "
+                  "un vendedor te responda por correo.")
+
+
+def respuesta_cortesia(texto: str) -> str | None:
+    """Devuelve la respuesta fija si el mensaje es solo un saludo o una cortesía; si trae una consulta, None."""
+    palabras = re.findall(r"[a-z]+", normalizar(texto))
+    if not palabras or len(palabras) > 8:
+        return None
+    if not all(p in _SALUDOS or p in _CORTESIAS for p in palabras):
+        return None
+    return _RESP_CORTESIA if any(p in _CORTESIAS for p in palabras) else _RESP_SALUDO
+
+
 # ---------------------------------------------------------------- respuesta
 _PIDE_HUMANO = re.compile(r"\b(asesor|vendedor|persona|humano|alguien|llamar|llamen)\b")
 
@@ -219,6 +243,14 @@ def chat(datos: ChatIn, request: Request, con: sqlite3.Connection = Depends(get_
     # Búsqueda con el último mensaje y, si es corto ("¿y para 2018?"), con el contexto previo del cliente.
     previos = " ".join(m.texto for m in datos.mensajes[-4:-1] if m.rol == "cliente")
     consulta = datos.mensajes[-1].texto
+    cortesia = respuesta_cortesia(consulta)
+    if cortesia:
+        with con:
+            con.execute(
+                "INSERT INTO consultas_asistente (timestamp, fuente, productos_encontrados, skus_sugeridos, derivada, version) VALUES (?, ?, ?, ?, ?, ?)",
+                (ahora_iso(), "reglas", 0, "", 0, VERSION_ASISTENTE))
+        return {"respuesta": cortesia, "productos": [], "derivar_a_vendedor": False, "fuente": "reglas",
+                "aviso": "Asistente con IA. No da precios: el precio lo calcula el sistema al cotizar."}
     productos = buscar_productos(con, consulta)
     if not productos and previos:
         productos = buscar_productos(con, previos + " " + consulta)

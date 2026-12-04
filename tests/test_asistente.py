@@ -43,6 +43,20 @@ def test_deriva_a_vendedor(client):
     assert chat(client, "zxqw repuesto inexistente").json()["derivar_a_vendedor"] is True
 
 
+def test_saludo_y_cortesia_se_responden_sin_buscar(client):
+    for saludo in ("hola", "Hola, buenas tardes", "buenos días", "¿Qué tal?"):
+        d = chat(client, saludo).json()
+        assert d["respuesta"].startswith("¡Hola!") and d["derivar_a_vendedor"] is False and d["productos"] == []
+        assert "No encontré" not in d["respuesta"]
+    d = chat(client, "gracias").json()
+    assert d["respuesta"].startswith("¡Con gusto!") and d["derivar_a_vendedor"] is False
+
+
+def test_saludo_con_consulta_sigue_buscando(client):
+    d = chat(client, "hola, busco pastillas para Mazda 3 2018").json()
+    assert any(p["sku"] == "FR-101" for p in d["productos"])
+
+
 def test_contexto_de_la_conversacion(client):
     d = chat(client, "Tengo un Chevrolet Sail 2015", "¿y el alternador?").json()
     assert any(p["sku"] == "EL-402" for p in d["productos"])
