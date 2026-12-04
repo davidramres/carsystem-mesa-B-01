@@ -67,7 +67,7 @@ Manual de usuario por rol: [manual_usuario.md](manual_usuario.md).
 | A/B del recordatorio | ✅ | Textos `recordatorio_texto_A/B`; envío automático a los 2 min (jurado) |
 | Escenario −20 % inversión, costo máximo por venta, alerta de ROAS en Make | ✅ | Reporte de campañas + botón de alerta → correo a `CORREO_EQUIPO` por Make |
 | Piezas, plantillas, diagramas en Canva/Figma (sin imágenes de IA) | ✅ | Piezas creadas en Canva por Girletza y entregadas como imágenes (aprobado por el jurado): `docs/marketing/original_girletza/` |
-| Informe de negocio de 2 páginas con recomendaciones firmadas | 🟡 | `docs/negocio.md` con datos reales y 5 recomendaciones; **faltan las firmas** del frente de negocio |
+| Informe de negocio de 2 páginas con recomendaciones firmadas | 🟡 | `docs/negocio.md` con datos reales y 6 recomendaciones; **faltan las firmas** del frente de negocio |
 
 ## Entrega
 
