@@ -137,3 +137,54 @@ def test_linea_base_de_origen_viene_de_interacciones(client):
     assert all(x["origen_contacto"] != "No registrado" for x in regs if x["con_canal"])
     mvp = [x for x in client.get("/api/reportes/kpis").json() if x["origen"] == "mvp"]
     assert all(x["con_canal"] and x["origen_contacto"] for x in mvp)
+
+
+# ---------------------------------------------------------------- Hito 3: primera respuesta enviada
+def _fila(cot_codigo):
+    from src.database import conectar
+    con = conectar()
+    try:
+        return dict(con.execute("SELECT * FROM cotizaciones WHERE codigo = ?", (cot_codigo,)).fetchone())
+    finally:
+        con.close()
+
+
+def test_rama_a_registra_primera_respuesta_enviada(client, solicitud):
+    r = client.post("/api/cotizaciones", json=dict(solicitud, sku="FI-602", cantidad=1)).json()
+    f = _fila(r["codigo"])   # TestClient ejecuta la tarea de Make al terminar la respuesta
+    assert f["estado_envio_cliente"] == "simulado" and f["fecha_primer_envio"]
+    assert f["segundos_primer_envio"] >= f["segundos_respuesta"] >= 0
+
+
+def test_rama_b_solo_registra_envio_al_aprobar(client, asesor, solicitud):
+    r = client.post("/api/cotizaciones", json=dict(solicitud, sku="EL-402", cantidad=40)).json()
+    assert r["rama"] == "B"
+    f = _fila(r["codigo"])
+    assert f["fecha_primer_envio"] is None and f["estado_envio_cliente"] is None   # el aviso al asesor no cuenta
+    ok = client.post(f"/api/asesor/cotizaciones/{f['id']}/aprobar", headers=asesor,
+                     json={"respuesta_final": "Hola, reponemos el faltante en 7 días hábiles."})
+    assert ok.status_code == 200
+    f = _fila(r["codigo"])
+    assert f["estado_envio_cliente"] == "simulado" and f["segundos_primer_envio"] >= f["segundos_respuesta"]
+
+
+def test_reintento_no_cambia_la_primera_marca():
+    from src.services.make_service import enviar_evento
+    from src.database import conectar
+    con = conectar()
+    cot_id = con.execute("SELECT id FROM cotizaciones WHERE fecha_primer_envio IS NOT NULL ORDER BY id LIMIT 1").fetchone()[0]
+    con.close()
+    antes = _fila_id(cot_id)
+    enviar_evento("cotizacion_automatica", {"codigo": antes["codigo"]}, cot_id, "A")
+    despues = _fila_id(cot_id)
+    assert despues["fecha_primer_envio"] == antes["fecha_primer_envio"]
+    assert despues["segundos_primer_envio"] == antes["segundos_primer_envio"]
+
+
+def _fila_id(cot_id):
+    from src.database import conectar
+    con = conectar()
+    try:
+        return dict(con.execute("SELECT * FROM cotizaciones WHERE id = ?", (cot_id,)).fetchone())
+    finally:
+        con.close()

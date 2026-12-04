@@ -93,7 +93,8 @@ def mi_perfil(cliente: dict = Depends(cliente_actual)):
 def mis_cotizaciones(cliente: dict = Depends(cliente_actual), con: sqlite3.Connection = Depends(get_db)):
     filas = con.execute(
         """SELECT q.codigo, q.carrito_id, q.sku, r.producto, q.cantidad, q.estado, q.precio_unit, q.total,
-                  q.vigencia_hasta, q.fecha_solicitud, q.fecha_respuesta, q.respuesta_final
+                  q.vigencia_hasta, q.fecha_solicitud, q.fecha_respuesta, q.respuesta_final,
+                  q.segundos_respuesta, q.fecha_primer_envio, q.segundos_primer_envio, q.estado_envio_cliente
            FROM cotizaciones q JOIN referencias r ON r.sku = q.sku
            WHERE q.cliente_id = ? AND q.fecha_solicitud > ?
            ORDER BY q.id DESC LIMIT 100""",

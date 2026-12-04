@@ -569,6 +569,10 @@ MIGRACIONES = [
     ("clientes", "password_hash", "ALTER TABLE clientes ADD COLUMN password_hash TEXT"),
     ("clientes", "cuenta_creada", "ALTER TABLE clientes ADD COLUMN cuenta_creada TEXT"),
     ("cotizaciones", "carrito_id", "ALTER TABLE cotizaciones ADD COLUMN carrito_id TEXT"),
+    # Hito 3: primera respuesta ENVIADA al cliente (cuando Make confirma o se simula), distinta de la generación.
+    ("cotizaciones", "fecha_primer_envio", "ALTER TABLE cotizaciones ADD COLUMN fecha_primer_envio TEXT"),
+    ("cotizaciones", "segundos_primer_envio", "ALTER TABLE cotizaciones ADD COLUMN segundos_primer_envio REAL"),
+    ("cotizaciones", "estado_envio_cliente", "ALTER TABLE cotizaciones ADD COLUMN estado_envio_cliente TEXT"),
 ]
 
 

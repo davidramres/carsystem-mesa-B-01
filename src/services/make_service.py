@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import logging
 import os
+from datetime import datetime
 from html import escape
 
 import httpx
 
-from ..database import ahora_iso, conectar
+from ..database import ahora, ahora_iso, conectar
 
 log = logging.getLogger("carsystem")
 _URL_EJEMPLO = "https://hook.us1.make.com/tu_webhook_aqui"
@@ -79,6 +80,24 @@ def componer_correo(tipo: str, p: dict) -> dict:
     return {"correo_para": None, "asunto": None, "cuerpo_html": None}
 
 
+# Eventos que son la respuesta de la cotización al cliente (no avisos internos ni recordatorios).
+EVENTOS_RESPUESTA_CLIENTE = ("cotizacion_automatica", "respuesta_asesor")
+
+
+def _registrar_respuesta_cliente(con, cotizacion_id: int, estado: str, momento) -> None:
+    """Guarda el estado del envío al cliente y, la primera vez que sale (enviado o simulado), el tiempo desde la
+    solicitud hasta esa primera respuesta enviada. Un reintento posterior no cambia la primera marca."""
+    con.execute("UPDATE cotizaciones SET estado_envio_cliente = ? WHERE id = ?", (estado, cotizacion_id))
+    if estado not in ("enviado", "simulado"):
+        return
+    fila = con.execute("SELECT fecha_solicitud, fecha_primer_envio FROM cotizaciones WHERE id = ?", (cotizacion_id,)).fetchone()
+    if fila is None or fila["fecha_primer_envio"]:
+        return
+    segundos = round((momento - datetime.fromisoformat(fila["fecha_solicitud"])).total_seconds(), 3)
+    con.execute("UPDATE cotizaciones SET fecha_primer_envio = ?, segundos_primer_envio = ? WHERE id = ? AND fecha_primer_envio IS NULL",
+                (momento.isoformat(timespec="milliseconds"), segundos, cotizacion_id))
+
+
 def enviar_evento(tipo: str, payload: dict, cotizacion_id: int | None = None, version_ab: str | None = None) -> str:
     """Envía el evento a Make y lo registra. Devuelve el estado del envío."""
     url = _url_webhook()
@@ -92,13 +111,16 @@ def enviar_evento(tipo: str, payload: dict, cotizacion_id: int | None = None, ve
             detalle = f"HTTP {r.status_code}"
         except httpx.HTTPError as e:
             estado, detalle = "error", type(e).__name__
+    momento = ahora()
     con = conectar()
     try:
         with con:
             con.execute(
                 "INSERT INTO mensajes (cotizacion_id, tipo, version_ab, estado_envio, detalle, timestamp) VALUES (?, ?, ?, ?, ?, ?)",
-                (cotizacion_id, tipo, version_ab, estado, detalle, ahora_iso()),
+                (cotizacion_id, tipo, version_ab, estado, detalle, momento.isoformat(timespec="milliseconds")),
             )
+            if cotizacion_id and tipo in EVENTOS_RESPUESTA_CLIENTE:
+                _registrar_respuesta_cliente(con, cotizacion_id, estado, momento)
     finally:
         con.close()
     if estado == "error":

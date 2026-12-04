@@ -115,12 +115,23 @@ function formCierre(c) {
     } }, "Cerrar"));
 }
 
+// Primera respuesta ENVIADA al cliente: tiempo desde la solicitud y si Make la envió de verdad o fue simulada.
+function envioCliente(c) {
+  const seg = s => s < 1 ? `${Math.max(1, Math.round(s * 1000))} ms` : s < 90 ? `${s.toFixed(1)} s` : `${(s / 60).toFixed(1)} min`;
+  const estilo = { enviado: "text-emerald-700", simulado: "text-amber-700", error: "text-red-700" }[c.estado_envio_cliente] || "text-slate-500";
+  const texto = c.segundos_primer_envio != null
+    ? `enviada en ${seg(c.segundos_primer_envio)} · Make ${c.estado_envio_cliente}`
+    : (c.estado_envio_cliente === "error" ? "envío con error" : "envío pendiente");
+  return el("span", { class: `text-xs ${estilo}` }, texto);
+}
+
 async function vistaRespondidas() {
   const d = await api("/api/asesor/cotizaciones?grupo=respondidas");
   motivos = { ganada: d.motivos_ganada, perdida: d.motivos_perdida };
   maxRecordatorios = d.max_recordatorios;
   const filas = d.cotizaciones.map(c => el("tr", {},
-    td(el("strong", {}, c.codigo), el("br"), el("span", { class: "text-xs text-slate-600" }, c.es_automatica ? "automática" : "asesor")),
+    td(el("strong", {}, c.codigo), el("br"), el("span", { class: "text-xs text-slate-600" }, c.es_automatica ? "automática" : "asesor"),
+      el("br"), envioCliente(c)),
     td(c.cliente_nombre, el("br"), el("span", { class: "text-xs text-slate-600" }, `${SEG[c.segmento] || c.segmento} · ${c.canal}`)),
     td(`${c.producto} × ${c.cantidad}`),
     td(COP.format(c.total)),

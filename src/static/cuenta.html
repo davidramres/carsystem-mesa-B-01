@@ -100,6 +100,20 @@ function vistaAcceso() {
     err, el("div", { class: "grid md:grid-cols-2 gap-6 mt-2" }, login, registro));
 }
 
+// Tiempos que registra el servidor: recepción, generación y primera respuesta enviada (o espera del asesor).
+function duracion(s) {
+  if (s === null || s === undefined) return "—";
+  return s < 1 ? `${Math.max(1, Math.round(s * 1000))} ms` : s < 90 ? `${s.toFixed(1)} s` : s < 5400 ? `${(s / 60).toFixed(1)} min` : `${(s / 3600).toFixed(1)} h`;
+}
+function tiemposCliente(c) {
+  const lineas = [`Recibida ${fechaHora(c.fecha_solicitud)}`];
+  if (c.segundos_respuesta != null) lineas.push(`Generada en ${duracion(c.segundos_respuesta)}`);
+  if (c.segundos_primer_envio != null) lineas.push(`Enviada en ${duracion(c.segundos_primer_envio)}${c.estado_envio_cliente === "simulado" ? " (envío simulado)" : ""}`);
+  else if (c.estado === "pendiente_asesor") lineas.push(`Pendiente de asesor hace ${duracion((Date.now() - new Date(c.fecha_solicitud)) / 1000)}`);
+  else if (c.estado_envio_cliente === "error") lineas.push("Envío con error; un vendedor lo revisará");
+  return lineas.map(t => el("span", { class: "block" }, t));
+}
+
 const ETIQUETA_TIPO = { particular: "Particular", taller_recurrente: "Taller recurrente", taller_credito: "Taller con crédito" };
 
 async function vistaCuenta() {
@@ -115,6 +129,7 @@ async function vistaCuenta() {
     el("td", { class: "px-3 py-2 border-t" }, `${c.producto} × ${c.cantidad}`),
     el("td", { class: "px-3 py-2 border-t" }, c.total ? COP.format(c.total) : "—"),
     el("td", { class: "px-3 py-2 border-t" }, c.estado_cliente),
+    el("td", { class: "px-3 py-2 border-t text-xs" }, tiemposCliente(c)),
     el("td", { class: "px-3 py-2 border-t" }, fechaHora(c.vigencia_hasta)),
     el("td", { class: "px-3 py-2 border-t text-xs text-slate-600 max-w-xs" }, c.respuesta_final || "")));
   document.getElementById("vista").replaceChildren(
@@ -131,8 +146,8 @@ async function vistaCuenta() {
         el("a", { href: "/?carrito=1", class: "text-sm underline font-medium" }, "Ir al carrito")),
       el("div", { class: "overflow-x-auto bg-white rounded-xl shadow-sm" },
         el("table", { class: "min-w-full text-sm" },
-          el("thead", { class: "bg-slate-50 text-left text-slate-600" }, el("tr", {}, ["Código", "Producto", "Total", "Estado", "Vigencia", "Mensaje del vendedor"].map(h => el("th", { scope: "col", class: "px-3 py-2 font-medium" }, h)))),
-          el("tbody", {}, filas.length ? filas : [el("tr", {}, el("td", { class: "px-3 py-6 text-slate-500", colspan: 6 }, "Aún no tienes cotizaciones."))])))));
+          el("thead", { class: "bg-slate-50 text-left text-slate-600" }, el("tr", {}, ["Código", "Producto", "Total", "Estado", "Tiempos", "Vigencia", "Mensaje del vendedor"].map(h => el("th", { scope: "col", class: "px-3 py-2 font-medium" }, h)))),
+          el("tbody", {}, filas.length ? filas : [el("tr", {}, el("td", { class: "px-3 py-6 text-slate-500", colspan: 7 }, "Aún no tienes cotizaciones."))])))));
 }
 
 function pintar() { (tok() ? vistaCuenta() : Promise.resolve(vistaAcceso())).catch(e => aviso(e.message, "error")); }
