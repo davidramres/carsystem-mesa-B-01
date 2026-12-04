@@ -45,7 +45,7 @@ Revisión del 2026-12-03 (Laura Vélez revisa y firma la sección final). Eviden
 - [ ] HTTPS de la plataforma activo (Railway / Oracle con Caddy). HSTS se activa solo.
 - [ ] Variables del servidor: `SECRET_KEY` aleatoria de 32+ caracteres, contraseñas de prueba propias, `PUBLIC_BASE_URL`.
 - [ ] `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` de Cloudflare (gratis) y `CAPTCHA_PROVEEDOR=turnstile`: una sola clave para el CAPTCHA del ingreso y el "Soy humano". El CAPTCHA local (suma en SVG) es solo para la demo.
-- [x] `REPORTES_TOKEN` encendido (4 dic.): los reportes exigen el encabezado `X-Reporte-Token`; Power BI lo envía desde el parámetro `ReporteToken` y el panel usa la sesión del equipo.
+- [x] `REPORTES_TOKEN` encendido (4 dic.): los reportes exigen el encabezado `X-Reporte-Token`; Power BI lo envía desde el parámetro `Token` y el panel usa la sesión del equipo.
 - [ ] Verificación en dos pasos en GitHub, Make, Google y la plataforma; alerta o límite de gasto.
 - [ ] Usuarios de prueba solo en el formulario docente.
 - [ ] Después de la calificación: retirar la publicación, revocar la clave de Gemini, el webhook de Make y las claves de Turnstile.

@@ -1,14 +1,32 @@
 # Tablero Power BI (docs/carsystem.pbix)
 
-## Reportes protegidos con token (2026-12-04)
+## Versión de Jennifer integrada (2026-12-04)
 
-`REPORTES_TOKEN` está encendido: sin el encabezado `X-Reporte-Token` la API responde 401. Las 3 consultas del `.pbix`
-lo envían desde el parámetro de Power BI **`ReporteToken`** (`Web.Contents(url, [Headers = [#"X-Reporte-Token" =
-ReporteToken]])`).
+Jennifer entregó una versión nueva del tablero (`DASHBOARD_CARSYSTEM.pbix`). Se integró con estas correcciones:
 
-- En el repositorio, `docs/carsystem.pbix` trae `ReporteToken = "PEGAR_AQUI_EL_REPORTES_TOKEN"`: el token nunca va a
+| Hallazgo en la versión recibida | Corrección |
+|---|---|
+| La página principal era un objeto visual de **Python** (pandas + matplotlib). Sin Python configurado en Power BI Desktop (el caso de este equipo y del jurado) solo muestra un error, y en el servicio de Power BI tampoco se dibuja. | El mismo script de Jennifer se dibujó como imagen (`docs/powerbi_linea_base_q3.py` → `linea_base_q3.png`) y la página la muestra como imagen fija. Se quitó un segundo objeto de Python vacío encima del primero. |
+| Esa página tenía cifras fijas en el código, presentadas como "KPIS-ACTUALES". | Se llama **Línea base Q3 (expediente)**: son las cifras de jul–sep 2026, verificadas contra `data/*.csv` (ventas $ 27,5 M, cierre 45,8 %, mediana 2,5 h de primera respuesta y 4,0 h de cotización, $ 10,1 M perdidos por demora y falta de seguimiento, 33,8 % de contactos fuera de L–S 8–17). Tres textos corregidos: meta de cierre **50 %** (decía "≥ 45,8 %"), meta de mediana **0,5 h** (decía "< 4 h") y faltante de inventario **−157 u. (−$ 8,4 M al costo)** (decía −168 u. y −$ 9,2 M; el expediente da 284 u. en la hoja frente a 127 físicas). |
+| `kpis` leía de un enlace temporal de trycloudflare que ya no existe, con un token escrito en el archivo; `campanas` y `metas` iban a `localhost` sin token (la API responde 401). | Las 10 consultas usan los parámetros **`BaseUrl`** (`http://localhost:8000`) y **`Token`** (en el repositorio, `PEGAR_AQUI_EL_REPORTES_TOKEN`), con el encabezado `X-Reporte-Token`. |
+| 8 tablas venían de una hoja de Google privada (pide iniciar sesión en Google para actualizar) e incluían nombre, contacto y teléfono de clientes. | `productos`, `clientes`, `cotizaciones`, `ventas`, `interacciones`, `pqr` y `publicaciones` leen de `/api/reportes/tablas/...`, que no entrega datos personales. Se quitaron `inventario` (sus existencias están en `productos`: `stock`, `stock_registrado_hoja`, `stock_minimo`) y `campanas (2)`, que duplicaba `campanas`. |
+| El encabezado de la página en vivo repetía "DASHBOARD DE KPISDASHBOARD DE KPIS". | Se usa el encabezado corregido (`docs/marketing/original_girletza/banner_dashboard_kpis.jpg` sin la repetición). |
+| La página en vivo se llamaba "CONECCION_DATA". | **Indicadores en vivo (API)**. |
+
+Se conservan el tema *Carsystem Ejecutivo Bootcamp* de Jennifer, la disposición de la página en vivo y la medida
+*Mediana MVP* en segundos. Verificado el 2026-12-04 con *Actualizar* contra la API local: las 10 tablas cargan
+(`clientes` 16 filas, `interacciones` 204) y la página en vivo muestra Mediana MVP 7,843 s, cierre 45,8 % y 9 campañas.
+El original de Jennifer y la versión anterior del equipo quedaron respaldados fuera del repositorio.
+
+## Reportes protegidos con token
+
+`REPORTES_TOKEN` está encendido: sin el encabezado `X-Reporte-Token` la API responde 401. Todas las consultas del
+`.pbix` lo envían desde el parámetro **`Token`** y toman la dirección de **`BaseUrl`**
+(`Web.Contents(BaseUrl, [RelativePath = "api/reportes/kpis", Headers = [#"X-Reporte-Token" = Token]])`).
+
+- En el repositorio, `docs/carsystem.pbix` trae `Token = "PEGAR_AQUI_EL_REPORTES_TOKEN"`: el token nunca va a
   GitHub. Para usarlo: *Inicio → Transformar datos → Editar parámetros* → pegar el valor de `REPORTES_TOKEN` del `.env`
-  → *Actualizar*.
+  en `Token` → *Actualizar*. Si pregunta cómo conectarse, elija **Anónimo**.
 - La copia de trabajo con el token puesto está fuera del repositorio (carpeta de entrega del equipo).
 - La pestaña *Indicadores* del panel usa la sesión del equipo, así que no necesita el token.
 
@@ -21,9 +39,15 @@ ReporteToken]])`).
   Si el archivo ya tiene tablas, cambie solo medidas con `createOrReplace` + `ref table kpis` (reemplazar la tabla
   completa choca con la tabla de fechas automática).
 - **Tema**: `docs/powerbi_tema.json` (Diseño → Importar tema).
-- **Página 1**: tarjeta con línea base, MVP y metas (mediana, tasa de cierre, % automáticas, % con canal,
-  recuperadas, ventas cruzadas); barras de motivos; tasa de cierre por segmento; tabla de campañas con ROAS, alerta
-  y escenario −20 %.
+- **Página "Línea base Q3 (expediente)"** (Jennifer, 4 dic.): imagen fija con embudo, ROAS, ventas por mes, motivos
+  de pérdida y fugas. Para regenerarla: `python docs/powerbi_linea_base_q3.py linea_base_q3.png` (necesita
+  matplotlib y pandas) y reemplazar la imagen en Power BI.
+- **Página "Indicadores en vivo (API)"**: encabezado de Girletza; tarjeta con línea base, MVP y metas (mediana, tasa
+  de cierre, % automáticas, % con canal, recuperadas, ventas cruzadas); barras de motivos; tasa de cierre por segmento;
+  tabla de campañas con ROAS, alerta y escenario −20 %.
+- **Tablas del expediente** (Jennifer): `productos`, `clientes`, `cotizaciones`, `ventas`, `interacciones`, `pqr` y
+  `publicaciones` desde `/api/reportes/tablas/...`, relacionadas con `kpis` por `cotizacion_id`, `cliente_id` y `sku`.
+  `docs/powerbi_modelo.tmdl` solo recrea `kpis`, `campanas` y `metas`.
 
 ### Hito "el tiempo cambia al actualizar" (verificado)
 

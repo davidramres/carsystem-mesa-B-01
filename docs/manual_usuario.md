@@ -334,9 +334,13 @@ Los envía Make (por Gmail) en segundos; si Make no está configurado quedan reg
 
 1. Con el sistema corriendo, abre `docs/carsystem.pbix` en Power BI Desktop.
 2. Los reportes están protegidos con `REPORTES_TOKEN`. La primera vez: **Inicio → Transformar datos → Editar
-   parámetros** → pega el valor de `REPORTES_TOKEN` del archivo `.env` en `ReporteToken`.
+   parámetros** → pega el valor de `REPORTES_TOKEN` del archivo `.env` en `Token` (deja `BaseUrl` en
+   `http://localhost:8000`).
 3. Pulsa **Inicio → Actualizar**. Si pregunta cómo conectarse a `localhost`, elige **Anónimo** (el token va en el
    encabezado `X-Reporte-Token`, no en la conexión).
+
+El tablero tiene dos páginas: **Línea base Q3 (expediente)**, una imagen fija con las cifras de julio a septiembre, y
+**Indicadores en vivo (API)**, que cambia al actualizar.
 
 Detalle de consultas, medidas y páginas: `docs/powerbi.md`.
 

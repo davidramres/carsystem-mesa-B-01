@@ -115,7 +115,7 @@ reglas. Solo se guarda una métrica anónima por consulta (`consultas_asistente`
 
 *Obtener datos → Web →* `http://localhost:8000/api/reportes/kpis` (una fila por cotización, histórico + MVP, sin datos
 personales). Con `REPORTES_TOKEN` definido, `docs/carsystem.pbix` envía el encabezado `X-Reporte-Token`: en *Transformar datos →
-Editar parámetros* se pega el token en `ReporteToken` (nunca en la dirección).
+Editar parámetros* se pega el token en `Token` y la dirección de la API va en `BaseUrl` (por defecto `http://localhost:8000`).
 Medidas sugeridas: `Mediana horas = MEDIAN(kpis[horas_respuesta])` filtrando `respondida = TRUE`, tasa de cierre =
 ganadas / cerradas, `% automáticas`, `% con canal`. Resumen calculado: `/api/reportes/resumen`; ROAS: `/api/reportes/campanas`.
 Tras crear una cotización, pulsa *Actualizar* en Power BI.
