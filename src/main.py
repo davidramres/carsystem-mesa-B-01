@@ -79,6 +79,10 @@ async def cabeceras_seguridad(request: Request, call_next):
     respuesta.headers["Referrer-Policy"] = "same-origin"
     if request.url.path.startswith("/api/"):
         respuesta.headers["Cache-Control"] = "no-store"
+    elif "Cache-Control" not in respuesta.headers:
+        # Frontend: el navegador siempre revalida con el servidor (ETag → 304 si no cambió). Sin esto, tras una
+        # actualización podía mezclar un index.html nuevo con un app.js viejo de su caché y romper la página.
+        respuesta.headers["Cache-Control"] = "no-cache"
     return respuesta
 
 
