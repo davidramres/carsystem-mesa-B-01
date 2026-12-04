@@ -72,6 +72,21 @@ in
     Tabla
 ```
 
+**Tablas del expediente desde la API** (opcional, mismo token; sin datos personales). Con dos parámetros de texto
+`BaseUrl` (sin `/` final) y `Token`, una consulta por tabla (`productos`, `clientes`, `cotizaciones_historicas`, `ventas`,
+`interacciones`, `pqr`, `campanas`, `publicaciones`):
+
+```m
+let
+    Fuente = Json.Document(Web.Contents(BaseUrl, [RelativePath = "api/reportes/tablas/productos", Headers = [#"X-Reporte-Token" = Token]])),
+    Tabla = Table.FromRecords(Fuente)
+in
+    Tabla
+```
+
+Relaciones: `kpis[sku]` → `productos[sku]`; `kpis[campana_id]` → `campanas[campana_id]`; `ventas[sku]` → `productos[sku]`.
+`/api/reportes/kpis` no cambió con estas tablas: las consultas ya hechas siguen funcionando.
+
 ## 2. Medidas DAX (tabla kpis → Nueva medida)
 
 ```dax

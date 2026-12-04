@@ -88,6 +88,11 @@ Vertical única: **reducir el tiempo de respuesta en la venta**. Entrega dentro 
 - Negocio edita CSV, no código: `casos_precio.csv` (pruebas), `casos_gemini_v1.csv` (8 casos), `evaluacion_ia.csv` (etiquetas de las 10 PQR), `campanas_equipo.csv`, `base_conocimiento.csv`, `parametros.csv`.
 - Estado de cada requisito de la guía: `docs/cumplimiento.md` (mantenerlo al día).
 - CAPTCHA en ambos ingresos (`/api/auth/login` y `/api/clientes/login`): `src/captcha.py` (local por defecto, `turnstile` para publicar; falla cerrado sin secreto). UI compartida en `src/static/captcha.js`. En pruebas usar `captcha_valido()` de `tests/conftest.py`.
+- Registro de clientes también exige CAPTCHA (`RegistroClienteIn.captcha_*`).
+- Primera respuesta enviada: `make_service._registrar_respuesta_cliente` llena `fecha_primer_envio`, `segundos_primer_envio` y `estado_envio_cliente` en `cotizacion_automatica` y `respuesta_asesor`. No tocar `/api/reportes/kpis` (lo consume el .pbix).
+- Reportes por tabla: `src/reportes_tablas.py` (lista blanca de consultas fijas, sin datos personales, mismo token).
+- `docker-compose.yml` publica solo `127.0.0.1:8000`; para mostrar fuera, túnel HTTPS temporal.
+- `docs/api.md` se regenera con `python tools/listar_endpoints.py`; datos de demo con `python3 tools/generar_datos_demo.py`.
 - En esta máquina, para ejecutar scripts de la carpeta actual en cmd usar `.\iniciar.bat`.
 - Decisión del equipo (2026-12-01): Docker y el asistente son parte del proyecto, no opcionales. Mantener `iniciar.bat` funcionando también (rúbrica: un comando desde copia limpia). Docker: un solo proceso uvicorn (sin `--workers`) para no duplicar el programador de recordatorios.
 - Control de bots: `src/antibot.py`. Endpoints públicos sensibles llevan `dependencies=[Depends(requiere_humano)]` (cotizar, registro, logins, chat). El frontend usa `fetchHumano` (app.js), que abre la verificación ante 403 `humano_requerido` y reintenta. En pruebas: el fixture `client` obtiene el pase; `ANTIBOT_MIN_MS=0`.

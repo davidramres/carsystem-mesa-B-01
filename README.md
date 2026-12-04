@@ -29,7 +29,8 @@ reinicios); para empezar de cero: `docker compose down -v`.
 | Cuenta del cliente y carrito | http://localhost:8000/cuenta.html |
 | Ingreso del equipo (gerente / vendedor), con CAPTCHA | http://localhost:8000/login |
 | Documentación de la API | http://localhost:8000/docs |
-| Datos para Power BI | http://localhost:8000/api/reportes/kpis |
+| Datos para Power BI | http://localhost:8000/api/reportes/kpis y `/api/reportes/tablas/{nombre}` |
+| Referencia de la API | [docs/api.md](docs/api.md) (generada del código) · [docs/api_referencia.pdf](docs/api_referencia.pdf) |
 
 Sin `GEMINI_API_KEY` la bandeja usa un clasificador por reglas de respaldo; sin `MAKE_WEBHOOK_URL` los envíos quedan
 registrados como "simulado" en la tabla `mensajes`. El flujo completo funciona igual.
@@ -63,7 +64,12 @@ Se valida antes de la contraseña y se suma al bloqueo por intentos fallidos.
 - **Publicación** (`CAPTCHA_PROVEEDOR=turnstile` + `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET`): Cloudflare Turnstile,
   verificado en el servidor. Si falta el secreto, el ingreso se rechaza (falla cerrado).
 
-Pruebas: `tests/test_captcha.py` (válido, incorrecto, vencido, reutilizado, equipo y cliente, Turnstile sin secreto).
+El registro de clientes (*Crear cuenta*) también pide CAPTCHA, porque entrega una sesión.
+
+Pruebas: `tests/test_captcha.py` (válido, incorrecto, vencido, reutilizado, equipo, cliente y registro, Turnstile sin secreto).
+
+**Datos de demostración**: con la API en marcha, `python3 tools/generar_datos_demo.py` crea 3 cotizaciones
+automáticas, 2 por bandeja confirmadas por el asesor y 3 cierres (datos marcados como prueba, `@ejemplo.com`).
 
 ## Roles y CRM
 
@@ -106,6 +112,15 @@ personales). Si se define `REPORTES_TOKEN`, usa *Opciones avanzadas* y agrega el
 Medidas sugeridas: `Mediana horas = MEDIAN(kpis[horas_respuesta])` filtrando `respondida = TRUE`, tasa de cierre =
 ganadas / cerradas, `% automáticas`, `% con canal`. Resumen calculado: `/api/reportes/resumen`; ROAS: `/api/reportes/campanas`.
 Tras crear una cotización, pulsa *Actualizar* en Power BI.
+
+**Tablas del expediente desde la API** (mismo token, sin datos personales): `/api/reportes/tablas` lista las
+disponibles y `/api/reportes/tablas/{nombre}` entrega una: `productos` (con alerta de stock), `clientes` (solo
+`cliente_id`, segmento, ciudad y condición de pago), `cotizaciones_historicas`, `ventas`, `interacciones`, `pqr` (sin la
+descripción libre), `campanas` y `publicaciones`. Consulta M en `docs/powerbi.md`.
+
+**Mostrarlo a alguien fuera de este computador** (Docker publica el puerto solo en `127.0.0.1`): túnel HTTPS temporal
+con `cloudflared tunnel --url http://localhost:8000`, con `REPORTES_TOKEN` definido. Cerrar el túnel y cambiar el token
+al terminar.
 
 ## Cumplimiento de la guía
 

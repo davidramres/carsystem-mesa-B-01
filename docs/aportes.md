@@ -15,6 +15,6 @@ lleva `Co-authored-by`.
 | Luz Adriana Criado | Gemini y Make | Urgencia y borrador de Gemini revisados por el asesor; correo de cotización, avisos y recordatorios en Make; medición de la IA | _pendiente_ | Bandeja, `docs/evaluacion_ia.md`, escenario de Make |
 | Jenifer Carvajal de los Ríos | Datos y Power BI | CSV de inventario y cotizaciones; tablero de nueve indicadores que se actualiza tras una cotización | _pendiente_ | `docs/carsystem.pbix` |
 | Girletza Romero Córdoba | E-commerce y marketing | Segmentos, oferta, vigencia, margen mínimo y campañas; reglas de precio y cinco casos de prueba | _pendiente_ | *Panel → Reglas*, `data/casos_precio.csv`, `tests/test_requisitos.py` |
-| Laura Vélez | Ciberseguridad, arranque y pruebas | Permisos de asesor y gerencia, claves, bitácora y respaldo; arranque en Windows desde copia limpia; evidencia para el jurado | _pendiente_ | `docs/evidencias/`, `docs/despliegue.md` |
+| Laura Vélez | Ciberseguridad, arranque y pruebas | CAPTCHA en ingreso y registro; tiempo hasta la primera respuesta enviada y estado de Make visible; reportes por tabla sin datos personales; puerto Docker solo local; script de datos de demo; referencia de la API; arranque en Docker (macOS) y evidencia para el jurado | _pendiente_ (rama `laura/integracion-hito3`) | `/login`, *Crear cuenta*, *Respondidas*, *Mis cotizaciones*, `/api/reportes/tablas`, `docs/api.md`, `docs/evidencias/` |
 
 Al subir su commit, cada integrante reemplaza _pendiente_ por su hash corto (`git log --oneline -1`).

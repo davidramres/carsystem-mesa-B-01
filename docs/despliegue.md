@@ -17,6 +17,11 @@
   `.env.example` en el panel y un disco persistente montado en `/app/datos`). Se corre **un solo proceso** para que el
   programador de recordatorios no se duplique.
 - **Sin Docker**: `iniciar.bat` / `iniciar.sh` (verificado desde copia limpia el 2026-12-01).
+- **Puerto solo local**: `docker-compose.yml` publica `127.0.0.1:8000`; nadie de la misma red (wifi del bootcamp) entra.
+- **Mostrarlo desde otro equipo sin publicar** (por ejemplo, Power BI de otra integrante): túnel HTTPS temporal
+  `cloudflared tunnel --url http://localhost:8000`, con `REPORTES_TOKEN` definido (los reportes exigen
+  `X-Reporte-Token`). Mientras está abierto todo el MVP es alcanzable por internet: abrirlo solo durante la prueba,
+  cerrarlo con Ctrl + C y cambiar el token al terminar (el token que circuló deja de servir).
 
 ### Si se publica en la nube
 - Solo HTTPS (lo da la plataforma); variables de entorno en el panel de la plataforma, nunca en el repositorio.

@@ -39,7 +39,10 @@ Manual de usuario por rol: [manual_usuario.md](manual_usuario.md).
 | Requisito | Estado | Evidencia |
 |---|---|---|
 | Ocho controles con evidencia | ✅ | `docs/evidencias/controles.md` (regenerable con `python tools/evidencias.py`) + capturas |
-| Portal de ingreso con CAPTCHA (equipo y clientes), validado en la API, que caduca y es de un solo uso; Turnstile al publicar | ✅ | `/login` y `cuenta.html`; `src/captcha.py`; `tests/test_captcha.py` (12 pruebas) |
+| Portal de ingreso con CAPTCHA (equipo y clientes, también en el registro), validado en la API, que caduca y es de un solo uso; Turnstile al publicar | ✅ | `/login` y `cuenta.html`; `src/captcha.py`; `tests/test_captcha.py` (13 pruebas) |
+| Tiempo hasta la **primera respuesta enviada** al cliente, separado de la generación, y modo real/simulado de Make visible | ✅ | `cotizaciones.segundos_primer_envio` y `estado_envio_cliente`; bandeja (*Respondidas*) y *Mis cotizaciones*; 3 pruebas en `tests/test_requisitos.py` |
+| Reportes por tabla para Power BI sin datos personales | ✅ | `/api/reportes/tablas/{nombre}`; `tests/test_reportes_tablas.py` |
+| Puerto del contenedor solo en el propio equipo | ✅ | `docker-compose.yml` → `127.0.0.1:8000` |
 | Usuarios de prueba sin contraseñas por defecto | ✅ | La app no crea usuarios con las claves de `.env.example` |
 | Seguimiento con autorización separada, baja y máximo dos mensajes | ✅ | `test_recordatorio_automatico_respeta_plazo_maximo_y_autorizacion`, enlace de baja firmado |
 | A Gemini solo datos del expediente | ✅ | `test_a_gemini_no_van_datos_personales`, asistente sin precios ni costos |
