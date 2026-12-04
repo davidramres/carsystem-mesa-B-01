@@ -8,7 +8,11 @@ Tres capas:
    - Con TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY en .env: widget de Cloudflare Turnstile verificado en el servidor.
    - Sin claves (modo local, por ejemplo la copia del jurado sin internet): casilla propia.
 Quien pasa recibe un "pase de humano" firmado (JWT, 30 min) que el navegador envía en el encabezado X-Humano.
-Sin pase, la API rechaza cotizar, registrarse, iniciar sesión y usar el asistente (403 humano_requerido).
+Sin pase, la API rechaza cotizar y usar el asistente (403 humano_requerido): formularios abiertos al público donde
+importa no frenar al cliente.
+Los formularios con contraseña (ingreso del equipo, ingreso y registro de clientes) usan en su lugar el CAPTCHA de
+un solo uso de src/captcha.py (Laura Vélez, Hito 3), que es más estricto. Las dos capas comparten las claves de
+Cloudflare Turnstile cuando se publica.
 """
 from __future__ import annotations
 

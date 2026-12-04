@@ -397,7 +397,7 @@ def pagina_login():
     return FileResponse(STATIC / "login.html")
 
 
-@app.post("/api/auth/login", tags=["auth"], dependencies=[Depends(requiere_humano)])
+@app.post("/api/auth/login", tags=["auth"])
 def login(datos: LoginIn, request: Request):
     ip = request.client.host if request.client else "?"
     clave_bloqueo = f"{datos.email}|{ip}"

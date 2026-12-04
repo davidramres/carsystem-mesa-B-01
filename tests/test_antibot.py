@@ -1,4 +1,4 @@
-"""Control de bots: sin pase de humano no se cotiza, no se registra, no se inicia sesión ni se usa el asistente."""
+"""Control de bots: sin pase de humano no se cotiza ni se usa el asistente; los formularios con contraseña usan el CAPTCHA."""
 import pytest
 
 from src import antibot
@@ -6,10 +6,6 @@ from src import antibot
 PROTEGIDOS = [
     ("/api/cotizaciones", {"nombre": "Bot", "correo": "bot@example.com", "tipo_cliente": "particular", "canal": "Web",
                            "sku": "FI-601", "cantidad": 1, "acepta_ley_1581": True}),
-    ("/api/clientes/registro", {"nombre": "Bot", "correo": "bot2@example.com", "password": "ClaveBot20261",
-                                "tipo_cliente": "particular", "acepta_ley_1581": True}),
-    ("/api/clientes/login", {"email": "bot@example.com", "password": "x"}),
-    ("/api/auth/login", {"email": "gerencia@test.local", "password": "x"}),
     ("/api/asistente/chat", {"mensajes": [{"rol": "cliente", "texto": "hola"}]}),
 ]
 
@@ -74,3 +70,19 @@ def test_modo_turnstile_verifica_en_el_servidor(client, monkeypatch):
     assert client.post("/api/antibot/verificar", json={"desafio": d, "turnstile": "token-falso"}).status_code == 400
     assert client.post("/api/antibot/verificar", json={"desafio": d, "turnstile": "token-valido"}).status_code == 200
     assert ("token-valido", "secreto-de-prueba") in llamadas
+
+
+CON_CONTRASENA = [
+    ("/api/clientes/registro", {"nombre": "Bot", "correo": "bot3@example.com", "password": "ClaveBot20261",
+                                "tipo_cliente": "particular", "acepta_ley_1581": True}),
+    ("/api/clientes/login", {"email": "bot@example.com", "password": "x"}),
+    ("/api/auth/login", {"email": "gerencia@test.local", "password": "x"}),
+]
+
+
+@pytest.mark.parametrize("ruta, cuerpo", CON_CONTRASENA, ids=[r for r, _ in CON_CONTRASENA])
+def test_formularios_con_contrasena_piden_captcha_no_pase(client, ruta, cuerpo):
+    """Integración Laura + David: una sola verificación por formulario. Sin pase de humano no hay 403, pero sin
+    CAPTCHA la API responde 400 antes de revisar la contraseña."""
+    r = client.post(ruta, json=cuerpo, headers={"X-Humano": ""})
+    assert r.status_code == 400 and "CAPTCHA" in r.json()["detail"]

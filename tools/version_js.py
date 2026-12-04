@@ -1,4 +1,4 @@
-"""Actualiza la versión (?v=huella) de app.js y asistente.js en las páginas.
+"""Actualiza la versión (?v=huella) de app.js, asistente.js y captcha.js en las páginas.
 
 Uso:  python tools/version_js.py
 Correr después de cambiar cualquier .js de src/static/. La huella son los primeros 8 caracteres del SHA-256 del
@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 STATIC = Path(__file__).resolve().parents[1] / "src" / "static"
-SCRIPTS = ("app.js", "asistente.js")
+SCRIPTS = ("app.js", "asistente.js", "captcha.js")
 
 
 def huella(nombre: str) -> str:

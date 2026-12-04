@@ -12,7 +12,6 @@ import sqlite3
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 
 from . import captcha
-from .antibot import requiere_humano
 from .database import ahora, ahora_iso, get_db, registrar_auditoria
 from .models import CarritoIn, LoginIn, RegistroClienteIn, SeguimientoIn
 from .security import (
@@ -35,7 +34,7 @@ def _perfil(c: dict) -> dict:
             "fecha_consentimiento": c["fecha_consentimiento"], "cuenta_creada": c["cuenta_creada"]}
 
 
-@router.post("/registro", status_code=201, dependencies=[Depends(requiere_humano)])
+@router.post("/registro", status_code=201)
 def registro(datos: RegistroClienteIn, request: Request, con: sqlite3.Connection = Depends(get_db)):
     from .main import limitar
     limitar(request, limite=5, grupo="registro")
@@ -69,7 +68,7 @@ def registro(datos: RegistroClienteIn, request: Request, con: sqlite3.Connection
     return {"access_token": crear_token_cliente(cliente_id), "token_type": "bearer", "rol": "cliente"}
 
 
-@router.post("/login", dependencies=[Depends(requiere_humano)])
+@router.post("/login")
 def login_cliente(datos: LoginIn, request: Request):
     ip = request.client.host if request.client else "?"
     clave = f"cliente|{datos.email}|{ip}"

@@ -3,7 +3,8 @@
 - Proveedor `local` (por defecto): desafío aritmético en SVG para probar en Docker o local sin internet.
   La respuesta solo se guarda como SHA-256; caduca (CAPTCHA_SEGUNDOS, 120 por defecto) y es de UN solo uso,
   incluso si se responde mal. Un bot podría leer el SVG: es un control para la demo, no para producción.
-- Proveedor `turnstile` (publicación): Cloudflare Turnstile, verificado en el servidor con TURNSTILE_SECRET.
+- Proveedor `turnstile` (publicación): Cloudflare Turnstile, verificado en el servidor con TURNSTILE_SECRET_KEY
+  (la misma clave que usa el control "Soy humano" de src/antibot.py; TURNSTILE_SECRET se acepta como nombre antiguo).
   Si falta el secreto, el ingreso se rechaza (falla cerrado). No existe opción para desactivarlo.
 """
 from __future__ import annotations
@@ -101,7 +102,7 @@ def _validar_local(cid: str | None, respuesta: str | None) -> None:
 
 
 def _validar_turnstile(token: str | None, ip: str | None) -> None:
-    secreto = os.getenv("TURNSTILE_SECRET") or ""
+    secreto = (os.getenv("TURNSTILE_SECRET_KEY") or os.getenv("TURNSTILE_SECRET") or "").strip()
     if not secreto:
         raise HTTPException(503, "CAPTCHA no configurado en el servidor")
     if not token:
