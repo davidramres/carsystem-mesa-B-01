@@ -1,7 +1,8 @@
 # Informe de negocio (máx. 2 páginas)
 
 > **Datos reales del sistema (3 de diciembre de 2026).** Aprobado por los seis integrantes el 3 de diciembre de 2026;
-> la copia firmada a mano es `docs/negocio_firmado.pdf` (se genera con `python tools/negocio_pdf.py`). Los valores
+> la copia para firmar a mano es `docs/negocio_para_firmar.pdf` (`python tools/negocio_pdf.py`) y la escaneada irá en
+> `docs/negocio_firmado.pdf`. Los valores
 > *provisionales* están en la tabla `parametros` y se cambian desde *Panel → Reglas* (queda en auditoría).
 
 ## 1. Criterios de aceptación (resultado)

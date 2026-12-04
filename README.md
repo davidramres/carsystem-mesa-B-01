@@ -114,7 +114,8 @@ reglas. Solo se guarda una métrica anónima por consulta (`consultas_asistente`
 ## Power BI
 
 *Obtener datos → Web →* `http://localhost:8000/api/reportes/kpis` (una fila por cotización, histórico + MVP, sin datos
-personales). Si se define `REPORTES_TOKEN`, usa *Opciones avanzadas* y agrega el encabezado `X-Reporte-Token`.
+personales). Con `REPORTES_TOKEN` definido, `docs/carsystem.pbix` envía el encabezado `X-Reporte-Token`: en *Transformar datos →
+Editar parámetros* se pega el token en `ReporteToken` (nunca en la dirección).
 Medidas sugeridas: `Mediana horas = MEDIAN(kpis[horas_respuesta])` filtrando `respondida = TRUE`, tasa de cierre =
 ganadas / cerradas, `% automáticas`, `% con canal`. Resumen calculado: `/api/reportes/resumen`; ROAS: `/api/reportes/campanas`.
 Tras crear una cotización, pulsa *Actualizar* en Power BI.
@@ -142,7 +143,7 @@ Cubren: 5 casos de precio con margen mínimo (+ todas las referencias × segment
 respaldo/auditoría, 3 intentos de prompt injection, Ley 1581 obligatoria, SQL injection en filtros, flujo por las dos
 ramas, cierre con descuento de existencias, máximo de recordatorios, reporte de KPI y respaldo/restauración.
 También: CAPTCHA de un solo uso en ingreso y registro, pase "Soy humano" en cotizar y asistente, cabeceras de
-seguridad, reportes por tabla sin datos personales y campañas rastreables. **113 pruebas en verde** (3 de diciembre).
+seguridad, reportes por tabla sin datos personales y campañas rastreables. **116 pruebas en verde** (4 de diciembre).
 
 ## Estructura
 
@@ -158,6 +159,6 @@ src/static/              index.html, login.html, dashboard.html, app.js
 data/                    CSV del expediente + compatibilidad + base de conocimiento
 tools/evidencias.py      genera la evidencia de los 8 controles (docs/evidencias/)
 tools/evaluar_ia.py      mide la IA sobre las 10 PQR, 8 mensajes nuevos y 4 ataques (docs/evaluacion_ia.md)
-tools/pruebas_humo.py    210 verificaciones de punta a punta contra un servidor en marcha (correr sobre una copia)
+tools/pruebas_humo.py    211 verificaciones de punta a punta contra un servidor en marcha (correr sobre una copia)
 docs/                    cumplimiento, despliegue, negocio, nota de IA, aportes, Power BI, Make, evidencias
 ```
