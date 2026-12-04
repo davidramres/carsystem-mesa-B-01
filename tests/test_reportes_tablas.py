@@ -44,3 +44,13 @@ def test_mismo_token_que_kpis(client, monkeypatch):
     assert client.get("/api/reportes/tablas").status_code == 401
     r = client.get("/api/reportes/tablas/productos", headers={"X-Reporte-Token": "token-de-prueba-123"})
     assert r.status_code == 200 and len(r.json()) == 12
+
+
+def test_con_token_activo_el_panel_lee_indicadores_con_su_sesion(client, monkeypatch, asesor):
+    """Con REPORTES_TOKEN encendido, la pestaña Indicadores (sesión del equipo) sigue funcionando."""
+    monkeypatch.setenv("REPORTES_TOKEN", "token-de-prueba-123")
+    assert client.get("/api/reportes/resumen").status_code == 401
+    assert client.get("/api/reportes/resumen", headers={"X-Reporte-Token": "otro"}).status_code == 401
+    assert client.get("/api/reportes/resumen", headers={"Authorization": "Bearer falso.token.x"}).status_code == 401
+    assert client.get("/api/reportes/resumen", headers=asesor).status_code == 200
+    assert client.get("/api/reportes/resumen", headers={"X-Reporte-Token": "token-de-prueba-123"}).status_code == 200

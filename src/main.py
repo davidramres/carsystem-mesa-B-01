@@ -20,6 +20,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request
+from fastapi.security import HTTPAuthorizationCredentials
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -778,8 +779,17 @@ def _verificar_token_reporte(request: Request) -> None:
     if not esperado:
         return
     recibido = request.headers.get("X-Reporte-Token") or request.query_params.get("token") or ""
-    if not secrets.compare_digest(recibido, esperado):
-        raise HTTPException(401, "Token de reporte inválido")
+    if recibido and secrets.compare_digest(recibido, esperado):
+        return
+    # La pestaña Indicadores del panel lee los mismos reportes con la sesión del equipo (asesor o gerencia).
+    autorizacion = request.headers.get("Authorization", "")
+    if autorizacion.lower().startswith("bearer "):
+        try:
+            usuario_actual(HTTPAuthorizationCredentials(scheme="Bearer", credentials=autorizacion[7:].strip()))
+            return
+        except HTTPException:
+            pass
+    raise HTTPException(401, "Token de reporte inválido")
 
 
 def _segmento_historico(cliente: sqlite3.Row | None, recurrentes: set[str]) -> str | None:
