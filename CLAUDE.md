@@ -87,6 +87,7 @@ Vertical única: **reducir el tiempo de respuesta en la venta**. Entrega dentro 
 - Seguimiento automático: `procesar_recordatorios_automaticos` (main.py) cada 20 s; `plazo_recordatorio_minutos` = 2 para el jurado. En pruebas se desactiva con `CARSYSTEM_PROGRAMADOR=0`.
 - Negocio edita CSV, no código: `casos_precio.csv` (pruebas), `casos_gemini_v1.csv` (8 casos), `evaluacion_ia.csv` (etiquetas de las 10 PQR), `campanas_equipo.csv`, `base_conocimiento.csv`, `parametros.csv`.
 - Estado de cada requisito de la guía: `docs/cumplimiento.md` (mantenerlo al día).
+- CAPTCHA en ambos ingresos (`/api/auth/login` y `/api/clientes/login`): `src/captcha.py` (local por defecto, `turnstile` para publicar; falla cerrado sin secreto). UI compartida en `src/static/captcha.js`. En pruebas usar `captcha_valido()` de `tests/conftest.py`.
 - En esta máquina, para ejecutar scripts de la carpeta actual en cmd usar `.\iniciar.bat`.
 - Decisión del equipo (2026-12-01): Docker y el asistente son parte del proyecto, no opcionales. Mantener `iniciar.bat` funcionando también (rúbrica: un comando desde copia limpia). Docker: un solo proceso uvicorn (sin `--workers`) para no duplicar el programador de recordatorios.
 - Control de bots: `src/antibot.py`. Endpoints públicos sensibles llevan `dependencies=[Depends(requiere_humano)]` (cotizar, registro, logins, chat). El frontend usa `fetchHumano` (app.js), que abre la verificación ante 403 `humano_requerido` y reintenta. En pruebas: el fixture `client` obtiene el pase; `ANTIBOT_MIN_MS=0`.

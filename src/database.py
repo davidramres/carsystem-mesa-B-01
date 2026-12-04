@@ -296,6 +296,14 @@ CREATE TABLE IF NOT EXISTS consultas_asistente (
     version TEXT
 );
 
+-- CAPTCHA del ingreso: solo el hash de la respuesta; caduca y es de un solo uso.
+CREATE TABLE IF NOT EXISTS captchas (
+    id TEXT PRIMARY KEY,
+    respuesta_hash TEXT NOT NULL,
+    expira_en TEXT NOT NULL,
+    usado INTEGER NOT NULL DEFAULT 0
+);
+
 CREATE TABLE IF NOT EXISTS auditoria (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     usuario_id INTEGER,

@@ -6,6 +6,7 @@
   <title>Carsystem · Mi cuenta</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/app.js?v=151e40e5"></script>
+  <script src="/captcha.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
   <a href="#vista" class="solo-lector">Saltar al contenido</a>
@@ -54,11 +55,16 @@ function vistaAcceso() {
     el("h2", { class: "font-semibold text-lg" }, "Ya tengo cuenta"),
     campo("Correo", { name: "email", type: "email", required: true, autocomplete: "username" }),
     campo("Contraseña", { name: "password", type: "password", required: true, autocomplete: "current-password" }),
+    el("div", { id: "captcha-cliente", class: "space-y-1" }),
     el("button", { class: "w-full bg-marca-900 text-white rounded-lg py-2 font-medium hover:bg-marca-700" }, "Ingresar"));
+  const captchaListo = montarCaptcha(login.querySelector("#captcha-cliente"));
   login.onsubmit = async e => {
     e.preventDefault();
-    try { const r = await apiCliente("/api/clientes/login", { method: "POST", body: JSON.stringify({ email: login.email.value, password: login.password.value }) }); entrar(r.access_token); }
-    catch (x) { mostrarError(x); }
+    const cap = await captchaListo;
+    try {
+      const r = await apiCliente("/api/clientes/login", { method: "POST", body: JSON.stringify({ email: login.email.value, password: login.password.value, ...cap.datos() }) });
+      entrar(r.access_token);
+    } catch (x) { mostrarError(x); cap.renovar(); }
   };
   const registro = el("form", { class: "bg-white rounded-xl shadow-sm p-6 space-y-3" },
     el("h2", { class: "font-semibold text-lg" }, "Crear cuenta"),

@@ -6,6 +6,7 @@
   <title>Carsystem · Ingreso del equipo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/app.js?v=151e40e5"></script>
+  <script src="/captcha.js"></script>
 </head>
 <body class="bg-marca-900 text-slate-900 min-h-screen flex items-center justify-center p-4">
   <form id="login" class="bg-white rounded-xl shadow-xl w-full max-w-sm p-6 space-y-4">
@@ -18,18 +19,21 @@
       <input name="email" type="email" required autocomplete="username" class="mt-1 w-full border rounded-lg px-3 py-2"></label>
     <label class="block text-sm">Contraseña
       <input name="password" type="password" required autocomplete="current-password" class="mt-1 w-full border rounded-lg px-3 py-2"></label>
+    <div id="captcha" class="space-y-1"></div>
     <p id="error" class="hidden text-sm text-red-700" role="alert"></p>
     <button id="btn-ingresar" class="w-full bg-marca-900 text-white rounded-lg py-2.5 font-medium hover:bg-marca-700 disabled:opacity-60">Ingresar</button>
     <a href="/" class="block text-center text-sm text-slate-600 hover:underline">Volver al portal de clientes</a>
   </form>
 <script>
+const captchaListo = montarCaptcha(document.getElementById("captcha"));
 document.getElementById("login").addEventListener("submit", async ev => {
   ev.preventDefault();
   const f = ev.target;
   const btn = document.getElementById("btn-ingresar");
   btn.disabled = true; btn.textContent = "Ingresando…";
+  const cap = await captchaListo;
   try {
-    const r = await api("/api/auth/login", { metodo: "POST", cuerpo: { email: f.email.value, password: f.password.value } });
+    const r = await api("/api/auth/login", { metodo: "POST", cuerpo: { email: f.email.value, password: f.password.value, ...cap.datos() } });
     sessionStorage.setItem("cs_token", r.access_token);
     sessionStorage.setItem("cs_rol", r.rol);
     sessionStorage.setItem("cs_email", r.email);
@@ -38,6 +42,7 @@ document.getElementById("login").addEventListener("submit", async ev => {
     const err = document.getElementById("error");
     err.textContent = e.message; err.classList.remove("hidden");
     btn.disabled = false; btn.textContent = "Ingresar";
+    cap.renovar();  // el desafío ya se consumió en el servidor
   }
 });
 </script>

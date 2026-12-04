@@ -27,7 +27,7 @@ reinicios); para empezar de cero: `docker compose down -v`.
 |---|---|
 | Portal de clientes | http://localhost:8000/ (con campaña: `/?c=WA-CMP01`) |
 | Cuenta del cliente y carrito | http://localhost:8000/cuenta.html |
-| Ingreso del equipo (gerente / vendedor) | http://localhost:8000/login.html |
+| Ingreso del equipo (gerente / vendedor), con CAPTCHA | http://localhost:8000/login |
 | Documentación de la API | http://localhost:8000/docs |
 | Datos para Power BI | http://localhost:8000/api/reportes/kpis |
 
@@ -50,6 +50,20 @@ registrados como "simulado" en la tabla `mensajes`. El flujo completo funciona i
 6. **Indicadores**: pestaña *Indicadores* o Power BI → la mediana del tiempo de respuesta baja con cada cotización nueva.
 7. **Controles de gerencia**: *Cartera RFM*, *Reglas*, *Auditoría* y *Respaldo* solo existen para gerencia; un asesor
    recibe HTTP 403 en esos endpoints.
+
+## Ingreso con CAPTCHA
+
+Los dos ingresos (`/login` para el equipo y *Ya tengo cuenta* en `cuenta.html` para clientes) piden usuario,
+contraseña y un CAPTCHA que **valida la API** (`src/captcha.py`): el desafío caduca a los 120 s
+(`CAPTCHA_SEGUNDOS`) y es de **un solo uso**, aunque se responda mal; la pantalla pide uno nuevo tras cada intento.
+Se valida antes de la contraseña y se suma al bloqueo por intentos fallidos.
+
+- **Local** (`CAPTCHA_PROVEEDOR=local`, por defecto): suma en SVG para probar en Docker o sin internet. Un bot podría
+  leerla: es un control de demostración.
+- **Publicación** (`CAPTCHA_PROVEEDOR=turnstile` + `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET`): Cloudflare Turnstile,
+  verificado en el servidor. Si falta el secreto, el ingreso se rechaza (falla cerrado).
+
+Pruebas: `tests/test_captcha.py` (válido, incorrecto, vencido, reutilizado, equipo y cliente, Turnstile sin secreto).
 
 ## Roles y CRM
 

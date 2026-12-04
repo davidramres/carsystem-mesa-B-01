@@ -3,6 +3,8 @@ from datetime import date, timedelta
 
 import pytest
 
+from conftest import captcha_valido
+
 from src.crm import proxima_accion, relacion
 
 REGISTRO = {"nombre": "Taller Las Palmas", "correo": "palmas@ejemplo.com", "password": "ClaveSegura2026",
@@ -25,9 +27,9 @@ def test_registro_exige_ley_1581_y_clave_fuerte(client):
 
 def test_registro_duplicado_y_login(client, cliente):
     assert client.post("/api/clientes/registro", json=REGISTRO).status_code == 409
-    r = client.post("/api/clientes/login", json={"email": REGISTRO["correo"], "password": REGISTRO["password"]})
+    r = client.post("/api/clientes/login", json={"email": REGISTRO["correo"], "password": REGISTRO["password"], **captcha_valido()})
     assert r.status_code == 200 and r.json()["rol"] == "cliente"
-    assert client.post("/api/clientes/login", json={"email": REGISTRO["correo"], "password": "incorrecta123"}).status_code == 401
+    assert client.post("/api/clientes/login", json={"email": REGISTRO["correo"], "password": "incorrecta123", **captcha_valido()}).status_code == 401
     perfil = client.get("/api/clientes/yo", headers=cliente).json()
     assert perfil["tipo_cliente"] == "taller_credito" and "password_hash" not in perfil
 

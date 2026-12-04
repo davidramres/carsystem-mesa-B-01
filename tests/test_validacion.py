@@ -3,6 +3,8 @@ from datetime import date
 
 import pytest
 
+from conftest import captcha_valido
+
 from src.services import ai_service
 from src.services.precios import calcular_precio, piso_por_margen
 
@@ -94,8 +96,8 @@ def test_gerencia_ve_rfm(client, gerencia):
 
 def test_login_incorrecto_y_bloqueo(client):
     for _ in range(5):
-        assert client.post("/api/auth/login", json={"email": "nadie@test.local", "password": "x"}).status_code == 401
-    assert client.post("/api/auth/login", json={"email": "nadie@test.local", "password": "x"}).status_code == 429
+        assert client.post("/api/auth/login", json={"email": "nadie@test.local", "password": "x", **captcha_valido()}).status_code == 401
+    assert client.post("/api/auth/login", json={"email": "nadie@test.local", "password": "x", **captcha_valido()}).status_code == 429
 
 
 # ---------------------------------------------------------------- 3. Prompt injection

@@ -6,7 +6,8 @@
 > verificado desde cero en Windows con Python 3.14. Si se publica (Render/Railway con el `Dockerfile`), completar:
 > URL pública HTTPS, plataforma, por qué se eligió y fecha de retiro tras la calificación.
 
-- **Cómo se entra**: portal `http://localhost:8000/`, equipo `http://localhost:8000/login.html`, API `/docs`.
+- **Cómo se entra**: portal `http://localhost:8000/`, equipo `http://localhost:8000/login` (con CAPTCHA), API `/docs`.
+  Si se publica: `CAPTCHA_PROVEEDOR=turnstile` con `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET` (el CAPTCHA local es solo para la demo).
   Usuarios de prueba (uno por rol) solo en el formulario docente.
 - **Por qué**: cero costo, sin tarjeta, la base y las claves nunca salen del equipo, arranque reproducible.
 - **Docker (decisión del equipo)**: `docker compose up --build`. La imagen (`python:3.12-slim`) lleva el código y los

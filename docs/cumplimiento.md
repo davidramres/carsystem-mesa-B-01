@@ -39,6 +39,7 @@ Manual de usuario por rol: [manual_usuario.md](manual_usuario.md).
 | Requisito | Estado | Evidencia |
 |---|---|---|
 | Ocho controles con evidencia | ✅ | `docs/evidencias/controles.md` (regenerable con `python tools/evidencias.py`) + capturas |
+| Portal de ingreso con CAPTCHA (equipo y clientes), validado en la API, que caduca y es de un solo uso; Turnstile al publicar | ✅ | `/login` y `cuenta.html`; `src/captcha.py`; `tests/test_captcha.py` (12 pruebas) |
 | Usuarios de prueba sin contraseñas por defecto | ✅ | La app no crea usuarios con las claves de `.env.example` |
 | Seguimiento con autorización separada, baja y máximo dos mensajes | ✅ | `test_recordatorio_automatico_respeta_plazo_maximo_y_autorizacion`, enlace de baja firmado |
 | A Gemini solo datos del expediente | ✅ | `test_a_gemini_no_van_datos_personales`, asistente sin precios ni costos |
