@@ -21,7 +21,8 @@ os.environ.update({
     "CARSYSTEM_DB": str(TMP / "evidencias.db"), "CARSYSTEM_RESPALDOS": str(TMP / "respaldos"),
     "SECRET_KEY": secrets.token_urlsafe(48), "ADMIN_USER": "gerencia@evidencia.local", "ADMIN_PASS": CLAVE_G,
     "ASESOR_USER": "asesor@evidencia.local", "ASESOR_PASS": CLAVE_A, "GEMINI_API_KEY": "", "MAKE_WEBHOOK_URL": "",
-    "REPORTES_TOKEN": "", "CARSYSTEM_PROGRAMADOR": "0",
+    "REPORTES_TOKEN": "", "CARSYSTEM_PROGRAMADOR": "0", "ANTIBOT_MIN_MS": "0",
+    "TURNSTILE_SITE_KEY": "", "TURNSTILE_SECRET_KEY": "",
 })
 sys.path.insert(0, str(RAIZ))
 
@@ -40,6 +41,8 @@ def main() -> None:
     md = [f"# Evidencia de los 8 controles ({datetime.now():%Y-%m-%d %H:%M})", "",
           "Generada con `python tools/evidencias.py` sobre una base temporal. Las capturas de pantalla están en esta carpeta.", ""]
     with TestClient(app) as c:
+        desafio = c.get("/api/antibot/config").json()["desafio"]
+        c.headers["X-Humano"] = c.post("/api/antibot/verificar", json={"desafio": desafio, "casilla": True}).json()["pase"]
         tg = {"Authorization": "Bearer " + c.post("/api/auth/login", json={"email": "gerencia@evidencia.local", "password": CLAVE_G}).json()["access_token"]}
         ta = {"Authorization": "Bearer " + c.post("/api/auth/login", json={"email": "asesor@evidencia.local", "password": CLAVE_A}).json()["access_token"]}
 

@@ -60,6 +60,15 @@ Asistente con IA (`src/asistente.py`): la verdad de existencias y compatibilidad
 precios, costos ni datos personales; la salida pasa por un esquema, se eliminan cifras de dinero y referencias
 inventadas; límite de 15 mensajes por minuto por IP. Pruebas: `tests/test_asistente.py` (3 ataques más).
 
+**Control de bots ("Soy humano")** (`src/antibot.py`): cotizar, registrarse, iniciar sesión (cliente y equipo) y usar
+el asistente exigen un pase de humano firmado (30 min) en el encabezado `X-Humano`; sin él la API responde 403. El pase
+se obtiene con tres capas: desafío firmado por el servidor con tiempo mínimo (`ANTIBOT_MIN_MS`), trampa invisible
+(honeypot) y la casilla: **Cloudflare Turnstile** si `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` están en el entorno
+(verificado en el servidor), o una casilla propia sin claves (copia local del jurado sin internet). El navegador abre la
+verificación solo cuando la API la pide y repite la petición. **Al publicar**: crear las claves gratis en Cloudflare
+(*Turnstile → Add site*, con el dominio de la plataforma) y ponerlas en las variables del servidor.
+Pruebas: `tests/test_antibot.py`.
+
 Otros: cabeceras `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`; límite de 20 cotizaciones por minuto
 por IP; el frontend inserta todo texto con `textContent` (sin `innerHTML`); seguimiento con autorización separada,
 máximo 2 mensajes y enlace de baja firmado.

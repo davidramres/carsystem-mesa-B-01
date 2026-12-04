@@ -89,3 +89,4 @@ Vertical única: **reducir el tiempo de respuesta en la venta**. Entrega dentro 
 - Estado de cada requisito de la guía: `docs/cumplimiento.md` (mantenerlo al día).
 - En esta máquina, para ejecutar scripts de la carpeta actual en cmd usar `.\iniciar.bat`.
 - Decisión del equipo (2026-12-01): Docker y el asistente son parte del proyecto, no opcionales. Mantener `iniciar.bat` funcionando también (rúbrica: un comando desde copia limpia). Docker: un solo proceso uvicorn (sin `--workers`) para no duplicar el programador de recordatorios.
+- Control de bots: `src/antibot.py`. Endpoints públicos sensibles llevan `dependencies=[Depends(requiere_humano)]` (cotizar, registro, logins, chat). El frontend usa `fetchHumano` (app.js), que abre la verificación ante 403 `humano_requerido` y reintenta. En pruebas: el fixture `client` obtiene el pase; `ANTIBOT_MIN_MS=0`.

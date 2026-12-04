@@ -32,7 +32,8 @@ from .security import (
     autenticar, crear_respaldo, crear_token, crear_token_baja, equipo, leer_token, limpiar_fallos,
     registrar_fallo, restaurar_respaldo, solo_gerencia, usuario_actual, verificar_bloqueo,
 )
-from . import asistente, clientes, crm
+from . import antibot, asistente, clientes, crm
+from .antibot import requiere_humano
 from .crm import calcular_rfm
 from .services import ai_service
 from .services.make_service import enviar_evento
@@ -336,7 +337,7 @@ def registrar_cotizacion(con: sqlite3.Connection, d: DatosCotizacion, request: R
     }
 
 
-@app.post("/api/cotizaciones", status_code=201, tags=["público"])
+@app.post("/api/cotizaciones", status_code=201, tags=["público"], dependencies=[Depends(requiere_humano)])
 def crear_cotizacion(sol: SolicitudCotizacion, request: Request, bg: BackgroundTasks,
                      con: sqlite3.Connection = Depends(get_db)):
     limitar(request)
@@ -361,7 +362,7 @@ def baja_seguimiento(t: str = Query(min_length=10, max_length=600), con: sqlite3
 
 
 # ---------------------------------------------------------------- autenticación
-@app.post("/api/auth/login", tags=["auth"])
+@app.post("/api/auth/login", tags=["auth"], dependencies=[Depends(requiere_humano)])
 def login(datos: LoginIn, request: Request):
     clave_bloqueo = f"{datos.email}|{request.client.host if request.client else '?'}"
     verificar_bloqueo(clave_bloqueo)
@@ -926,6 +927,7 @@ def alertar_roas(request: Request, usuario: dict = Depends(solo_gerencia), con: 
 app.include_router(crm.router)
 app.include_router(clientes.router)
 app.include_router(asistente.router)
+app.include_router(antibot.router)
 
 # ---------------------------------------------------------------- frontend
 app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")

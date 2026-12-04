@@ -20,6 +20,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
+from .antibot import requiere_humano
 from .database import ahora_iso, get_db
 from .services import ai_service
 
@@ -212,7 +213,7 @@ def post_validar(salida: SalidaAsistente, productos: list[dict]) -> SalidaAsiste
     return SalidaAsistente(respuesta=respuesta, skus_sugeridos=skus, derivar_a_vendedor=salida.derivar_a_vendedor)
 
 
-@router.post("/chat")
+@router.post("/chat", dependencies=[Depends(requiere_humano)])
 def chat(datos: ChatIn, request: Request, con: sqlite3.Connection = Depends(get_db)):
     from .main import limitar
     limitar(request, limite=15, grupo="chat")

@@ -30,7 +30,7 @@ document.getElementById("ico-carrito").replaceWith(icono("carrito"));
 async function apiCliente(ruta, opciones = {}) {
   const headers = { "Content-Type": "application/json" };
   if (tok()) headers.Authorization = "Bearer " + tok();
-  const r = await fetch(ruta, { ...opciones, headers });
+  const r = await fetchHumano(ruta, { ...opciones, headers });
   const d = await r.json().catch(() => ({}));
   if (r.status === 401 && tok()) { localStorage.removeItem(TOKEN); pintar(); throw new Error("Tu sesión venció"); }
   if (!r.ok) throw new Error(mensajeError(d) || "Error " + r.status);
