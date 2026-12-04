@@ -1,6 +1,6 @@
 # Material original de marketing (Girletza Romero Córdoba)
 
-Piezas entregadas por Girletza el 3 de diciembre de 2026, guardadas **tal como llegaron** para que se pueda
+Piezas diseñadas en Canva por Girletza y entregadas el 3 de diciembre de 2026, guardadas **tal como llegaron** para que se pueda
 contrastar con lo que quedó integrado en el MVP (`/campanas.html` y el logo de las páginas).
 
 | Archivo | Qué es | Dónde se usa en el MVP |

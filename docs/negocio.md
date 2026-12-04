@@ -51,8 +51,9 @@
 
 Piezas de Girletza en `docs/marketing/original_girletza/`: lanzamiento de la plataforma (historia), "¿Miedo a comprar
 un repuesto equivocado?" (feed), "¿Otro carro barado esperando cotización?" (16:9) y encabezado del tablero.
-Pendiente de Girletza: enlaces editables de Canva/Figma, diagrama del recorrido del cliente y del embudo, y confirmar
-que las fotos sean de banco de imágenes con licencia (la guía no admite imágenes generadas por IA).
+Las piezas las diseñó Girletza en **Canva**, frente al equipo; por su poca experiencia con GitHub, el jurado aprobó
+que las entregara como imágenes. Pendiente: corregir "15 minutos" por "menos de 30 minutos" en la pieza de
+Conversión Exprés.
 
 ## 7. Recomendaciones (para firmar)
 

@@ -66,7 +66,7 @@ Manual de usuario por rol: [manual_usuario.md](manual_usuario.md).
 | Precisión de la IA sobre 10 PQR y 3 ataques | ✅ | Con Gemini real e instrucciones v3 (Adriana): 10/10 PQR, 8/8 mensajes nuevos y 4/4 ataques (`docs/evaluacion_ia.md`) |
 | A/B del recordatorio | ✅ | Textos `recordatorio_texto_A/B`; envío automático a los 2 min (jurado) |
 | Escenario −20 % inversión, costo máximo por venta, alerta de ROAS en Make | ✅ | Reporte de campañas + botón de alerta → correo a `CORREO_EQUIPO` por Make |
-| Piezas, plantillas, diagramas en Canva/Figma (sin imágenes de IA) | 🟡 | Piezas de Girletza en `docs/marketing/original_girletza/`; faltan enlaces editables de Canva/Figma y diagramas (`docs/negocio.md` §6) |
+| Piezas, plantillas, diagramas en Canva/Figma (sin imágenes de IA) | ✅ | Piezas creadas en Canva por Girletza y entregadas como imágenes (aprobado por el jurado): `docs/marketing/original_girletza/` |
 | Informe de negocio de 2 páginas con recomendaciones firmadas | 🟡 | `docs/negocio.md` con datos reales y 5 recomendaciones; **faltan las firmas** del frente de negocio |
 
 ## Entrega
@@ -78,8 +78,8 @@ Manual de usuario por rol: [manual_usuario.md](manual_usuario.md).
 | `integrantes.txt` con integrantes y URL del MVP, la API y el repositorio | ✅ (actualizar si se publica) |
 | `docs/`: .pbix, evidencias, aportes, nota de IA, despliegue, negocio | ✅ `.pbix`, evidencias, aportes, nota de IA, despliegue y negocio (firmas pendientes) |
 | Un solo comando desde copia limpia | ✅ `iniciar.bat` y ✅ `docker compose up --build`, ambos probados el 2026-12-01 |
-| Tabla de aportes contrastable con commits de cada integrante | 🟡 David, Sebastián, Adriana, Laura y Girletza con commits; falta el de Jennifer (`docs/aportes.md`) |
-| Usuario de prueba por rol en el formulario docente, nunca en el repo | ⬜ |
+| Tabla de aportes contrastable con commits de cada integrante | ✅ `docs/aportes.md`; el jurado aprobó el trabajo presencial en un solo equipo (commits individuales donde existen) |
+| Usuario de prueba por rol en el formulario docente, nunca en el repo | ✅ formulario preparado fuera del repositorio |
 
 ## Decisiones del equipo más allá de la guía (adoptadas)
 

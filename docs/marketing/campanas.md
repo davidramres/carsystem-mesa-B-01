@@ -1,6 +1,6 @@
 # Campañas digitales (frente de e-commerce y marketing)
 
-Autora del contenido y las piezas: **Girletza Romero Córdoba**. Integración al MVP: David Ramírez (con Claude Code).
+Autora del contenido y las piezas (diseñadas en Canva): **Girletza Romero Córdoba**. Integración al MVP: David Ramírez (con Claude Code).
 Original sin cambios: [`original_girletza/`](original_girletza/README.md). Página integrada: `/campanas.html`.
 
 ## Las cuatro campañas y cómo se rastrean
