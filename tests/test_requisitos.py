@@ -188,3 +188,18 @@ def _fila_id(cot_id):
         return dict(con.execute("SELECT * FROM cotizaciones WHERE id = ?", (cot_id,)).fetchone())
     finally:
         con.close()
+
+
+def test_migracion_rellena_primer_envio_de_cotizaciones_anteriores(client, solicitud):
+    """Una base creada antes de la columna: la marca se toma del mensaje ya registrado, sin inventar."""
+    from src.database import _rellenar_primer_envio, conectar
+    r = client.post("/api/cotizaciones", json=dict(solicitud, sku="SU-302", cantidad=1)).json()
+    con = conectar()
+    with con:
+        con.execute("UPDATE cotizaciones SET fecha_primer_envio = NULL, segundos_primer_envio = NULL, "
+                    "estado_envio_cliente = NULL WHERE codigo = ?", (r["codigo"],))
+        assert _rellenar_primer_envio(con) >= 1
+        assert _rellenar_primer_envio(con) == 0          # idempotente
+    con.close()
+    f = _fila(r["codigo"])
+    assert f["estado_envio_cliente"] == "simulado" and f["segundos_primer_envio"] >= 0
