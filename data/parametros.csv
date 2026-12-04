@@ -1,0 +1,3 @@
+﻿clave,valor,descripcion
+recordatorio_texto_A,"Hola, ¿pudiste revisar tu cotización {codigo} de {producto}? Si tienes dudas de compatibilidad o de entrega, responde este correo y un asesor te ayuda a resolverlas.",Recordatorio versión A (idea: servicio y ayuda; sin plazo)
+recordatorio_texto_B,"Tu cotización {codigo} de {producto} vence el {vigencia}. Después de esa fecha el precio y la disponibilidad pueden cambiar. Responde este correo para confirmarla a tiempo.",Recordatorio versión B (idea: plazo real de la vigencia)
