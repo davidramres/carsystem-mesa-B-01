@@ -1,6 +1,6 @@
 # Matriz de cumplimiento — guía "Bootcamp 2 Carsystem 360, nivel alto"
 
-Estado al 2026-12-03 (versión `v1.0.0`). ✅ hecho y verificado · 🟡 hecho, falta una acción del equipo · ⬜ solo lo puede hacer el equipo.
+Estado al 2026-12-04 (versión `v1.0.1`). ✅ hecho y verificado · 🟡 hecho, falta una acción del equipo · ⬜ solo lo puede hacer el equipo.
 
 ## Ocho componentes obligatorios
 

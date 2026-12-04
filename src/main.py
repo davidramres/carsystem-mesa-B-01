@@ -67,7 +67,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Carsystem 360 API",
-    version="1.0.0",
+    version="1.0.1",
     description="MVP para reducir el tiempo de respuesta en la venta. La API es la única puerta a la base.",
     lifespan=lifespan,
 )
