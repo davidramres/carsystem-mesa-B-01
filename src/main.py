@@ -72,12 +72,31 @@ app = FastAPI(
 )
 
 
+# Política de contenido: solo se cargan scripts propios, Tailwind (CDN) y Cloudflare Turnstile; nada de terceros
+# en marcos, formularios ni conexiones. 'unsafe-inline' se mantiene porque las páginas tienen su script inline y
+# Tailwind CDN inyecta estilos; el frontend además nunca usa innerHTML (todo texto va por textContent).
+_CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://challenges.cloudflare.com; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com; "
+        "frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; "
+        "frame-ancestors 'none'")
+# /docs (Swagger de FastAPI) carga sus archivos desde jsDelivr.
+_CSP_DOCS = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https://fastapi.tiangolo.com; "
+             "connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'")
+
+
 @app.middleware("http")
 async def cabeceras_seguridad(request: Request, call_next):
     respuesta = await call_next(request)
     respuesta.headers["X-Content-Type-Options"] = "nosniff"
     respuesta.headers["X-Frame-Options"] = "DENY"
     respuesta.headers["Referrer-Policy"] = "same-origin"
+    respuesta.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    respuesta.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    respuesta.headers["Content-Security-Policy"] = (
+        _CSP_DOCS if request.url.path in ("/docs", "/redoc", "/docs/oauth2-redirect") else _CSP)
+    if request.url.scheme == "https":  # detrás de la plataforma con HTTPS (uvicorn --proxy-headers)
+        respuesta.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     if request.url.path.startswith("/api/"):
         respuesta.headers["Cache-Control"] = "no-store"
     elif "Cache-Control" not in respuesta.headers:

@@ -70,7 +70,8 @@ function vistaAcceso() {
         el("option", { value: "particular" }, "Particular"), el("option", { value: "taller_recurrente" }, "Taller recurrente (contado)"),
         el("option", { value: "taller_credito" }, "Taller con crédito"))),
     el("label", { class: "flex gap-2 text-sm items-start" }, el("input", { type: "checkbox", name: "ley", required: true, class: "mt-1 h-4 w-4 accent-marca-900" }),
-      el("span", {}, el("strong", {}, "Obligatorio. "), "Autorizo el tratamiento de mis datos personales para gestionar mis cotizaciones y compras (Ley 1581 de 2012).")),
+      el("span", {}, el("strong", {}, "Obligatorio. "), "Autorizo el tratamiento de mis datos personales para gestionar mis cotizaciones y compras (Ley 1581 de 2012), según la ",
+        el("a", { href: "/privacidad.html", target: "_blank", rel: "noopener", class: "underline font-medium" }, "política de tratamiento de datos"), ".")),
     el("label", { class: "flex gap-2 text-sm items-start" }, el("input", { type: "checkbox", name: "seguimiento", class: "mt-1 h-4 w-4 accent-marca-900" }),
       el("span", {}, "Opcional. Acepto máximo 2 mensajes de seguimiento por cotización; puedo darme de baja cuando quiera.")),
     el("button", { class: "w-full bg-acento-600 text-marca-950 font-semibold rounded-lg py-2 hover:bg-acento-500" }, "Crear cuenta"));

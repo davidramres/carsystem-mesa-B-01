@@ -25,4 +25,4 @@ echo "[3/4] Inicializando base de datos SQLite y cargando CSV..."
 python -c "from src.database import init_db; init_db()"
 
 echo "[4/4] Levantando servidor FastAPI en http://localhost:8000 ..."
-python -m uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+python -m uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload --no-server-header

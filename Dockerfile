@@ -24,4 +24,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
 
 # init_db() y el programador de recordatorios arrancan con la app (lifespan).
 # PORT lo define la plataforma (Render/Railway) o se usa 8000. Un solo proceso: el programador no se duplica.
-CMD ["sh", "-c", "uvicorn src.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "uvicorn src.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --no-server-header --forwarded-allow-ips='*'"]

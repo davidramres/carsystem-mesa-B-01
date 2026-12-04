@@ -6,6 +6,9 @@ motivo que descuenta inventario, indicadores para Power BI y ocho controles de s
 
 Stack: Python 3.11+ · FastAPI · SQLite · HTML + Tailwind (CDN) + JavaScript servido por la misma API · Gemini · Make.
 
+**Manual de usuario** (clientes, vendedor y gerente, con capturas): [docs/manual_usuario.md](docs/manual_usuario.md) ·
+**Seguridad** (8 controles, OWASP Top 10, Ley 1581, lista antes de publicar): [docs/seguridad.md](docs/seguridad.md)
+
 ## Arranque en 1 comando
 
 1. Copia `.env.example` a `.env` y define al menos `SECRET_KEY` (32+ caracteres), `ADMIN_PASS` y `ASESOR_PASS`

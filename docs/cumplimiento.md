@@ -33,6 +33,9 @@ Prueba: `tests/test_requisitos.py::test_nueve_indicadores_con_linea_base_y_meta`
 
 ## Seguridad y gobierno de datos
 
+Detalle completo (OWASP Top 10, Ley 1581, riesgos aceptados y lista antes de publicar): [seguridad.md](seguridad.md).
+Manual de usuario por rol: [manual_usuario.md](manual_usuario.md).
+
 | Requisito | Estado | Evidencia |
 |---|---|---|
 | Ocho controles con evidencia | ✅ | `docs/evidencias/controles.md` (regenerable con `python tools/evidencias.py`) + capturas |

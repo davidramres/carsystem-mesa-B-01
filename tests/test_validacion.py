@@ -297,3 +297,34 @@ def test_javascript_versionado():
         for js in SCRIPTS:
             for v in re.findall(rf'src="/{re.escape(js)}(?:\?v=([0-9a-f]*))?"', texto):
                 assert v == huella(js), f"{html.name}: {js} sin versión actual. Corre: python tools/version_js.py"
+
+
+def test_cabeceras_de_seguridad(client):
+    r = client.get("/")
+    csp = r.headers["content-security-policy"]
+    for directiva in ("default-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "base-uri 'self'",
+                      "form-action 'self'", "https://cdn.tailwindcss.com", "https://challenges.cloudflare.com"):
+        assert directiva in csp, directiva
+    assert "cdn.jsdelivr.net" not in csp
+    assert r.headers["x-frame-options"] == "DENY" and r.headers["x-content-type-options"] == "nosniff"
+    assert "camera=()" in r.headers["permissions-policy"]
+    assert r.headers["cross-origin-opener-policy"] == "same-origin"
+    assert "strict-transport-security" not in r.headers  # solo bajo HTTPS
+    assert "cdn.jsdelivr.net" in client.get("/docs").headers["content-security-policy"]
+    assert "content-security-policy" in client.get("/api/catalogo").headers
+
+
+def test_hsts_bajo_https(client):
+    r = client.get("https://testserver/")
+    assert r.headers["strict-transport-security"].startswith("max-age=31536000")
+
+
+def test_lista_blanca_de_tablas_no_depende_de_assert():
+    import pytest
+    from src.database import _vacia, conectar
+    con = conectar()
+    try:
+        with pytest.raises(ValueError):
+            _vacia(con, "usuarios; DROP TABLE usuarios")
+    finally:
+        con.close()

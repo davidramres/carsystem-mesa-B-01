@@ -375,8 +375,10 @@ TABLAS_OPCIONALES = {"interacciones", "consultas_asistente"}
 
 
 def _vacia(con: sqlite3.Connection, tabla: str) -> bool:
-    # `tabla` siempre es una constante de este módulo, nunca entrada del usuario.
-    assert tabla in TABLAS_REQUERIDAS | TABLAS_OPCIONALES
+    # `tabla` siempre es una constante de este módulo, nunca entrada del usuario. La lista blanca se valida con
+    # if (no con assert, que Python desactiva al ejecutar con -O).
+    if tabla not in TABLAS_REQUERIDAS | TABLAS_OPCIONALES:
+        raise ValueError(f"Tabla no permitida: {tabla!r}")
     return con.execute("SELECT COUNT(*) FROM " + tabla).fetchone()[0] == 0
 
 
@@ -564,7 +566,8 @@ MIGRACIONES = [
 
 def _migrar(con: sqlite3.Connection) -> None:
     for tabla, columna, sql in MIGRACIONES:
-        assert tabla in TABLAS_REQUERIDAS
+        if tabla not in TABLAS_REQUERIDAS:
+            raise ValueError(f"Tabla no permitida: {tabla!r}")
         columnas = {r[1] for r in con.execute("SELECT * FROM pragma_table_info(?)", (tabla,))}
         if columna not in columnas:
             con.execute(sql)
