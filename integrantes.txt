@@ -1,11 +1,12 @@
-Integrantes (nombres completos):
-- Raul david Ramirez restrepo
-- laura velez
-- luz Adriana criado
-- Jenifer Carvajal de los rios
-- girletza romero cordoba
-- sebastian blanco lopez 
+Integrantes (nombres completos) · Bootcamp 2, nivel avanzado, mesa B-01:
+- Raul David Ramírez Restrepo — API y base de datos
+- Laura Vélez — Ciberseguridad, arranque y pruebas
+- Luz Adriana Criado — Gemini y Make
+- Jenifer Carvajal de los Ríos — Datos y Power BI
+- Girletza Romero Córdoba — E-commerce y marketing digital
+- Sebastián Blanco López — Interfaz y web
 
-URL del MVP: (o "local: ejecutar iniciar.bat y abrir http://localhost:8000")
+URL del MVP: local — ejecutar `docker compose up -d --build` (o iniciar.bat / iniciar.sh) y abrir http://localhost:8000
 URL de la API: http://localhost:8000/docs
 URL del repositorio: https://github.com/davidramres/carsystem-mesa-B-01
+Versión para calificar: etiqueta v1.0.0

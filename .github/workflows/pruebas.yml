@@ -1,0 +1,49 @@
+# Cada push y pull request: pruebas automáticas, auditoría de dependencias (pip-audit), búsqueda de secretos y
+# arranque de la imagen Docker.
+name: Pruebas y seguridad
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read   # mínimo privilegio: el flujo solo lee el código
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # historial completo para buscar secretos en todos los commits
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # la misma de la imagen Docker
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt pip-audit
+      - name: Pruebas (base temporal, sin red ni claves)
+        run: python -m pytest -q
+      - name: Dependencias sin vulnerabilidades conocidas
+        run: pip-audit -r requirements.txt --strict
+      - name: Sin secretos ni archivos sensibles en el repositorio
+        run: |
+          # Claves de Google/Gemini, webhooks de Make, tokens JWT, llaves privadas y tokens de GitHub, en todo el historial.
+          patron='AIza[0-9A-Za-z_-]{35}|hook\.[a-z0-9]+\.make\.com/[a-z0-9]{20,}|eyJhbGciOi[A-Za-z0-9_-]{20,}\.eyJ|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[0-9A-Za-z]{36}'
+          if git log -p --all -E -G"$patron" --format='%h %s' | grep -E "^\+.*($patron)"; then echo "Secreto encontrado"; exit 1; fi
+          if git ls-files | grep -E '(^|/)\.env$|\.db$|\.sqlite3?$'; then echo "Archivo sensible versionado"; exit 1; fi
+          echo "Sin secretos"
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: La imagen se construye y arranca sana
+        run: |
+          docker build -t carsystem-ci .
+          docker run -d --name cs -p 127.0.0.1:8000:8000 -e SECRET_KEY=ci-solo-prueba-0123456789abcdef0123 carsystem-ci
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/api/salud && exit 0; sleep 2; done
+          docker logs cs; exit 1

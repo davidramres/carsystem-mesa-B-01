@@ -1,0 +1,16 @@
+# Avisa con un pull request cuando una dependencia de Python, la imagen base de Docker o una acción de GitHub
+# tenga una versión nueva (incluidas las de seguridad).
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

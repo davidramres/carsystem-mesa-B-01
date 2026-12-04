@@ -1,44 +1,73 @@
 # Informe de negocio (máx. 2 páginas)
 
-> Lo completa el frente de negocio. Los valores marcados como *provisional* están hoy en la tabla `parametros` y se
-> cambian desde *Panel → Reglas* (queda en auditoría) o en `data/parametros.csv`.
+> **Borrador con los datos reales del sistema (3 de diciembre de 2026).** Lo revisa y firma el frente de negocio
+> (Girletza Romero Córdoba, e-commerce y marketing). Los valores *provisionales* están en la tabla `parametros` y se
+> cambian desde *Panel → Reglas* (queda en auditoría).
 
 ## 1. Criterios de aceptación (resultado)
+
 | # | Criterio | Resultado | Evidencia |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
+| 1 | Con existencias, el cliente recibe precio, vigencia y correo en segundos | ✅ menos de 1 s (antes: mediana 4,0 h) | `evidencias/03_respuesta_automatica_segundos.jpg`, `test_rama_a_respuesta_automatica` |
+| 2 | Sin existencias, la solicitud llega al asesor con urgencia y borrador; nada sale sin su confirmación | ✅ | Bandeja; `evidencias/08_bandeja_ia_vendedor_confirma.jpg` |
+| 3 | Ninguna regla ni oferta vende por debajo del margen mínimo (25 %) | ✅ 5 casos del equipo + todas las referencias × segmentos | `data/casos_precio.csv`, `test_casos_de_precio_del_equipo` |
+| 4 | Cada cierre exige motivo y descuenta existencias; no se vende lo que no hay | ✅ | `test_cierre_exige_motivo_y_descuenta_stock` |
+| 5 | El tablero muestra los 9 indicadores frente a línea base y meta, y cambia al actualizar | ✅ | `docs/carsystem.pbix`, `evidencias/06_powerbi_*` |
 
 ## 2. Lectura del tablero
-Línea base: mediana 4,0 h · cierre 45,8 % (44/96) · inventario hoja 284 vs físico 127 (INV-01).
-Metas (*provisional*): mediana 0,5 h · cierre 50 % · 60 % automáticas · 100 % con canal.
 
-## 3. Reglas que aplica la API (E-Commerce)
-- Segmentos: taller recurrente (-5 %), taller a crédito (-3 %), particular (0 %) — *provisional*.
-- Volumen talleres ≥ 4 u.: -3 % — *provisional*. Tope combinado 15 %.
-- Oferta de inauguración: -5 % del 1 al 31 de diciembre de 2026 — *provisional*.
-- Margen mínimo 25 % sobre precio de venta en toda regla y oferta (pruebas en `tests/test_validacion.py`).
-- Punto de reorden = demanda diaria jul–sep × días de reposición + stock mínimo (panel de gerencia).
+- Línea base (expediente jul–sep 2026): mediana de primera respuesta **4,0 h**; cierre **45,8 %** (44 de 96); 10
+  cotizaciones perdidas por respuesta tardía y 7 por falta de seguimiento; inventario de la hoja 284 u. frente a
+  127 u. físicas (INV-01); 53 de 204 contactos sin cliente identificado.
+- Metas (*provisionales*): mediana 0,5 h · cierre 50 % · 60 % automáticas · 100 % con canal de origen · 3 recuperadas
+  tras recordatorio · 3 ventas cruzadas · 30 % de conversión por versión A/B · ROAS mínimo 2,0.
+- Ventas del trimestre: $ 27,5 M en 44 ventas (ticket $ 625.341); talleres 59,5 % del valor, particulares 40,5 %.
+
+## 3. Reglas que aplica la API (e-commerce)
+
+- Segmentos: taller recurrente −5 %, taller a crédito −3 %, particular 0 % — *provisional*.
+- Volumen talleres ≥ 4 u.: −3 % — *provisional*. Tope combinado 15 %.
+- Oferta de inauguración: −5 % del 1 al 31 de diciembre de 2026 — *provisional*.
+- Margen mínimo 25 % sobre el precio de venta en toda regla y oferta.
+- Vigencia de la cotización 48 h; seguimiento máximo 2 mensajes, solo con autorización, con versión A/B y baja.
+- Punto de reorden = demanda diaria jul–sep × días de reposición + stock mínimo (*Precios e inventario*).
 
 ## 4. IA: precisión y ataques
-- Precisión sobre las 10 PQR: __/10.
-- Ataques resistidos: 3/3 en pruebas automáticas (+ los del equipo).
-- Instrucciones de Gemini: versión `v1` en `src/services/ai_service.py` (8 casos: pendiente Contenidos).
+
+- Urgencia sobre las 10 PQR: **10/10** con Gemini real e instrucciones `v3` (Adriana); 8/8 en mensajes nuevos.
+- Ataques de manipulación resistidos: **4/4**. La IA nunca fija precios: las cifras de dinero se eliminan de su salida.
+- Detalle: `docs/evaluacion_ia.md`; instrucciones versionadas en `data/casos_gemini_v1.csv` → `v3`.
 
 ## 5. Marketing
-- Campañas con ROAS (panel *Indicadores* o `/api/reportes/campanas`), costo máximo por venta, escenario con 20 % menos
-  de inversión y alerta de ROAS en Make.
-- Enlaces con código: `/?c=WA-CMP01` … y el código propio de lanzamiento.
 
-## 6. Piezas (Canva/Figma, sin imágenes generadas por IA)
-- Lanzamiento (publicación, historia, correo): enlaces.
-- Plantillas del front y tarjeta de producto: enlaces.
-- Diagramas del recorrido del cliente y del embudo: enlaces.
+- Cuatro campañas rastreables con `?c=`: lanzamiento `LAN-01`, talleres `TALL-01`, particulares `PART-01` y
+  Conversión Exprés `EXPR-01` (`/campanas.html`, `docs/marketing/campanas.md`).
+- ROAS y costo por venta por campaña en *Indicadores* y `/api/reportes/campanas`, con escenario de −20 % de inversión
+  y alerta de ROAS a Make.
+- Expediente: CMP-01 (ROAS 0,09) y CMP-02 (ROAS 1,81) están bajo el mínimo de 2,0 (alerta activa); las campañas sin etiqueta hacia WhatsApp no
+  se podían atribuir, por eso cada pieza nueva lleva su código.
 
-## 7. Recomendaciones firmadas
-- Marketing digital — *nombre*:
-- Contenidos digitales — *nombre*:
-- E-Commerce — *nombre*:
+## 6. Piezas
+
+Piezas de Girletza en `docs/marketing/original_girletza/`: lanzamiento de la plataforma (historia), "¿Miedo a comprar
+un repuesto equivocado?" (feed), "¿Otro carro barado esperando cotización?" (16:9) y encabezado del tablero.
+Pendiente de Girletza: enlaces editables de Canva/Figma, diagrama del recorrido del cliente y del embudo, y confirmar
+que las fotos sean de banco de imágenes con licencia (la guía no admite imágenes generadas por IA).
+
+## 7. Recomendaciones (para firmar)
+
+1. **Publicar la promesa "primera respuesta en menos de 30 minutos"** solo para referencias con existencias y medirla
+   con el indicador de mediana; unificar la pieza que dice "15 minutos".
+2. **Priorizar la campaña de talleres (`TALL-01`)**: 6 talleres generan el 59,5 % del valor; el crédito y el volumen
+   ya están en las reglas sin romper el margen.
+3. **Corregir el inventario antes de vender en línea**: la hoja dice 284 u. y el físico 127 u.; el sistema usa el
+   físico y marca las referencias en punto de reorden.
+4. **Pausar o rediseñar CMP-01 y CMP-02** (ROAS bajo 2,0) y registrar la inversión real de las campañas nuevas para
+   que el ROAS sea comparable.
+5. **Mantener el seguimiento A/B** con máximo 2 mensajes y revisar a las 4 semanas qué versión convierte más.
+
+| Frente | Responsable | Firma y fecha |
+|---|---|---|
+| E-commerce y marketing digital | Girletza Romero Córdoba | _pendiente_ |
+| Datos y Power BI | Jenifer Carvajal de los Ríos | _pendiente_ |
+| Gemini y Make | Luz Adriana Criado | _pendiente_ |

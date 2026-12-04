@@ -330,3 +330,19 @@ def test_lista_blanca_de_tablas_no_depende_de_assert():
             _vacia(con, "usuarios; DROP TABLE usuarios")
     finally:
         con.close()
+
+
+def test_csp_sin_scripts_en_linea(client):
+    """Un script inyectado (XSS) no se ejecuta: la CSP de las páginas no permite scripts en línea y ninguna página
+    los usa (la lógica vive en src/static/js/*.js). Solo /docs (Swagger) conserva el permiso."""
+    import re
+    from pathlib import Path
+
+    csp = client.get("/").headers["content-security-policy"]
+    script_src = next(d for d in csp.split(";") if d.strip().startswith("script-src"))
+    assert "'unsafe-inline'" not in script_src and "'unsafe-eval'" not in script_src
+    assert client.get("/").headers["cross-origin-resource-policy"] == "same-origin"
+    for html in (Path(__file__).resolve().parents[1] / "src" / "static").glob("*.html"):
+        texto = html.read_text(encoding="utf-8")
+        assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", texto), html.name
+        assert not re.search(r"\son[a-z]+=\"", texto), html.name  # sin onclick="..." en el HTML

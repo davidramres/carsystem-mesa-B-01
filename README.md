@@ -53,6 +53,10 @@ registrados como "simulado" en la tabla `mensajes`. El flujo completo funciona i
 6. **Indicadores**: pestaña *Indicadores* o Power BI → la mediana del tiempo de respuesta baja con cada cotización nueva.
 7. **Controles de gerencia**: *Cartera RFM*, *Reglas*, *Auditoría* y *Respaldo* solo existen para gerencia; un asesor
    recibe HTTP 403 en esos endpoints.
+8. **Campañas**: en `/campanas.html` pulsa *Cotizar ahora* → el portal muestra "Llegaste por la campaña WA-EXPR01" y
+   la cotización queda atribuida a `EXPR-01` (ROAS en *Indicadores*).
+9. **Seguridad visible**: cotizar pide "Soy humano"; ingresar o crear cuenta pide la suma (CAPTCHA de un solo uso);
+   `/api/reportes/kpis` sin el encabezado `X-Reporte-Token` responde 401 si el token está configurado.
 
 ## Ingreso con CAPTCHA
 
@@ -153,6 +157,6 @@ src/services/make_service.py webhook de Make
 src/static/              index.html, login.html, dashboard.html, app.js
 data/                    CSV del expediente + compatibilidad + base de conocimiento
 tools/evidencias.py      genera la evidencia de los 8 controles (docs/evidencias/)
-tools/evaluar_ia.py      mide la IA sobre las 10 PQR y 3 ataques (docs/evaluacion_ia.md)
+tools/evaluar_ia.py      mide la IA sobre las 10 PQR, 8 mensajes nuevos y 4 ataques (docs/evaluacion_ia.md)
 docs/                    cumplimiento, despliegue, negocio, nota de IA, aportes, Power BI, Make, evidencias
 ```

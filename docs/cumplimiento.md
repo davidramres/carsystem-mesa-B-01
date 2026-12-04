@@ -1,6 +1,6 @@
 # Matriz de cumplimiento — guía "Bootcamp 2 Carsystem 360, nivel alto"
 
-Estado al 2026-12-01. ✅ hecho y verificado · 🟡 hecho, falta una acción del equipo · ⬜ solo lo puede hacer el equipo.
+Estado al 2026-12-03 (versión `v1.0.0`). ✅ hecho y verificado · 🟡 hecho, falta una acción del equipo · ⬜ solo lo puede hacer el equipo.
 
 ## Ocho componentes obligatorios
 
@@ -62,12 +62,12 @@ Manual de usuario por rol: [manual_usuario.md](manual_usuario.md).
 | Convertir los casos de precio en pruebas | ✅ | `data/casos_precio.csv` → `test_casos_de_precio_del_equipo` (5 casos en verde) |
 | Oferta de inauguración con vigencia como regla de la API | ✅ | `oferta_pct`, `oferta_inicio`, `oferta_fin` |
 | Punto de reorden (INV-01) | ✅ | *Precios e inventario* |
-| Instrucciones de Gemini versionadas con 8 casos | 🟡 | `data/casos_gemini_v1.csv` (borrador: Contenidos lo revisa) |
-| Precisión de la IA sobre 10 PQR y 3 ataques | ✅ | Con Gemini real: 9/10 y 3/3 (`docs/evaluacion_ia.md`) |
+| Instrucciones de Gemini versionadas con 8 casos | ✅ | `data/casos_gemini_v1.csv` → `v2` → `v3` (Adriana, `6187785`, `44d014e`) |
+| Precisión de la IA sobre 10 PQR y 3 ataques | ✅ | Con Gemini real e instrucciones v3 (Adriana): 10/10 PQR, 8/8 mensajes nuevos y 4/4 ataques (`docs/evaluacion_ia.md`) |
 | A/B del recordatorio | ✅ | Textos `recordatorio_texto_A/B`; envío automático a los 2 min (jurado) |
 | Escenario −20 % inversión, costo máximo por venta, alerta de ROAS en Make | ✅ | Reporte de campañas + botón de alerta → correo a `CORREO_EQUIPO` por Make |
-| Piezas, plantillas, diagramas en Canva/Figma (sin imágenes de IA) | ⬜ | Enlaces en `docs/negocio.md` |
-| Informe de negocio de 2 páginas con recomendaciones firmadas | ⬜ | `docs/negocio.md` (plantilla) |
+| Piezas, plantillas, diagramas en Canva/Figma (sin imágenes de IA) | 🟡 | Piezas de Girletza en `docs/marketing/original_girletza/`; faltan enlaces editables de Canva/Figma y diagramas (`docs/negocio.md` §6) |
+| Informe de negocio de 2 páginas con recomendaciones firmadas | 🟡 | `docs/negocio.md` con datos reales y 5 recomendaciones; **faltan las firmas** del frente de negocio |
 
 ## Entrega
 
@@ -76,9 +76,9 @@ Manual de usuario por rol: [manual_usuario.md](manual_usuario.md).
 | Repositorio con el nombre de la mesa | ✅ `carsystem-mesa-B-01` |
 | README con instrucciones de prueba, scripts, carpeta docs | ✅ |
 | `integrantes.txt` con integrantes y URL del MVP, la API y el repositorio | ✅ (actualizar si se publica) |
-| `docs/`: .pbix, evidencias, aportes, nota de IA, despliegue, negocio | 🟡 `.pbix` ✅; aportes y negocio por completar |
+| `docs/`: .pbix, evidencias, aportes, nota de IA, despliegue, negocio | ✅ `.pbix`, evidencias, aportes, nota de IA, despliegue y negocio (firmas pendientes) |
 | Un solo comando desde copia limpia | ✅ `iniciar.bat` y ✅ `docker compose up --build`, ambos probados el 2026-12-01 |
-| Tabla de aportes contrastable con commits de cada integrante | ⬜ cada integrante debe hacer sus commits |
+| Tabla de aportes contrastable con commits de cada integrante | 🟡 David, Sebastián, Adriana, Laura y Girletza con commits; falta el de Jennifer (`docs/aportes.md`) |
 | Usuario de prueba por rol en el formulario docente, nunca en el repo | ⬜ |
 
 ## Decisiones del equipo más allá de la guía (adoptadas)
