@@ -272,3 +272,10 @@ def test_respaldo_y_restauracion(client, gerencia):
                      headers={**gerencia, "Content-Type": "application/octet-stream"})
     assert r2.status_code == 200
     assert len(client.get("/api/catalogo").json()) == 12
+
+
+def test_frontend_se_revalida_y_api_no_se_guarda(client):
+    """Tras una actualización el navegador no debe mezclar archivos viejos de su caché con los nuevos."""
+    for ruta in ("/", "/app.js", "/dashboard.html"):
+        assert client.get(ruta).headers["cache-control"] == "no-cache", ruta
+    assert client.get("/api/catalogo").headers["cache-control"] == "no-store"

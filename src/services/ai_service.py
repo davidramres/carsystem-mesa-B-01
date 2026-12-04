@@ -24,7 +24,7 @@ log = logging.getLogger("carsystem")
 
 # gemini-2.5-flash (el del plan) ya no está disponible para cuentas nuevas; Google recomienda 3.5-flash-lite.
 MODELO = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
-VERSION_INSTRUCCIONES = "v1"
+VERSION_INSTRUCCIONES = "v2"
 _CLAVE_EJEMPLO = "tu_api_key_de_gemini_aqui"
 
 SYSTEM_INSTRUCTION = """Eres un asistente INTERNO de Carsystem (distribuidor de repuestos automotrices en Medellín).
