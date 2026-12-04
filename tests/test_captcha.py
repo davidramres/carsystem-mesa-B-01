@@ -69,7 +69,7 @@ def test_captcha_fallido_no_revela_si_la_clave_era_correcta(client):
 def test_ingreso_de_cliente_tambien_exige_captcha(client):
     from test_crm_clientes import REGISTRO
     registro = REGISTRO | {"correo": "captcha.cliente@ejemplo.com"}
-    assert client.post("/api/clientes/registro", json=registro).status_code == 201
+    assert client.post("/api/clientes/registro", json=registro | captcha_valido()).status_code == 201
     datos = {"email": registro["correo"], "password": registro["password"]}
     assert client.post("/api/clientes/login", json=datos).status_code == 400
     assert client.post("/api/clientes/login", json=datos | captcha_valido(vencido=True)).status_code == 400
@@ -84,3 +84,13 @@ def test_turnstile_sin_secreto_falla_cerrado(client, monkeypatch):
     assert client.get("/api/auth/captcha").status_code == 400          # el local queda deshabilitado
     r = client.post(LOGIN_EQUIPO, json=EQUIPO | {"captcha_token": "x"})
     assert r.status_code == 503
+
+
+def test_registro_de_cliente_exige_captcha(client):
+    """Crear cuenta entrega una sesión: sin CAPTCHA válido no se crea nada."""
+    from test_crm_clientes import REGISTRO
+    datos = REGISTRO | {"correo": "registro.captcha@ejemplo.com"}
+    assert client.post("/api/clientes/registro", json=datos).status_code == 400
+    assert client.post("/api/clientes/registro", json=datos | captcha_valido(vencido=True)).status_code == 400
+    r = client.post("/api/clientes/registro", json=datos | captcha_valido())
+    assert r.status_code == 201 and r.json()["rol"] == "cliente"

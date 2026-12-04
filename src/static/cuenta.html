@@ -80,16 +80,19 @@ function vistaAcceso() {
         el("a", { href: "/privacidad.html", target: "_blank", rel: "noopener", class: "underline font-medium" }, "política de tratamiento de datos"), ".")),
     el("label", { class: "flex gap-2 text-sm items-start" }, el("input", { type: "checkbox", name: "seguimiento", class: "mt-1 h-4 w-4 accent-marca-900" }),
       el("span", {}, "Opcional. Acepto máximo 2 mensajes de seguimiento por cotización; puedo darme de baja cuando quiera.")),
+    el("div", { id: "captcha-registro", class: "space-y-1" }),
     el("button", { class: "w-full bg-acento-600 text-marca-950 font-semibold rounded-lg py-2 hover:bg-acento-500" }, "Crear cuenta"));
+  const captchaRegistro = montarCaptcha(registro.querySelector("#captcha-registro"));
   registro.onsubmit = async e => {
     e.preventDefault();
     const f = registro;
+    const cap = await captchaRegistro;
     try {
       const r = await apiCliente("/api/clientes/registro", { method: "POST", body: JSON.stringify({
         nombre: f.nombre.value, correo: f.correo.value, password: f.password.value, tipo_cliente: f.tipo_cliente.value,
-        acepta_ley_1581: f.ley.checked, autoriza_seguimiento: f.seguimiento.checked }) });
+        acepta_ley_1581: f.ley.checked, autoriza_seguimiento: f.seguimiento.checked, ...cap.datos() }) });
       entrar(r.access_token);
-    } catch (x) { mostrarError(x); }
+    } catch (x) { mostrarError(x); cap.renovar(); }
   };
   document.getElementById("vista").replaceChildren(
     el("h1", { class: "text-2xl font-bold mb-1" }, "Mi cuenta"),

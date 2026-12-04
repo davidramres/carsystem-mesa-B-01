@@ -39,6 +39,8 @@ def _perfil(c: dict) -> dict:
 def registro(datos: RegistroClienteIn, request: Request, con: sqlite3.Connection = Depends(get_db)):
     from .main import limitar
     limitar(request, limite=5, grupo="registro")
+    captcha.verificar(datos.captcha_id, datos.captcha_respuesta, datos.captcha_token,
+                      request.client.host if request.client else "?")
     segmento = "Particular" if datos.tipo_cliente == "particular" else "Taller"
     condicion = "Crédito" if datos.tipo_cliente == "taller_credito" else "Contado"
     momento = ahora().isoformat(timespec="milliseconds")
