@@ -40,6 +40,8 @@ Manual de usuario por rol: [manual_usuario.md](manual_usuario.md).
 |---|---|---|
 | Ocho controles con evidencia | ✅ | `docs/evidencias/controles.md` (regenerable con `python tools/evidencias.py`) + capturas |
 | Portal de ingreso con CAPTCHA (equipo y clientes, también en el registro), validado en la API, que caduca y es de un solo uso; Turnstile al publicar | ✅ | `/login` y `cuenta.html`; `src/captcha.py`; `tests/test_captcha.py` (13 pruebas) |
+| Control de bots en los formularios abiertos (cotizar y asistente): "Soy humano" con desafío firmado, tiempo mínimo y trampa invisible | ✅ | `src/antibot.py`; `tests/test_antibot.py`. Una sola verificación por formulario: los de contraseña usan el CAPTCHA (`test_formularios_con_contrasena_piden_captcha_no_pase`) |
+| Cabeceras de seguridad (CSP, HSTS bajo HTTPS, Permissions-Policy, COOP), dependencias sin vulnerabilidades y política de privacidad publicada | ✅ | `test_cabeceras_de_seguridad`, `pip-audit`, `/privacidad.html`; detalle en `seguridad.md` |
 | Tiempo hasta la **primera respuesta enviada** al cliente, separado de la generación, y modo real/simulado de Make visible | ✅ | `cotizaciones.segundos_primer_envio` y `estado_envio_cliente`; bandeja (*Respondidas*) y *Mis cotizaciones*; 3 pruebas en `tests/test_requisitos.py` |
 | Reportes por tabla para Power BI sin datos personales | ✅ | `/api/reportes/tablas/{nombre}`; `tests/test_reportes_tablas.py` |
 | Puerto del contenedor solo en el propio equipo | ✅ | `docker-compose.yml` → `127.0.0.1:8000` |
@@ -54,7 +56,8 @@ Manual de usuario por rol: [manual_usuario.md](manual_usuario.md).
 | Requisito | Estado | Archivo que edita negocio |
 |---|---|---|
 | Cargar sus CSV | ✅ | `data/base_conocimiento.csv`, `data/parametros.csv` (opcional), `data/campanas_equipo.csv` |
-| Guardar el código de campaña (`?c=WA-CMP01` y uno propio) | ✅ | Lanzamiento `LAN-01` → enlace `/?c=WA-LAN01` |
+| Guardar el código de campaña (`?c=WA-CMP01` y uno propio) | ✅ | Lanzamiento `LAN-01` → `/?c=WA-LAN01`; campañas de Girletza `TALL-01`, `PART-01`, `EXPR-01` (`tests/test_campanas.py`) |
+| Campañas digitales con sus piezas y página propia | ✅ | `/campanas.html`; `docs/marketing/campanas.md`; originales en `docs/marketing/original_girletza/` |
 | Pasar pregunta y regla | ✅ | Base de conocimiento → Gemini y asistente; reglas → `parametros` |
 | Convertir los casos de precio en pruebas | ✅ | `data/casos_precio.csv` → `test_casos_de_precio_del_equipo` (5 casos en verde) |
 | Oferta de inauguración con vigencia como regla de la API | ✅ | `oferta_pct`, `oferta_inicio`, `oferta_fin` |

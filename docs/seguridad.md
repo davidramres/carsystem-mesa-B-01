@@ -1,7 +1,7 @@
 # Seguridad de Carsystem 360
 
 Revisión del 2026-12-03 (Laura Vélez revisa y firma la sección final). Evidencia automática:
-`python tools/evidencias.py` → `docs/evidencias/controles.md`. Pruebas: `python -m pytest -q` (78 en verde).
+`python tools/evidencias.py` → `docs/evidencias/controles.md`. Pruebas: `python -m pytest -q` (todas en verde; conteo actual en `README.md`).
 
 ## 1. Los 8 controles de la guía
 
@@ -23,8 +23,8 @@ Revisión del 2026-12-03 (Laura Vélez revisa y firma la sección final). Eviden
 | A01 Control de acceso roto | ✅ | Roles en la API (no en la pantalla); RFM y precios solo gerencia; un cliente solo ve sus cotizaciones |
 | A02 Fallas criptográficas | ✅ | bcrypt; JWT HS256 con `SECRET_KEY` de 32+ caracteres (si falta, clave aleatoria temporal); HSTS bajo HTTPS |
 | A03 Inyección | ✅ | SQL parametrizado; prompt injection mitigado (delimitadores, esquema, filtro de cifras); el frontend nunca usa `innerHTML` |
-| A04 Diseño inseguro | ✅ | Límites por IP (cotizar 20/min, registro 5/min, asistente 15/min, verificación 10/min); control de bots; sin reserva de inventario |
-| A05 Configuración insegura | ✅ | CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP; sin cabecera `Server`; usuarios no se crean con contraseñas de ejemplo; contenedor sin root |
+| A04 Diseño inseguro | ✅ | Límites por IP (cotizar 20/min, registro 5/min, asistente 15/min, verificación 10/min, CAPTCHA 30/min); una verificación de bots por formulario (CAPTCHA de un solo uso en los de contraseña, "Soy humano" en cotizar y asistente); sin reserva de inventario |
+| A05 Configuración insegura | ✅ | CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP; sin cabecera `Server`; usuarios no se crean con contraseñas de ejemplo; contenedor sin root y con el puerto publicado solo en `127.0.0.1` |
 | A06 Componentes vulnerables | ✅ | `pip-audit` sin vulnerabilidades conocidas (FastAPI 0.165.1, Starlette 1.10.0, PyJWT 2.15.1, python-dotenv 1.2.4) |
 | A07 Fallas de autenticación | ✅ | Bloqueo por intentos, contraseñas de 10+ caracteres con letras y números para clientes, sesiones de 8 h |
 | A08 Integridad de software y datos | ✅ | Versiones fijadas en `requirements.txt`; restauración validada; JavaScript versionado por huella |
@@ -36,14 +36,15 @@ Revisión del 2026-12-03 (Laura Vélez revisa y firma la sección final). Eviden
 - Autorización obligatoria y separada del seguimiento opcional; se guarda la fecha del consentimiento.
 - Política de tratamiento publicada en `/privacidad.html` y enlazada desde los formularios.
 - Seguimiento: máximo 2 mensajes por cotización, enlace de baja firmado en cada correo y baja desde "Mi cuenta".
-- Minimización: los reportes de Power BI (`/api/reportes/*`) no llevan nombres ni correos; Gemini no recibe datos personales.
+- Minimización: los reportes de Power BI (`/api/reportes/*`, incluidas las tablas de `/api/reportes/tablas/{nombre}` en lista blanca) no llevan nombres ni correos; Gemini no recibe datos personales.
+- La página de campañas no guarda datos en el navegador; los contactos solo entran por la cotización, con autorización.
 - Al crear una cuenta sobre un correo ya usado, no se muestra el historial anterior (evita ver cotizaciones ajenas).
 
 ## 4. Antes de publicar en internet (lista obligatoria)
 
 - [ ] HTTPS de la plataforma activo (Railway / Oracle con Caddy). HSTS se activa solo.
 - [ ] Variables del servidor: `SECRET_KEY` aleatoria de 32+ caracteres, contraseñas de prueba propias, `PUBLIC_BASE_URL`.
-- [ ] `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` de Cloudflare (gratis) para la verificación "Soy humano" fuerte.
+- [ ] `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` de Cloudflare (gratis) y `CAPTCHA_PROVEEDOR=turnstile`: una sola clave para el CAPTCHA del ingreso y el "Soy humano". El CAPTCHA local (suma en SVG) es solo para la demo.
 - [ ] `REPORTES_TOKEN` para que los reportes no queden abiertos; en Power BI, encabezado `X-Reporte-Token`.
 - [ ] Verificación en dos pasos en GitHub, Make, Google y la plataforma; alerta o límite de gasto.
 - [ ] Usuarios de prueba solo en el formulario docente.
@@ -54,6 +55,7 @@ Revisión del 2026-12-03 (Laura Vélez revisa y firma la sección final). Eviden
 | Riesgo | Por qué se acepta | Mitigación |
 |---|---|---|
 | CSP con `'unsafe-inline'` | Las páginas tienen su script inline y Tailwind CDN inyecta estilos | Todo texto se inserta con `textContent`; la CSP igual limita orígenes de scripts, marcos y conexiones |
+| CAPTCHA local legible por un bot (suma en SVG) | Funciona sin internet para la demo | Límite de intentos y bloqueo; al publicar se usa Turnstile (`CAPTCHA_PROVEEDOR=turnstile`) |
 | `/docs` (Swagger) público | La guía pide entregar la URL de la API | No expone datos; los endpoints siguen protegidos por rol |
 | El registro dice "ya existe una cuenta" | Usabilidad | Límite de 5 registros/min por IP y control de bots |
 | El cliente declara su segmento (taller o particular) | Sin verificación de NIT en el MVP | El margen mínimo nunca se rompe; un vendedor revisa la venta antes del cierre |
@@ -65,4 +67,6 @@ Revisión del 2026-12-03 (Laura Vélez revisa y firma la sección final). Eviden
 | Fecha | Quién | Resultado |
 |---|---|---|
 | 2026-12-03 | David (con Claude Code) | Auditoría inicial: dependencias actualizadas, cabeceras CSP/Permissions/COOP/HSTS, lista blanca sin `assert`, política de privacidad |
-| _pendiente_ | Laura Vélez | Verificación manual de los 8 controles y de esta lista |
+| 2026-12-03 | Laura Vélez | Hito 3 (8 commits integrados): CAPTCHA en ingreso y registro, puerto solo local, reportes por tabla sin datos personales |
+| 2026-12-03 | David (con Claude Code) | Integración: una verificación por formulario, clave única de Turnstile, campañas sin datos en el navegador |
+| _pendiente_ | Laura Vélez | Verificación manual de los 8 controles y de esta lista sobre la versión integrada |

@@ -7,7 +7,9 @@ motivo que descuenta inventario, indicadores para Power BI y ocho controles de s
 Stack: Python 3.11+ · FastAPI · SQLite · HTML + Tailwind (CDN) + JavaScript servido por la misma API · Gemini · Make.
 
 **Manual de usuario** (clientes, vendedor y gerente, con capturas): [docs/manual_usuario.md](docs/manual_usuario.md) ·
-**Seguridad** (8 controles, OWASP Top 10, Ley 1581, lista antes de publicar): [docs/seguridad.md](docs/seguridad.md)
+**Seguridad** (8 controles, OWASP Top 10, Ley 1581, lista antes de publicar): [docs/seguridad.md](docs/seguridad.md) ·
+**Campañas** (Girletza): `/campanas.html` y [docs/marketing/campanas.md](docs/marketing/campanas.md) ·
+**Quién hizo qué**: [docs/aportes.md](docs/aportes.md)
 
 ## Arranque en 1 comando
 
@@ -69,7 +71,7 @@ El registro de clientes (*Crear cuenta*) también pide CAPTCHA, porque entrega u
 Pruebas: `tests/test_captcha.py` (válido, incorrecto, vencido, reutilizado, equipo, cliente y registro, Turnstile sin secreto).
 
 **Datos de demostración**: con la API en marcha, `python3 tools/generar_datos_demo.py` crea 3 cotizaciones
-automáticas, 2 por bandeja confirmadas por el asesor y 3 cierres (datos marcados como prueba, `@ejemplo.com`).
+automáticas, 2 por bandeja confirmadas por el asesor y 3 cierres (datos marcados como prueba, `@example.com`).
 
 ## Roles y CRM
 
@@ -135,6 +137,8 @@ python -m pytest -q
 Cubren: 5 casos de precio con margen mínimo (+ todas las referencias × segmentos), 403 para asesor en precios/RFM/
 respaldo/auditoría, 3 intentos de prompt injection, Ley 1581 obligatoria, SQL injection en filtros, flujo por las dos
 ramas, cierre con descuento de existencias, máximo de recordatorios, reporte de KPI y respaldo/restauración.
+También: CAPTCHA de un solo uso en ingreso y registro, pase "Soy humano" en cotizar y asistente, cabeceras de
+seguridad, reportes por tabla sin datos personales y campañas rastreables. **113 pruebas en verde** (3 de diciembre).
 
 ## Estructura
 

@@ -3,7 +3,7 @@
     python3 tools/generar_datos_demo.py            # API en http://localhost:8000
     CARSYSTEM_URL=http://localhost:8010 python3 tools/generar_datos_demo.py
 
-Crea (todo marcado como prueba: nombres "Prueba demo …", correos @ejemplo.com):
+Crea (todo marcado como prueba: nombres "Prueba demo …", correos @example.com, dominio reservado que no recibe correo):
   - 3 cotizaciones con existencias, de distintos productos, segmentos y canales (Rama A, automáticas)
   - 2 solicitudes sin existencias suficientes de EL-402 (Rama B) que el asesor confirma con el borrador de la IA
   - 2 cierres como ganada y 1 como perdida, con motivo
@@ -11,7 +11,9 @@ Las credenciales se leen de .env (ADMIN_USER/ADMIN_PASS, ASESOR_USER/ASESOR_PASS
 
 CAPTCHA: con el proveedor local el script resuelve la suma leyendo el SVG. Eso demuestra a propósito que el
 desafío local es solo para la demo: un programa lo supera. Para publicar se usa Turnstile (CAPTCHA_PROVEEDOR=turnstile),
-y con Turnstile este script se detiene. Solo stdlib: no requiere instalar nada.
+y con Turnstile este script se detiene. Las cotizaciones piden el pase "Soy humano" (src/antibot.py): el script
+espera el tiempo mínimo y marca la casilla, igual que una persona; con Turnstile también se detiene.
+Solo stdlib: no requiere instalar nada.
 """
 from __future__ import annotations
 
@@ -20,6 +22,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -42,12 +45,14 @@ def leer_env() -> dict:
     return valores
 
 
-def llamar(metodo: str, ruta: str, cuerpo=None, token: str | None = None):
+def llamar(metodo: str, ruta: str, cuerpo=None, token: str | None = None, humano: str | None = None):
     datos = json.dumps(cuerpo).encode() if cuerpo is not None else None
     req = urllib.request.Request(BASE + ruta, data=datos, method=metodo)
     req.add_header("Content-Type", "application/json")
     if token:
         req.add_header("Authorization", "Bearer " + token)
+    if humano:
+        req.add_header("X-Humano", humano)
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.status, json.loads(r.read() or b"{}")
@@ -71,6 +76,27 @@ def resolver_captcha() -> dict:
     return {"captcha_id": c["captcha_id"], "captcha_respuesta": str(int(a) + int(b))}
 
 
+_PASE: str | None = None
+
+
+def pase_humano() -> str | None:
+    """Pase "Soy humano" para cotizar (30 min). None si la API no tiene ese control."""
+    global _PASE
+    if _PASE:
+        return _PASE
+    estado, cfg = llamar("GET", "/api/antibot/config")
+    if estado == 404 or not cfg.get("activo", True):
+        return None
+    if cfg.get("modo") != "local":
+        sys.exit("El portal usa Turnstile: este script no puede (ni debe) resolverlo. Genere los datos a mano.")
+    time.sleep(cfg.get("min_ms", 1500) / 1000 + 0.2)          # como una persona: no es instantáneo
+    estado, r = llamar("POST", "/api/antibot/verificar", {"desafio": cfg["desafio"], "casilla": True})
+    if estado != 200:
+        sys.exit(f"No se obtuvo el pase de humano ({estado}): {r.get('detail')}")
+    _PASE = r["pase"]
+    return _PASE
+
+
 def ingresar(email: str, clave: str) -> str:
     estado, r = llamar("POST", "/api/auth/login", {"email": email, "password": clave, **resolver_captcha()})
     if estado != 200:
@@ -82,7 +108,7 @@ def cotizar(nombre, correo, segmento, canal, sku, cantidad, campana=None, seguim
     estado, r = llamar("POST", "/api/cotizaciones", {
         "nombre": nombre, "correo": correo, "tipo_cliente": segmento, "canal": canal, "sku": sku,
         "cantidad": cantidad, "codigo_campana": campana, "acepta_ley_1581": True,
-        "autoriza_seguimiento": seguimiento, "observaciones": MARCA})
+        "autoriza_seguimiento": seguimiento, "observaciones": MARCA}, humano=pase_humano())
     if estado != 201:
         sys.exit(f"Cotización {sku} falló ({estado}): {r.get('detail')}")
     return r
@@ -117,11 +143,11 @@ def main() -> None:
 
     print("1) Tres cotizaciones con existencias (respuesta automática)")
     automaticas = [
-        cotizar("Prueba demo Taller Norte", "demo.taller.norte@ejemplo.com", "taller_recurrente", "WhatsApp",
+        cotizar("Prueba demo Taller Norte", "demo.taller.norte@example.com", "taller_recurrente", "WhatsApp",
                 "FR-101", 1, campana="WA-CMP01", seguimiento=True),
-        cotizar("Prueba demo Taller Crédito", "demo.taller.credito@ejemplo.com", "taller_credito", "Teléfono",
+        cotizar("Prueba demo Taller Crédito", "demo.taller.credito@example.com", "taller_credito", "Teléfono",
                 "FI-601", 4),
-        cotizar("Prueba demo Particular", "demo.particular@ejemplo.com", "particular", "Instagram",
+        cotizar("Prueba demo Particular", "demo.particular@example.com", "particular", "Instagram",
                 "RE-502", 2, seguimiento=True),
     ]
     for c in automaticas:
@@ -133,9 +159,9 @@ def main() -> None:
     stock = next((p.get("stock", p.get("existencias", 5)) for p in lista if p.get("sku") == "EL-402"), 5)
     cantidad_b = max(6, int(stock) + 1)
     pendientes = [
-        cotizar("Prueba demo Flota Sur", "demo.flota.sur@ejemplo.com", "taller_recurrente", "Correo",
+        cotizar("Prueba demo Flota Sur", "demo.flota.sur@example.com", "taller_recurrente", "Correo",
                 "EL-402", cantidad_b, seguimiento=True),
-        cotizar("Prueba demo Particular Dos", "demo.particular.dos@ejemplo.com", "particular", "Web",
+        cotizar("Prueba demo Particular Dos", "demo.particular.dos@example.com", "particular", "Web",
                 "EL-402", cantidad_b),
     ]
     for c in pendientes:

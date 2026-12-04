@@ -97,4 +97,28 @@ envía nada al cliente** (el asesor confirma) y su salida se valida contra un es
 - **Corrección**: no se recargó la base; Power BI toma las tablas desde la API (`/api/reportes/tablas`) o desde el
   Excel con valores numéricos.
 
+### 13. Dos verificaciones de bots en el mismo formulario (integración, 2026-12-03)
+- **Qué pasó**: el CAPTCHA de Laura (ingreso y registro) y el "Soy humano" de David se hicieron en paralelo sobre
+  la misma base. Al integrarlos, iniciar sesión pedía las dos verificaciones, y cada una leía una variable distinta
+  para la clave secreta de Turnstile (`TURNSTILE_SECRET` y `TURNSTILE_SECRET_KEY`): al publicar, una de las dos
+  habría quedado sin clave y el ingreso se habría bloqueado.
+- **Cómo se detectó**: conflictos de `git am` al aplicar los parches de Laura y revisión de `.env.example`.
+- **Corrección**: una verificación por formulario (CAPTCHA en los de contraseña, "Soy humano" en cotizar y
+  asistente) y una sola clave `TURNSTILE_SECRET_KEY` (la antigua se acepta como alias). Prueba nueva en
+  `tests/test_antibot.py`.
+
+### 14. Maqueta de campañas con datos personales en el navegador y librerías externas (2026-12-03)
+- **Qué pasó**: la página de campañas generada con IA guardaba nombres y contactos en el almacenamiento del navegador,
+  los exportaba a CSV sin autorización de datos, cargaba Chart.js, Lucide y Google Fonts desde CDN (bloqueados por
+  la CSP), usaba `innerHTML` y prometía una meta de cierre (65 %) distinta de la oficial (50 %).
+- **Cómo se detectó**: revisión de la integración (búsqueda de `localStorage`, `innerHTML` y orígenes externos) y
+  comparación de cifras con `data/`.
+- **Corrección**: `/campanas.html` reescrita con los flujos reales; prueba `tests/test_campanas.py` que falla si
+  vuelve a aparecer un script externo, `innerHTML` o `localStorage`.
+
+### 15. Lista de endpoints que no veía las rutas de los routers (2026-12-03)
+- **Qué pasó**: con FastAPI 0.165, `app.routes` ya no contiene las rutas de `include_router` (quedan envueltas), así
+  que el asistente aparecía como "Libre" en `docs/api.md` aunque exige el pase de humano.
+- **Corrección**: `tools/listar_endpoints.py` recorre los routers incluidos; `docs/api.md` regenerado (46 endpoints).
+
 > El equipo debe añadir aquí cualquier otro error que detecte durante la jornada (con fecha y commit).
