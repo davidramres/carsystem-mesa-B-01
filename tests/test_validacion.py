@@ -279,3 +279,21 @@ def test_frontend_se_revalida_y_api_no_se_guarda(client):
     for ruta in ("/", "/app.js", "/dashboard.html"):
         assert client.get(ruta).headers["cache-control"] == "no-cache", ruta
     assert client.get("/api/catalogo").headers["cache-control"] == "no-store"
+
+
+def test_javascript_versionado():
+    """Las páginas piden app.js/asistente.js con ?v=<huella>; si el .js cambia sin actualizarla, un navegador con
+    caché vieja mezcla versiones y la página se rompe. Arreglo: python tools/version_js.py"""
+    import re
+    import sys
+    from pathlib import Path
+
+    raiz = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(raiz / "tools"))
+    from version_js import SCRIPTS, STATIC, huella
+
+    for html in STATIC.glob("*.html"):
+        texto = html.read_text(encoding="utf-8")
+        for js in SCRIPTS:
+            for v in re.findall(rf'src="/{re.escape(js)}(?:\?v=([0-9a-f]*))?"', texto):
+                assert v == huella(js), f"{html.name}: {js} sin versión actual. Corre: python tools/version_js.py"
