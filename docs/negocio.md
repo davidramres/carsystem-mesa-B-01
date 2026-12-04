@@ -49,23 +49,25 @@
 
 ## 6. Piezas
 
-Piezas de Girletza en `docs/marketing/original_girletza/`: lanzamiento de la plataforma (historia), "¿Miedo a comprar
-un repuesto equivocado?" (feed), "¿Otro carro barado esperando cotización?" (16:9) y encabezado del tablero.
+Piezas de Girletza en `docs/marketing/original_girletza/`: logo de Carsystem (encabezado de las páginas y favicon),
+lanzamiento de la plataforma (historia), "¿Miedo a comprar un repuesto equivocado?" (feed), "¿Otro carro barado
+esperando cotización?" (16:9) y encabezado del tablero.
 Las piezas las diseñó Girletza en **Canva**, frente al equipo; por su poca experiencia con GitHub, el jurado aprobó
 que las entregara como imágenes. Pendiente: corregir "15 minutos" por "menos de 30 minutos" en la pieza de
 Conversión Exprés.
 
 ## 7. Recomendaciones (para firmar)
 
-1. **Publicar la promesa "primera respuesta en menos de 30 minutos"** solo para referencias con existencias y medirla
-   con el indicador de mediana; unificar la pieza que dice "15 minutos".
-2. **Priorizar la campaña de talleres (`TALL-01`)**: 6 talleres generan el 59,5 % del valor; el crédito y el volumen
-   ya están en las reglas sin romper el margen.
-3. **Corregir el inventario antes de vender en línea**: la hoja dice 284 u. y el físico 127 u.; el sistema usa el
-   físico y marca las referencias en punto de reorden.
-4. **Pausar o rediseñar CMP-01 y CMP-02** (ROAS bajo 2,0) y registrar la inversión real de las campañas nuevas para
-   que el ROAS sea comparable.
-5. **Mantener el seguimiento A/B** con máximo 2 mensajes y revisar a las 4 semanas qué versión convierte más.
+| # | Recomendación | Por qué (dato) | Responsable | Cómo se mide · cuándo |
+|---|---|---|---|---|
+| 1 | **Prometer "primera respuesta en menos de 30 minutos"** solo para referencias con existencias | Mediana de 4,0 h antes; con existencias el sistema responde en menos de 1 s | Girletza (mensaje) y gerencia | Mediana de primera respuesta ≤ 0,5 h · revisión semanal |
+| 2 | **Priorizar la campaña de talleres (`TALL-01`)** | 6 talleres generan el 59,5 % del valor; crédito y volumen ya están en las reglas sin romper el margen del 25 % | Girletza | Tasa de cierre de talleres y ROAS de `TALL-01` ≥ 2,0 · a las 4 semanas |
+| 3 | **Hacer conteo físico antes de vender en línea** y reponer lo que esté en punto de reorden | La hoja dice 284 u. y el físico 127 u. (INV-01); el sistema vende sobre el físico | Gerencia y Jenifer | 0 diferencias entre hoja y conteo; referencias bajo reorden repuestas · antes del lanzamiento |
+| 4 | **Pausar o rediseñar CMP-01 y CMP-02** y registrar la inversión real de las campañas nuevas | ROAS 0,09 y 1,81, bajo el mínimo de 2,0; las campañas nuevas tienen inversión 0 en el sistema | Girletza y gerencia | Toda campaña con inversión registrada; alerta de ROAS en Make · mensual |
+| 5 | **Mantener el seguimiento A/B** con máximo 2 mensajes y solo a quien lo autorizó | Antes se perdieron 7 cotizaciones por falta de seguimiento | Adriana (Make) y Jenifer | Conversión por versión ≥ 30 % y 3 recuperadas tras recordatorio · a las 4 semanas se deja la versión ganadora |
+| 6 | **Usar la IA solo para clasificar y redactar borradores**, nunca para fijar precios | 10/10 en urgencia y 4/4 ataques resistidos; el precio lo calcula la API con el margen mínimo | Adriana y David | Revisión mensual de 10 PQR nuevas; si baja de 9/10, ajustar las instrucciones |
+
+Las metas marcadas como *provisionales* las confirma gerencia en *Panel → Reglas*; cada cambio queda en auditoría.
 
 | Frente | Responsable | Firma y fecha |
 |---|---|---|
