@@ -32,6 +32,10 @@ El `.pbix` se arma en Power BI Desktop (Windows) con esta guía, en unos 20 minu
 institucional, verde = cumple meta, ámbar = cerca, rojo = no cumple). Tema generado por el equipo con Gemini
 (declarado en `docs/nota_ia.md`).
 
+Encabezado de página (Girletza): *Insertar → Imagen* → `docs/marketing/original_girletza/banner_dashboard_kpis.jpg`,
+ancho completo arriba de cada página. Nota para Jennifer: la pieza repite "DASHBOARD DE KPIS"; pedir a Girletza la
+versión corregida antes de la entrega final.
+
 ## 1. Consultas (Inicio → Obtener datos → Consulta en blanco → Editor avanzado)
 
 **kpis** (una fila por cotización: histórico + MVP, sin datos personales)

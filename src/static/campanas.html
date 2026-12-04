@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="/img/favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carsystem · Campañas digitales</title>
+  <meta name="description" content="Tres campañas de Carsystem para talleres y particulares del Valle de Aburrá: cotiza en segundos con existencias reales.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/app.js?v=151e40e5"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <a href="#contenido" class="solo-lector">Saltar al contenido</a>
+  <!-- Contenido de campañas: Girletza Romero Córdoba (e-commerce y marketing), adaptado a los flujos reales del MVP.
+       Original sin modificar en docs/marketing/original_girletza/. Cada botón "Cotizar" lleva ?c=<código>: la
+       cotización queda asociada a la campaña (tabla campanas, ROAS en Indicadores y Power BI). -->
+  <header class="sticky top-0 z-30 bg-marca-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-3 font-bold text-xl tracking-tight">
+        <span class="inline-flex items-center bg-white rounded-lg px-2 py-1 shrink-0"><img src="/img/logo_carsystem.png" alt="Carsystem" class="h-8 sm:h-9 w-auto"></span>
+        <span><span class="solo-lector">Carsystem </span><span class="text-acento-400">360</span></span></a>
+      <nav aria-label="Principal" class="flex items-center gap-2 text-sm">
+        <a href="/" class="rounded-lg px-2 py-2 text-marca-50 hover:text-white hover:bg-marca-800">Catálogo</a>
+        <a href="/cuenta.html" class="hidden sm:inline rounded-lg px-2 py-2 text-marca-50 hover:text-white hover:bg-marca-800">Mi cuenta</a>
+        <a href="/?c=WA-EXPR01" class="bg-acento-600 text-marca-950 font-semibold rounded-lg px-3 py-2 hover:bg-acento-500">Cotizar ahora</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+    <!-- Portada -->
+    <section class="bg-gradient-to-br from-marca-900 via-marca-800 to-marca-700 text-white">
+      <div class="max-w-6xl mx-auto px-4 py-10 md:py-14 grid md:grid-cols-[1fr_auto] gap-8 items-center">
+        <div>
+          <p class="text-acento-400 font-semibold uppercase tracking-wide text-sm">Guayabal, Medellín · Valle de Aburrá</p>
+          <h1 class="mt-2 text-3xl md:text-4xl font-bold leading-tight">Tres campañas para convertir cada consulta en una venta el mismo día</h1>
+          <p class="mt-4 text-marca-100 max-w-2xl">Carsystem compite con asesoría técnica. Estas campañas conectan a los talleres mecánicos,
+            a los propietarios particulares y a quien necesita el repuesto ya, con la cotización en segundos del portal.</p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="#exp" class="bg-acento-600 text-marca-950 font-semibold rounded-lg px-4 py-2.5 hover:bg-acento-500">Ver Conversión Exprés</a>
+            <a href="#campanas" class="border border-marca-200 rounded-lg px-4 py-2.5 hover:bg-marca-800">Recorrer las campañas</a>
+          </div>
+        </div>
+        <img src="/img/campana_lanzamiento.jpg" alt="Pieza de lanzamiento: registra tu placa, mantén tu cotización vigente y recibe envío prioritario. Categorías frenos, motor, suspensión y refrigeración."
+             class="hidden md:block w-56 rounded-2xl shadow-2xl ring-4 ring-white/10" width="225" height="400" loading="eager">
+      </div>
+    </section>
+
+    <!-- Cifras del expediente (verificadas contra data/ventas.csv, clientes.csv e interacciones.csv) -->
+    <section aria-labelledby="t-cifras" class="max-w-6xl mx-auto px-4 -mt-6">
+      <h2 id="t-cifras" class="solo-lector">Punto de partida, expediente julio a septiembre de 2026</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl shadow-sm p-4"><p class="text-sm text-slate-600">Ventas jul–sep 2026</p>
+          <p class="text-2xl font-bold text-marca-900">$ 27,5 M</p><p class="text-xs text-slate-600">44 ventas · ticket promedio $ 625.341</p></div>
+        <div class="bg-white rounded-xl shadow-sm p-4"><p class="text-sm text-slate-600">Tasa de cierre</p>
+          <p class="text-2xl font-bold text-marca-900">45,8 %</p><p class="text-xs text-slate-600">44 de 96 cotizaciones · meta del MVP 50 %</p></div>
+        <div class="bg-white rounded-xl shadow-sm p-4"><p class="text-sm text-slate-600">Mediana de primera respuesta</p>
+          <p class="text-2xl font-bold text-marca-900">4,0 h</p><p class="text-xs text-slate-600">Meta: 30 min · con existencias, segundos</p></div>
+        <div class="bg-white rounded-xl shadow-sm p-4"><p class="text-sm text-slate-600">Contactos sin cliente identificado</p>
+          <p class="text-2xl font-bold text-marca-900">53 de 204</p><p class="text-xs text-slate-600">26 % de las interacciones</p></div>
+      </div>
+      <p class="mt-2 text-xs text-slate-600">Fuente: expediente interno Carsystem (ventas, cotizaciones, clientes e interacciones).</p>
+    </section>
+
+    <div id="campanas" class="max-w-6xl mx-auto px-4 py-10 space-y-12">
+
+      <!-- Campaña 1 · B2B -->
+      <section id="b2b" aria-labelledby="t-b2b" class="bg-white rounded-2xl shadow-sm p-6 md:p-8">
+        <p class="text-sm font-semibold text-acento-700">Campaña 1 · Talleres (B2B) · código <code>TALL-01</code></p>
+        <h2 id="t-b2b" class="text-2xl font-bold text-marca-900 mt-1">Tu taller no se detiene</h2>
+        <p class="mt-2 text-slate-700 max-w-3xl">Hoy 6 talleres generan $ 16,4 millones del trimestre (59 % de las ventas). La campaña
+          busca nuevos talleres en Medellín, Bello, Itagüí, Envigado y Sabaneta con crédito, reposición ágil y rutas fijas.</p>
+        <div class="mt-5 grid md:grid-cols-3 gap-4">
+          <div class="rounded-xl border p-4"><h3 class="font-semibold">Crédito comercial</h3>
+            <p class="text-sm text-slate-700 mt-1">Cupo para talleres frecuentes con facturación consolidada.</p>
+            <p class="text-xs mt-2 text-marca-700"><strong>En el portal:</strong> el tipo de cliente "Taller con crédito" aplica su descuento sin romper el margen mínimo.</p></div>
+          <div class="rounded-xl border p-4"><h3 class="font-semibold">Pedidos recurrentes</h3>
+            <p class="text-sm text-slate-700 mt-1">Lista de reposición semanal o quincenal sobre las 12 referencias.</p>
+            <p class="text-xs mt-2 text-marca-700"><strong>En el portal:</strong> el carrito cotiza varias referencias a la vez y aplica el descuento por volumen.</p></div>
+          <div class="rounded-xl border p-4"><h3 class="font-semibold">Dos rutas diarias en moto</h3>
+            <p class="text-sm text-slate-700 mt-1">Salidas desde Guayabal a las 10:00 a. m. y 3:00 p. m. de lunes a viernes; sábados hasta la 1:00 p. m.</p>
+            <p class="text-xs mt-2 text-slate-600"><strong>Operación comercial:</strong> la ruta la confirma el asesor; el sistema no aparta inventario.</p></div>
+        </div>
+        <div class="mt-5 overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <caption class="text-left font-semibold text-marca-900 mb-2">Tiempo estimado de entrega en moto desde Guayabal</caption>
+            <thead class="bg-slate-50 text-left text-slate-600"><tr><th scope="col" class="px-3 py-2">Municipio</th><th scope="col" class="px-3 py-2">Tiempo</th></tr></thead>
+            <tbody class="divide-y">
+              <tr><td class="px-3 py-2">Medellín</td><td class="px-3 py-2">15–30 min</td></tr>
+              <tr><td class="px-3 py-2">Itagüí</td><td class="px-3 py-2">20–35 min</td></tr>
+              <tr><td class="px-3 py-2">Envigado</td><td class="px-3 py-2">25–40 min</td></tr>
+              <tr><td class="px-3 py-2">Bello</td><td class="px-3 py-2">35–55 min</td></tr>
+              <tr><td class="px-3 py-2">Sabaneta</td><td class="px-3 py-2">40–55 min</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <a href="/?c=WA-TALL01" class="mt-5 inline-block bg-marca-900 text-white rounded-lg px-4 py-2.5 font-medium hover:bg-marca-700">Cotizar como taller</a>
+      </section>
+
+      <!-- Campaña 2 · B2C -->
+      <section id="b2c" aria-labelledby="t-b2c" class="bg-white rounded-2xl shadow-sm p-6 md:p-8 grid md:grid-cols-[1fr_18rem] gap-6 items-start">
+        <div>
+          <p class="text-sm font-semibold text-acento-700">Campaña 2 · Particulares (B2C) · código <code>PART-01</code></p>
+          <h2 id="t-b2c" class="text-2xl font-bold text-marca-900 mt-1">El repuesto correcto a la primera</h2>
+          <p class="mt-2 text-slate-700">Quien compra para su carro teme pedir la referencia equivocada (41 % de las ventas del trimestre).</p>
+          <ol class="mt-4 space-y-3">
+            <li class="rounded-xl border p-4"><h3 class="font-semibold">1 · Busca tu vehículo</h3>
+              <p class="text-sm text-slate-700 mt-1">Elige marca, línea y año en el catálogo; si quieres, escribe la placa en el campo <em>Vehículo</em> de la cotización.</p></li>
+            <li class="rounded-xl border p-4"><h3 class="font-semibold">2 · Compatibilidad verificada</h3>
+              <p class="text-sm text-slate-700 mt-1">El catálogo solo muestra las referencias compatibles con tu vehículo, con existencias reales.</p></li>
+            <li class="rounded-xl border p-4"><h3 class="font-semibold">3 · Asesoría a un clic</h3>
+              <p class="text-sm text-slate-700 mt-1">El asistente <em>¿Te ayudo?</em> resuelve dudas al instante, y un asesor confirma antes del despacho.</p></li>
+          </ol>
+          <a href="/?c=IG-PART01" class="mt-5 inline-block bg-marca-900 text-white rounded-lg px-4 py-2.5 font-medium hover:bg-marca-700">Buscar mi repuesto</a>
+        </div>
+        <img src="/img/campana_particulares.jpg" alt="Pieza: ¿Miedo a comprar un repuesto equivocado? Ingresa tu placa, validamos la referencia exacta. ¡Asesoría a un clic!"
+             class="w-full rounded-xl shadow" width="720" height="900" loading="lazy">
+      </section>
+
+      <!-- Campaña 3 · Conversión Exprés -->
+      <section id="exp" aria-labelledby="t-exp" class="bg-white rounded-2xl shadow-sm p-6 md:p-8">
+        <p class="text-sm font-semibold text-acento-700">Campaña 3 · Conversión Exprés · código <code>EXPR-01</code></p>
+        <h2 id="t-exp" class="text-2xl font-bold text-marca-900 mt-1">Cotiza y recibe el mismo día</h2>
+        <div class="mt-4 grid md:grid-cols-2 gap-6 items-start">
+          <div>
+            <p class="text-slate-700">En el trimestre la primera respuesta tardó 4 horas (mediana) y se perdieron 52 de 96 cotizaciones;
+              10 de ellas por respuesta tardía. La campaña promete <strong>primera respuesta en menos de 30 minutos</strong>.</p>
+            <ul class="mt-4 space-y-2 text-sm">
+              <li class="flex gap-2"><span class="text-acento-700 font-bold" aria-hidden="true">✓</span><span><strong>Con existencias:</strong> precio, vigencia y correo en segundos (respuesta automática).</span></li>
+              <li class="flex gap-2"><span class="text-acento-700 font-bold" aria-hidden="true">✓</span><span><strong>Sin existencias:</strong> la solicitud entra a la bandeja con urgencia y borrador; el asesor responde.</span></li>
+              <li class="flex gap-2"><span class="text-acento-700 font-bold" aria-hidden="true">✓</span><span><strong>Sin contactos anónimos:</strong> cada cotización pide nombre, correo y canal, con autorización de datos.</span></li>
+            </ul>
+            <div class="mt-6" role="group" aria-label="Tasa de cierre: actual, meta del MVP y aspiración de la campaña">
+              <p class="font-semibold text-marca-900 text-sm">Tasa de cierre</p>
+              <div class="mt-2 space-y-2 text-sm">
+                <div><div class="flex justify-between"><span>Actual (expediente)</span><span>45,8 %</span></div>
+                  <div class="h-3 bg-slate-100 rounded-full"><div class="h-3 bg-slate-400 rounded-full" style="width:45.8%"></div></div></div>
+                <div><div class="flex justify-between"><span>Meta oficial del MVP</span><span>50 %</span></div>
+                  <div class="h-3 bg-slate-100 rounded-full"><div class="h-3 bg-marca-700 rounded-full" style="width:50%"></div></div></div>
+                <div><div class="flex justify-between"><span>Aspiración de la campaña</span><span>65 %</span></div>
+                  <div class="h-3 bg-slate-100 rounded-full"><div class="h-3 bg-acento-600 rounded-full" style="width:65%"></div></div></div>
+              </div>
+              <p class="mt-2 text-xs text-slate-600">El 65 % es la meta aspiracional de esta campaña. El tablero mide contra la meta oficial (parámetro <code>meta_tasa_cierre</code>, 50 %).</p>
+            </div>
+            <a href="/?c=WA-EXPR01" class="mt-5 inline-block bg-acento-600 text-marca-950 font-semibold rounded-lg px-4 py-2.5 hover:bg-acento-500">Cotizar ahora</a>
+          </div>
+          <img src="/img/campana_expres.jpg" alt="Pieza: ¿Otro carro barado esperando cotización? Envíanos la placa y recibe disponibilidad, precio y despacho."
+               class="w-full rounded-xl shadow" width="960" height="540" loading="lazy">
+        </div>
+      </section>
+
+      <!-- Cómo se mide -->
+      <section aria-labelledby="t-medir" class="rounded-2xl border border-marca-100 bg-marca-50 p-6">
+        <h2 id="t-medir" class="text-xl font-bold text-marca-900">Cómo se mide cada campaña</h2>
+        <ul class="mt-3 list-disc pl-6 text-sm space-y-1 text-slate-800">
+          <li>Cada pieza publica su enlace con código: <code>/?c=WA-TALL01</code>, <code>/?c=IG-PART01</code>, <code>/?c=WA-EXPR01</code> y el lanzamiento <code>/?c=WA-LAN01</code>.</li>
+          <li>La cotización guarda el código y la campaña; el panel <em>Indicadores</em> calcula cotizaciones, ventas y ROAS por campaña.</li>
+          <li>Power BI lee lo mismo desde <code>/api/reportes/campanas</code>.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bg-marca-900 text-marca-100 text-sm">
+    <div class="max-w-6xl mx-auto px-4 py-6 space-y-1">
+      <p>Carsystem · Sede Guayabal, Medellín. Lunes a viernes 7:30 a. m. – 6:00 p. m. · Sábados 7:30 a. m. – 1:00 p. m.</p>
+      <p>Campañas: Girletza Romero Córdoba (e-commerce y marketing), mesa B-01. <a href="/privacidad.html" class="underline">Política de tratamiento de datos</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
