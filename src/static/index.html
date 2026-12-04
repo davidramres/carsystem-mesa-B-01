@@ -23,10 +23,11 @@
         <a id="lnk-cuenta" href="/cuenta.html" class="flex items-center gap-1 rounded-lg px-2 py-2 text-marca-50 hover:text-white hover:bg-marca-800">
           <span id="lnk-cuenta-ico"></span><span id="lnk-cuenta-txt">Ingresar<span class="hidden md:inline"> / Crear cuenta</span></span></a>
         <a href="/campanas.html" class="hidden md:inline rounded-lg px-2 py-2 text-marca-50 hover:text-white hover:bg-marca-800">Campañas</a>
-        <a href="/login.html" class="hidden sm:inline rounded-lg px-2 py-2 text-marca-200 hover:text-white hover:bg-marca-800">Equipo</a>
+        <!-- Ingreso de asesores y gerencia: visible también en el celular. -->
+        <a href="/login.html" class="rounded-lg px-2 py-2 text-marca-200 hover:text-white hover:bg-marca-800">Equipo</a>
         <button id="btn-carrito" type="button" aria-haspopup="dialog" aria-controls="carrito"
           class="flex items-center gap-2 bg-acento-600 text-marca-950 font-semibold rounded-lg px-3 py-2 hover:bg-acento-500">
-          <span id="ico-carrito"></span><span>Carrito</span>
+          <span id="ico-carrito"></span><span class="max-sm:sr-only">Carrito</span>
           <span id="cnt-carrito" class="bg-marca-950 text-white rounded-full min-w-[1.5rem] px-1.5 text-xs text-center" aria-hidden="true">0</span>
           <span id="cnt-carrito-lector" class="solo-lector">, 0 unidades</span></button>
       </nav>
