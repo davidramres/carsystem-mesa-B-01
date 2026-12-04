@@ -32,7 +32,7 @@ from .security import (
     autenticar, crear_respaldo, crear_token, crear_token_baja, equipo, leer_token, limpiar_fallos,
     registrar_fallo, restaurar_respaldo, solo_gerencia, usuario_actual, verificar_bloqueo,
 )
-from . import antibot, asistente, captcha, clientes, crm
+from . import antibot, asistente, captcha, clientes, crm, reportes_tablas
 from .antibot import requiere_humano
 from .crm import calcular_rfm
 from .services import ai_service
@@ -965,6 +965,7 @@ app.include_router(crm.router)
 app.include_router(clientes.router)
 app.include_router(asistente.router)
 app.include_router(antibot.router)
+app.include_router(reportes_tablas.router)
 
 # ---------------------------------------------------------------- frontend
 app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
