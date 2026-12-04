@@ -57,6 +57,14 @@ def test_saludo_con_consulta_sigue_buscando(client):
     assert any(p["sku"] == "FR-101" for p in d["productos"])
 
 
+def test_tolera_errores_de_tipeo(client):
+    d = chat(client, "necesito un aternador, para cuando lo tienes disponible?").json()
+    assert any(p["sku"] == "EL-402" for p in d["productos"])
+    assert any(p["sku"] == "FR-101" for p in chat(client, "pastilas de freno para Mazda 3 2018").json()["productos"])
+    # lo que no se parece a nada del catálogo sigue sin encontrarse
+    assert chat(client, "zxqwvb repuesto inexistente").json()["productos"] == []
+
+
 def test_contexto_de_la_conversacion(client):
     d = chat(client, "Tengo un Chevrolet Sail 2015", "¿y el alternador?").json()
     assert any(p["sku"] == "EL-402" for p in d["productos"])

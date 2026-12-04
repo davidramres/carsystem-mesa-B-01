@@ -10,6 +10,7 @@ Diseño para cumplir el control 8 y "la IA no fija precios":
 """
 from __future__ import annotations
 
+import difflib
 import json
 import logging
 import re
@@ -90,6 +91,23 @@ def _tokens(texto: str) -> set[str]:
     return {_SINONIMOS.get(p, p) for p in palabras if p not in _VACIAS and len(p) > 1}
 
 
+def _corregir_tipeos(tokens: set[str], referencias: list[sqlite3.Row], compat: dict[str, list[sqlite3.Row]]) -> set[str]:
+    """Tolera errores de tipeo ("aternador" -> "alternador"): una palabra de 5+ letras que no existe en el catálogo
+    se cambia por la más parecida (similitud >= 0,8). Las palabras que sí existen o que no se parecen a nada no cambian."""
+    vocabulario: set[str] = set()
+    for r in referencias:
+        vocabulario |= _tokens(" ".join(str(r[k] or "") for k in ("producto", "categoria", "marca", "especificacion")))
+        vocabulario |= _tokens(" ".join(f"{c['marca_vehiculo']} {c['linea']}" for c in compat.get(r["sku"], [])))
+    corregidos = set()
+    for t in tokens:
+        if t not in vocabulario and len(t) >= 5 and not any(ch.isdigit() for ch in t):
+            parecidas = difflib.get_close_matches(t, vocabulario, n=1, cutoff=0.8)
+            if parecidas:
+                t = parecidas[0]
+        corregidos.add(t)
+    return corregidos
+
+
 def buscar_productos(con: sqlite3.Connection, texto: str, limite: int = 4) -> list[dict]:
     t_norm = normalizar(texto)
     tokens = _tokens(texto)
@@ -97,8 +115,10 @@ def buscar_productos(con: sqlite3.Connection, texto: str, limite: int = 4) -> li
     compat: dict[str, list[sqlite3.Row]] = {}
     for c in con.execute("SELECT * FROM compatibilidad ORDER BY id"):
         compat.setdefault(c["sku"], []).append(c)
+    referencias = list(con.execute("SELECT * FROM referencias"))
+    tokens = _corregir_tipeos(tokens, referencias, compat)
     puntajes = []
-    for r in con.execute("SELECT * FROM referencias"):
+    for r in referencias:
         puntos = 0.0
         if r["sku"].lower() in t_norm:
             puntos += 10
