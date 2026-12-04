@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # Evidencia de los 8 controles (2026-12-03 20:04)
+=======
+# Evidencia de los 8 controles (2026-12-03 21:34)
+>>>>>>> [SEG] CAPTCHA también en el registro de clientes
 
 Generada con `python tools/evidencias.py` sobre una base temporal. Las capturas de pantalla están en esta carpeta.
 
@@ -46,15 +50,26 @@ lo necesito pronto
 
 ## 6. Usuario y hora de cada cambio (auditoría)
 ```
+<<<<<<< HEAD
 2026-12-03T20:04:40-05:00 | sistema | registro_cliente | Cuenta de cliente CW68822E creada (Ley 1581 aceptada)
 2026-12-03T20:04:40-05:00 | gerencia@evidencia.local | cambio_precio | FR-101: 128000 -> 130000 COP
+=======
+2026-12-03T21:34:14-05:00 | sistema | registro_cliente | Cuenta de cliente CW100165 creada (Ley 1581 aceptada)
+2026-12-03T21:34:14-05:00 | gerencia@evidencia.local | cambio_precio | FR-101: 128000 -> 130000 COP
+>>>>>>> [SEG] CAPTCHA también en el registro de clientes
 ```
 
 ## 7. Respaldo y restauración
 ```
+<<<<<<< HEAD
 GET /api/admin/backup -> 200, 196608 bytes, cabecera b'SQLite format 3'
 Restaurar archivo inválido -> 422 El archivo no es una base SQLite
 Restaurar respaldo válido  -> 200 {'ok': True, 'respaldo_previo': 'carsystem_20261203_200440_a95247.db'}
+=======
+GET /api/admin/backup -> 200, 204800 bytes, cabecera b'SQLite format 3'
+Restaurar archivo inválido -> 422 El archivo no es una base SQLite
+Restaurar respaldo válido  -> 200 {'ok': True, 'respaldo_previo': 'carsystem_20261203_213414_f2c3da.db'}
+>>>>>>> [SEG] CAPTCHA también en el registro de clientes
 ```
 
 ## 8. La IA no fija precios y el vendedor confirma
@@ -67,5 +82,9 @@ Rama B: la cotización queda 'pendiente_asesor' y solo sale al cliente con POST 
 
 ## Pruebas automáticas
 ```
+<<<<<<< HEAD
 74 passed, 3 warnings in 6.62s
+=======
+76 passed, 2 warnings in 5.45s
+>>>>>>> [SEG] CAPTCHA también en el registro de clientes
 ```

@@ -2,17 +2,18 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="/img/favicon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Carsystem · Mi cuenta</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/app.js?v=151e40e5"></script>
+  <script src="/captcha.js?v=3696e590"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
   <a href="#vista" class="solo-lector">Saltar al contenido</a>
   <header class="sticky top-0 z-30 bg-marca-900 text-white shadow-md">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <!-- LOGO: reemplazar este texto por <img src="/logo.svg" alt="Carsystem 360" class="h-8 w-auto"> cuando esté listo. -->
-      <a href="/" class="text-xl font-bold tracking-tight">Carsystem <span class="text-acento-400">360</span></a>
+      <a href="/" class="flex items-center gap-3 text-xl font-bold tracking-tight"><span class="inline-flex items-center bg-white rounded-lg px-2 py-1 shrink-0"><img src="/img/logo_carsystem.png" alt="Carsystem" class="h-8 w-auto"></span><span><span class="solo-lector">Carsystem </span><span class="text-acento-400">360</span></span></a>
       <nav aria-label="Principal" class="flex items-center gap-2 text-sm">
         <a href="/" class="rounded-lg px-2 py-2 text-marca-100 hover:text-white hover:bg-marca-800">Catálogo</a>
         <a href="/?carrito=1" class="flex items-center gap-2 bg-acento-600 text-marca-950 font-semibold rounded-lg px-3 py-2 hover:bg-acento-500"><span id="ico-carrito"></span>Carrito</a>
@@ -54,11 +55,16 @@ function vistaAcceso() {
     el("h2", { class: "font-semibold text-lg" }, "Ya tengo cuenta"),
     campo("Correo", { name: "email", type: "email", required: true, autocomplete: "username" }),
     campo("Contraseña", { name: "password", type: "password", required: true, autocomplete: "current-password" }),
+    el("div", { id: "captcha-cliente", class: "space-y-1" }),
     el("button", { class: "w-full bg-marca-900 text-white rounded-lg py-2 font-medium hover:bg-marca-700" }, "Ingresar"));
+  const captchaListo = montarCaptcha(login.querySelector("#captcha-cliente"));
   login.onsubmit = async e => {
     e.preventDefault();
-    try { const r = await apiCliente("/api/clientes/login", { method: "POST", body: JSON.stringify({ email: login.email.value, password: login.password.value }) }); entrar(r.access_token); }
-    catch (x) { mostrarError(x); }
+    const cap = await captchaListo;
+    try {
+      const r = await apiCliente("/api/clientes/login", { method: "POST", body: JSON.stringify({ email: login.email.value, password: login.password.value, ...cap.datos() }) });
+      entrar(r.access_token);
+    } catch (x) { mostrarError(x); cap.renovar(); }
   };
   const registro = el("form", { class: "bg-white rounded-xl shadow-sm p-6 space-y-3" },
     el("h2", { class: "font-semibold text-lg" }, "Crear cuenta"),
@@ -74,21 +80,38 @@ function vistaAcceso() {
         el("a", { href: "/privacidad.html", target: "_blank", rel: "noopener", class: "underline font-medium" }, "política de tratamiento de datos"), ".")),
     el("label", { class: "flex gap-2 text-sm items-start" }, el("input", { type: "checkbox", name: "seguimiento", class: "mt-1 h-4 w-4 accent-marca-900" }),
       el("span", {}, "Opcional. Acepto máximo 2 mensajes de seguimiento por cotización; puedo darme de baja cuando quiera.")),
+    el("div", { id: "captcha-registro", class: "space-y-1" }),
     el("button", { class: "w-full bg-acento-600 text-marca-950 font-semibold rounded-lg py-2 hover:bg-acento-500" }, "Crear cuenta"));
+  const captchaRegistro = montarCaptcha(registro.querySelector("#captcha-registro"));
   registro.onsubmit = async e => {
     e.preventDefault();
     const f = registro;
+    const cap = await captchaRegistro;
     try {
       const r = await apiCliente("/api/clientes/registro", { method: "POST", body: JSON.stringify({
         nombre: f.nombre.value, correo: f.correo.value, password: f.password.value, tipo_cliente: f.tipo_cliente.value,
-        acepta_ley_1581: f.ley.checked, autoriza_seguimiento: f.seguimiento.checked }) });
+        acepta_ley_1581: f.ley.checked, autoriza_seguimiento: f.seguimiento.checked, ...cap.datos() }) });
       entrar(r.access_token);
-    } catch (x) { mostrarError(x); }
+    } catch (x) { mostrarError(x); cap.renovar(); }
   };
   document.getElementById("vista").replaceChildren(
     el("h1", { class: "text-2xl font-bold mb-1" }, "Mi cuenta"),
     el("p", { class: "text-slate-600 mb-6" }, volver === "carrito" ? "Ingresa o crea tu cuenta para cotizar tu carrito." : "Cotiza varios repuestos a la vez y consulta tus cotizaciones."),
     err, el("div", { class: "grid md:grid-cols-2 gap-6 mt-2" }, login, registro));
+}
+
+// Tiempos que registra el servidor: recepción, generación y primera respuesta enviada (o espera del asesor).
+function duracion(s) {
+  if (s === null || s === undefined) return "—";
+  return s < 1 ? `${Math.max(1, Math.round(s * 1000))} ms` : s < 90 ? `${s.toFixed(1)} s` : s < 5400 ? `${(s / 60).toFixed(1)} min` : `${(s / 3600).toFixed(1)} h`;
+}
+function tiemposCliente(c) {
+  const lineas = [`Recibida ${fechaHora(c.fecha_solicitud)}`];
+  if (c.segundos_respuesta != null) lineas.push(`Generada en ${duracion(c.segundos_respuesta)}`);
+  if (c.segundos_primer_envio != null) lineas.push(`Enviada en ${duracion(c.segundos_primer_envio)}${c.estado_envio_cliente === "simulado" ? " (envío simulado)" : ""}`);
+  else if (c.estado === "pendiente_asesor") lineas.push(`Pendiente de asesor hace ${duracion((Date.now() - new Date(c.fecha_solicitud)) / 1000)}`);
+  else if (c.estado_envio_cliente === "error") lineas.push("Envío con error; un vendedor lo revisará");
+  return lineas.map(t => el("span", { class: "block" }, t));
 }
 
 const ETIQUETA_TIPO = { particular: "Particular", taller_recurrente: "Taller recurrente", taller_credito: "Taller con crédito" };
@@ -106,6 +129,7 @@ async function vistaCuenta() {
     el("td", { class: "px-3 py-2 border-t" }, `${c.producto} × ${c.cantidad}`),
     el("td", { class: "px-3 py-2 border-t" }, c.total ? COP.format(c.total) : "—"),
     el("td", { class: "px-3 py-2 border-t" }, c.estado_cliente),
+    el("td", { class: "px-3 py-2 border-t text-xs" }, tiemposCliente(c)),
     el("td", { class: "px-3 py-2 border-t" }, fechaHora(c.vigencia_hasta)),
     el("td", { class: "px-3 py-2 border-t text-xs text-slate-600 max-w-xs" }, c.respuesta_final || "")));
   document.getElementById("vista").replaceChildren(
@@ -122,8 +146,8 @@ async function vistaCuenta() {
         el("a", { href: "/?carrito=1", class: "text-sm underline font-medium" }, "Ir al carrito")),
       el("div", { class: "overflow-x-auto bg-white rounded-xl shadow-sm" },
         el("table", { class: "min-w-full text-sm" },
-          el("thead", { class: "bg-slate-50 text-left text-slate-600" }, el("tr", {}, ["Código", "Producto", "Total", "Estado", "Vigencia", "Mensaje del vendedor"].map(h => el("th", { scope: "col", class: "px-3 py-2 font-medium" }, h)))),
-          el("tbody", {}, filas.length ? filas : [el("tr", {}, el("td", { class: "px-3 py-6 text-slate-500", colspan: 6 }, "Aún no tienes cotizaciones."))])))));
+          el("thead", { class: "bg-slate-50 text-left text-slate-600" }, el("tr", {}, ["Código", "Producto", "Total", "Estado", "Tiempos", "Vigencia", "Mensaje del vendedor"].map(h => el("th", { scope: "col", class: "px-3 py-2 font-medium" }, h)))),
+          el("tbody", {}, filas.length ? filas : [el("tr", {}, el("td", { class: "px-3 py-6 text-slate-500", colspan: 7 }, "Aún no tienes cotizaciones."))])))));
 }
 
 function pintar() { (tok() ? vistaCuenta() : Promise.resolve(vistaAcceso())).catch(e => aviso(e.message, "error")); }

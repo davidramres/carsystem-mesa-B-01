@@ -6,7 +6,8 @@
 > verificado desde cero en Windows con Python 3.14. Si se publica (Render/Railway con el `Dockerfile`), completar:
 > URL pública HTTPS, plataforma, por qué se eligió y fecha de retiro tras la calificación.
 
-- **Cómo se entra**: portal `http://localhost:8000/`, equipo `http://localhost:8000/login.html`, API `/docs`.
+- **Cómo se entra**: portal `http://localhost:8000/`, equipo `http://localhost:8000/login` (con CAPTCHA), API `/docs`.
+  Si se publica: `CAPTCHA_PROVEEDOR=turnstile` con `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET` (el CAPTCHA local es solo para la demo).
   Usuarios de prueba (uno por rol) solo en el formulario docente.
 - **Por qué**: cero costo, sin tarjeta, la base y las claves nunca salen del equipo, arranque reproducible.
 - **Docker (decisión del equipo)**: `docker compose up --build`. La imagen (`python:3.12-slim`) lleva el código y los
@@ -16,6 +17,11 @@
   `.env.example` en el panel y un disco persistente montado en `/app/datos`). Se corre **un solo proceso** para que el
   programador de recordatorios no se duplique.
 - **Sin Docker**: `iniciar.bat` / `iniciar.sh` (verificado desde copia limpia el 2026-12-01).
+- **Puerto solo local**: `docker-compose.yml` publica `127.0.0.1:8000`; nadie de la misma red (wifi del bootcamp) entra.
+- **Mostrarlo desde otro equipo sin publicar** (por ejemplo, Power BI de otra integrante): túnel HTTPS temporal
+  `cloudflared tunnel --url http://localhost:8000`, con `REPORTES_TOKEN` definido (los reportes exigen
+  `X-Reporte-Token`). Mientras está abierto todo el MVP es alcanzable por internet: abrirlo solo durante la prueba,
+  cerrarlo con Ctrl + C y cambiar el token al terminar (el token que circuló deja de servir).
 
 ### Si se publica en la nube
 - Solo HTTPS (lo da la plataforma); variables de entorno en el panel de la plataforma, nunca en el repositorio.

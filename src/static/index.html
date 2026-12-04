@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="/img/favicon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Carsystem · Repuestos y cotización en segundos</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -12,15 +13,16 @@
   <!-- Encabezado fijo (sticky): el carrito queda siempre a la vista al bajar por el catálogo. -->
   <header class="sticky top-0 z-30 bg-marca-900 text-white shadow-md">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <!-- LOGO: cuando Contenidos entregue el archivo, guardarlo como src/static/logo.svg y cambiar el texto de este enlace por
-           <img src="/logo.svg" alt="Carsystem 360" class="h-8 w-auto"> -->
-      <a href="/" class="min-w-0">
-        <span class="block whitespace-nowrap text-lg sm:text-xl font-bold tracking-tight leading-tight">Carsystem <span class="text-acento-400">360</span></span>
-        <span class="hidden sm:block text-xs text-marca-100">Repuestos para talleres y particulares · Medellín</span>
+      <!-- Logo de Carsystem (piezas de Girletza, docs/marketing/original_girletza/). -->
+      <a href="/" class="min-w-0 flex items-center gap-3">
+        <span class="inline-flex items-center bg-white rounded-lg px-2 py-1 shrink-0"><img src="/img/logo_carsystem.png" alt="Carsystem" class="h-8 sm:h-9 w-auto"></span>
+        <span class="min-w-0"><span class="block whitespace-nowrap text-lg sm:text-xl font-bold tracking-tight leading-tight"><span class="solo-lector">Carsystem </span><span class="text-acento-400">360</span></span>
+        <span class="hidden sm:block text-xs text-marca-100">Repuestos para talleres y particulares · Medellín</span></span>
       </a>
       <nav aria-label="Principal" class="flex items-center gap-2 sm:gap-4 text-sm">
         <a id="lnk-cuenta" href="/cuenta.html" class="flex items-center gap-1 rounded-lg px-2 py-2 text-marca-50 hover:text-white hover:bg-marca-800">
           <span id="lnk-cuenta-ico"></span><span id="lnk-cuenta-txt">Ingresar<span class="hidden md:inline"> / Crear cuenta</span></span></a>
+        <a href="/campanas.html" class="hidden md:inline rounded-lg px-2 py-2 text-marca-50 hover:text-white hover:bg-marca-800">Campañas</a>
         <a href="/login.html" class="hidden sm:inline rounded-lg px-2 py-2 text-marca-200 hover:text-white hover:bg-marca-800">Equipo</a>
         <button id="btn-carrito" type="button" aria-haspopup="dialog" aria-controls="carrito"
           class="flex items-center gap-2 bg-acento-600 text-marca-950 font-semibold rounded-lg px-3 py-2 hover:bg-acento-500">

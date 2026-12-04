@@ -48,8 +48,24 @@ def client():
         yield c
 
 
+def captcha_valido(respuesta: str = "7", vencido: bool = False) -> dict:
+    """Desafío con respuesta conocida (el real solo guarda el hash). Devuelve los campos para el login."""
+    import secrets
+    from datetime import timedelta
+    from src import captcha
+    from src.database import ahora, conectar
+    cid = secrets.token_urlsafe(16)
+    vence = ahora() + timedelta(seconds=-5 if vencido else 120)
+    con = conectar()
+    with con:
+        con.execute("INSERT INTO captchas (id, respuesta_hash, expira_en, usado) VALUES (?, ?, ?, 0)",
+                    (cid, captcha._hash(cid, respuesta), vence.isoformat()))
+    con.close()
+    return {"captcha_id": cid, "captcha_respuesta": respuesta}
+
+
 def _token(client, email, password):
-    r = client.post("/api/auth/login", json={"email": email, "password": password})
+    r = client.post("/api/auth/login", json={"email": email, "password": password, **captcha_valido()})
     assert r.status_code == 200, r.text
     return {"Authorization": "Bearer " + r.json()["access_token"]}
 

@@ -1,0 +1,18 @@
+# Material original de marketing (Girletza Romero Córdoba)
+
+Piezas entregadas por Girletza el 3 de diciembre de 2026, guardadas **tal como llegaron** para que se pueda
+contrastar con lo que quedó integrado en el MVP (`/campanas.html` y el logo de las páginas).
+
+| Archivo | Qué es | Dónde se usa en el MVP |
+|---|---|---|
+| `plataforma_campanas_marketing.html` | Propuesta de tres campañas digitales (B2B talleres, B2C particulares, Conversión Exprés) con cifras del expediente | Contenido de `/campanas.html` |
+| `campana_lanzamiento_garaje_vip.jpg` | Pieza de lanzamiento de la plataforma (historia, 9:16) | Campaña `LAN-01` |
+| `campana_b2c_repuesto_correcto.jpg` | "¿Miedo a comprar un repuesto equivocado?" (feed, 4:5) | Campaña B2C `PART-01` |
+| `campana_conversion_expres.jpg` | "¿Otro carro barado esperando cotización?" (16:9) | Campaña Conversión Exprés `EXPR-01` |
+| `banner_dashboard_kpis.jpg` | Encabezado para el tablero de Power BI | `docs/powerbi.md` |
+
+El logo de Carsystem que usan las páginas (`src/static/img/logo_carsystem.png`) se recortó de estas piezas.
+
+Esta página original es una **maqueta independiente** (calculadoras simuladas, datos guardados en el navegador,
+librerías externas). No se sirve desde la API; su contenido se adaptó a `/campanas.html` con los datos y flujos
+reales del MVP (ver `docs/marketing/campanas.md`).

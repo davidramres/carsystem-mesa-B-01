@@ -29,6 +29,10 @@ class Estricto(BaseModel):
 class LoginIn(Estricto):
     email: str = Field(min_length=5, max_length=120)
     password: str = Field(min_length=1, max_length=128)
+    # CAPTCHA: local (id + respuesta) o Turnstile (token). La API lo valida en src/captcha.py.
+    captcha_id: str | None = Field(default=None, max_length=64)
+    captcha_respuesta: str | None = Field(default=None, max_length=8)
+    captcha_token: str | None = Field(default=None, max_length=4096)
 
     @field_validator("email")
     @classmethod
@@ -125,6 +129,10 @@ class RegistroClienteIn(Estricto):
     canal_preferido: Canal = "Web"
     acepta_ley_1581: bool
     autoriza_seguimiento: bool = False
+    # El registro entrega una sesión: exige el mismo CAPTCHA que el ingreso (src/captcha.py).
+    captcha_id: str | None = Field(default=None, max_length=64)
+    captcha_respuesta: str | None = Field(default=None, max_length=8)
+    captcha_token: str | None = Field(default=None, max_length=4096)
 
     @field_validator("correo")
     @classmethod

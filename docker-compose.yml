@@ -5,7 +5,9 @@ services:
     build: .
     image: carsystem-mesa-b01:latest
     ports:
-      - "8000:8000"
+      # Solo en este computador: nadie de la misma red wifi entra. Para mostrarlo fuera, usar un túnel HTTPS
+      # (cloudflared tunnel --url http://localhost:8000) o la publicación de docs/despliegue.md.
+      - "127.0.0.1:8000:8000"
     env_file: .env            # claves y usuarios de prueba: nunca dentro de la imagen
     volumes:
       - datos:/app/datos      # carsystem.db y respaldos sobreviven a reinicios y reconstrucciones

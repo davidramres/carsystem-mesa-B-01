@@ -296,6 +296,14 @@ CREATE TABLE IF NOT EXISTS consultas_asistente (
     version TEXT
 );
 
+-- CAPTCHA del ingreso: solo el hash de la respuesta; caduca y es de un solo uso.
+CREATE TABLE IF NOT EXISTS captchas (
+    id TEXT PRIMARY KEY,
+    respuesta_hash TEXT NOT NULL,
+    expira_en TEXT NOT NULL,
+    usado INTEGER NOT NULL DEFAULT 0
+);
+
 CREATE TABLE IF NOT EXISTS auditoria (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     usuario_id INTEGER,
@@ -561,6 +569,10 @@ MIGRACIONES = [
     ("clientes", "password_hash", "ALTER TABLE clientes ADD COLUMN password_hash TEXT"),
     ("clientes", "cuenta_creada", "ALTER TABLE clientes ADD COLUMN cuenta_creada TEXT"),
     ("cotizaciones", "carrito_id", "ALTER TABLE cotizaciones ADD COLUMN carrito_id TEXT"),
+    # Hito 3: primera respuesta ENVIADA al cliente (cuando Make confirma o se simula), distinta de la generación.
+    ("cotizaciones", "fecha_primer_envio", "ALTER TABLE cotizaciones ADD COLUMN fecha_primer_envio TEXT"),
+    ("cotizaciones", "segundos_primer_envio", "ALTER TABLE cotizaciones ADD COLUMN segundos_primer_envio REAL"),
+    ("cotizaciones", "estado_envio_cliente", "ALTER TABLE cotizaciones ADD COLUMN estado_envio_cliente TEXT"),
 ]
 
 
@@ -574,6 +586,30 @@ def _migrar(con: sqlite3.Connection) -> None:
             log.info("Migración: %s.%s agregada", tabla, columna)
 
 
+def _rellenar_primer_envio(con: sqlite3.Connection) -> int:
+    """Cotizaciones anteriores a la columna fecha_primer_envio: la toma del primer mensaje de respuesta al cliente
+    ya registrado en `mensajes` (enviado o simulado). Idempotente: solo toca filas sin marca."""
+    filas = con.execute(
+        """SELECT c.id, c.fecha_solicitud,
+                  (SELECT m.timestamp FROM mensajes m WHERE m.cotizacion_id = c.id
+                     AND m.tipo IN ('cotizacion_automatica', 'respuesta_asesor') AND m.estado_envio IN ('enviado', 'simulado')
+                   ORDER BY m.id LIMIT 1) AS primer,
+                  (SELECT m.estado_envio FROM mensajes m WHERE m.cotizacion_id = c.id
+                     AND m.tipo IN ('cotizacion_automatica', 'respuesta_asesor')
+                   ORDER BY m.id DESC LIMIT 1) AS ultimo
+           FROM cotizaciones c WHERE c.fecha_primer_envio IS NULL"""
+    ).fetchall()
+    n = 0
+    for f in filas:
+        if not f["primer"]:
+            continue
+        seg = max(0.0, round((datetime.fromisoformat(f["primer"]) - datetime.fromisoformat(f["fecha_solicitud"])).total_seconds(), 3))
+        con.execute("UPDATE cotizaciones SET fecha_primer_envio = ?, segundos_primer_envio = ?, estado_envio_cliente = ? "
+                    "WHERE id = ? AND fecha_primer_envio IS NULL", (f["primer"], seg, f["ultimo"], f["id"]))
+        n += 1
+    return n
+
+
 def init_db() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     con = conectar()
@@ -582,6 +618,8 @@ def init_db() -> None:
             con.executescript(ESQUEMA)
         with con:
             _migrar(con)
+            if (n := _rellenar_primer_envio(con)):
+                log.info("Migración: primera respuesta enviada rellenada en %d cotizaciones anteriores", n)
             con.execute("CREATE INDEX IF NOT EXISTS ix_cot_carrito ON cotizaciones(carrito_id)")
         with con:
             for tabla, cargar in CARGAS:

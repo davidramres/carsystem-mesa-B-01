@@ -77,4 +77,48 @@ envía nada al cliente** (el asesor confirma) y su salida se valida contra un es
   (79/96 = 82,3 %) y el histórico queda atribuido a sus campañas. Prueba:
   `test_linea_base_de_origen_viene_de_interacciones`.
 
+### 10. CAPTCHA exigido por la API pero ausente en las pantallas (2026-12-03)
+- **Qué pasó**: el CAPTCHA se agregó en el servidor, pero `login.html` y `cuenta.html` no lo mostraban: nadie podía
+  ingresar desde la interfaz. Las pruebas pasaban porque sembraban el desafío por debajo.
+- **Cómo se detectó**: revisando la rama antes de subirla (Laura, con Claude) y probando en el navegador.
+- **Corrección**: componente `src/static/captcha.js` en ambos formularios; verificado en navegador y en Docker.
+
+### 11. "Tiempo de respuesta" medido antes de enviar (2026-12-03)
+- **Qué pasó**: `segundos_respuesta` se calculaba al terminar el precio, antes de llamar a Make; la guía pide el
+  tiempo hasta la primera respuesta **enviada** al cliente.
+- **Cómo se detectó**: al comparar el código con el punto 2 del Hito 3.
+- **Corrección**: se registra también `segundos_primer_envio` cuando Make confirma o simula el envío (un reintento no
+  la cambia) y se muestra en la bandeja y en *Mis cotizaciones*. `kpis` se dejó igual para no romper Power BI.
+
+### 12. Datos limpios exportados con formato de pantalla (2026-12-03)
+- **Qué pasó**: la hoja limpia de Power BI se exportó con `$ 128.000`, `16.409` y `4,00`. Cargada en la API, `1.100`
+  minutos se habría leído como 1,1 y los precios no serían números.
+- **Cómo se detectó**: comparando fila por fila la hoja con los CSV del expediente: mismos registros, cambia el formato.
+- **Corrección**: no se recargó la base; Power BI toma las tablas desde la API (`/api/reportes/tablas`) o desde el
+  Excel con valores numéricos.
+
+### 13. Dos verificaciones de bots en el mismo formulario (integración, 2026-12-03)
+- **Qué pasó**: el CAPTCHA de Laura (ingreso y registro) y el "Soy humano" de David se hicieron en paralelo sobre
+  la misma base. Al integrarlos, iniciar sesión pedía las dos verificaciones, y cada una leía una variable distinta
+  para la clave secreta de Turnstile (`TURNSTILE_SECRET` y `TURNSTILE_SECRET_KEY`): al publicar, una de las dos
+  habría quedado sin clave y el ingreso se habría bloqueado.
+- **Cómo se detectó**: conflictos de `git am` al aplicar los parches de Laura y revisión de `.env.example`.
+- **Corrección**: una verificación por formulario (CAPTCHA en los de contraseña, "Soy humano" en cotizar y
+  asistente) y una sola clave `TURNSTILE_SECRET_KEY` (la antigua se acepta como alias). Prueba nueva en
+  `tests/test_antibot.py`.
+
+### 14. Maqueta de campañas con datos personales en el navegador y librerías externas (2026-12-03)
+- **Qué pasó**: la página de campañas generada con IA guardaba nombres y contactos en el almacenamiento del navegador,
+  los exportaba a CSV sin autorización de datos, cargaba Chart.js, Lucide y Google Fonts desde CDN (bloqueados por
+  la CSP), usaba `innerHTML` y prometía una meta de cierre (65 %) distinta de la oficial (50 %).
+- **Cómo se detectó**: revisión de la integración (búsqueda de `localStorage`, `innerHTML` y orígenes externos) y
+  comparación de cifras con `data/`.
+- **Corrección**: `/campanas.html` reescrita con los flujos reales; prueba `tests/test_campanas.py` que falla si
+  vuelve a aparecer un script externo, `innerHTML` o `localStorage`.
+
+### 15. Lista de endpoints que no veía las rutas de los routers (2026-12-03)
+- **Qué pasó**: con FastAPI 0.165, `app.routes` ya no contiene las rutas de `include_router` (quedan envueltas), así
+  que el asistente aparecía como "Libre" en `docs/api.md` aunque exige el pase de humano.
+- **Corrección**: `tools/listar_endpoints.py` recorre los routers incluidos; `docs/api.md` regenerado (46 endpoints).
+
 > El equipo debe añadir aquí cualquier otro error que detecte durante la jornada (con fecha y commit).

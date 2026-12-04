@@ -1,6 +1,6 @@
 # Manual de usuario · Carsystem 360
 
-Versión 1.0 · diciembre de 2026 · Bootcamp 2, nivel alto, mesa B-01
+Versión 1.1 · diciembre de 2026 (integración con el Hito 3 de Laura y las campañas de Girletza) · Bootcamp 2, nivel alto, mesa B-01
 
 Carsystem 360 permite a talleres y particulares **consultar repuestos y recibir su cotización en segundos**, y al
 equipo de Carsystem **atender, cerrar y analizar** cada venta desde un solo panel.
@@ -9,7 +9,7 @@ equipo de Carsystem **atender, cerrar y analizar** cada venta desde un solo pane
 
 1. [Roles y accesos](#1-roles-y-accesos)
 2. [Arranque del sistema](#2-arranque-del-sistema)
-3. [Clientes: portal, cotización, carrito y cuenta](#3-clientes)
+3. [Clientes: portal, cotización, carrito, cuenta y campañas](#3-clientes)
 4. [Vendedor: panel del equipo](#4-vendedor-asesor)
 5. [Gerente: precios, reglas, cartera, auditoría y respaldo](#5-gerente)
 6. [Correos y avisos automáticos](#6-correos-y-avisos-automáticos)
@@ -25,13 +25,13 @@ equipo de Carsystem **atender, cerrar y analizar** cada venta desde un solo pane
 | Rol | Entra por | Puede |
 |---|---|---|
 | **Cliente** (taller o particular) | `http://<servidor>/` y `…/cuenta.html` | Ver el catálogo, cotizar, usar el carrito y el asistente, ver sus cotizaciones y darse de baja del seguimiento |
-| **Vendedor** (asesor) | `…/login.html` | Atender la bandeja, cerrar ventas, enviar recordatorios, gestionar clientes (CRM) y ver indicadores |
-| **Gerente** (gerencia) | `…/login.html` | Todo lo del vendedor, más precios, existencias, reglas de negocio, cartera RFM, auditoría y respaldo |
+| **Vendedor** (asesor) | `…/login` | Atender la bandeja, cerrar ventas, enviar recordatorios, gestionar clientes (CRM) y ver indicadores |
+| **Gerente** (gerencia) | `…/login` | Todo lo del vendedor, más precios, existencias, reglas de negocio, cartera RFM, auditoría y respaldo |
 
 - Cotizar **no exige cuenta**. La cuenta sirve para el carrito y para consultar el historial.
 - Los usuarios del equipo de prueba se entregan **solo por el formulario docente**; nunca están en el repositorio.
-- La primera vez que cotizas, creas cuenta, inicias sesión o usas el asistente aparece la verificación
-  **"Soy humano"** (ver [§3.3](#33-verificación-soy-humano)).
+- Para frenar programas automáticos hay **una verificación por formulario** (ver [§3.3](#33-verificaciones-contra-bots)):
+  "Soy humano" al cotizar o usar el asistente, y una **suma de verificación (CAPTCHA)** al crear cuenta o iniciar sesión.
 
 ## 2. Arranque del sistema
 
@@ -72,7 +72,8 @@ clientes, ventas, campañas, PQR e interacciones). Luego abre:
 |---|---|
 | Portal de clientes | http://localhost:8000 |
 | Mi cuenta (clientes) | http://localhost:8000/cuenta.html |
-| Ingreso del equipo | http://localhost:8000/login.html |
+| Ingreso del equipo | http://localhost:8000/login |
+| Campañas | http://localhost:8000/campanas.html |
 | Documentación de la API | http://localhost:8000/docs |
 
 Para detener: `Ctrl + C` en la ventana del comando, o `docker compose down` (los datos se conservan).
@@ -115,17 +116,18 @@ Para empezar de cero con Docker: `docker compose down -v` (**borra la base**).
 
 El precio lo calcula siempre el sistema con las reglas de la empresa; ninguna inteligencia artificial fija precios.
 
-### 3.3 Verificación "Soy humano"
+### 3.3 Verificaciones contra bots
+
+Cada formulario pide **una sola** verificación:
+
+| Formulario | Verificación | Cómo se resuelve |
+|---|---|---|
+| Cotizar y asistente | **"Soy humano"** | Aparece "Verificación rápida": marca **Soy humano** y pulsa **Continuar**. Tu acción sigue sola. Vale 30 minutos |
+| Crear cuenta, ingresar a Mi cuenta e ingreso del equipo | **CAPTCHA** (suma) | Escribe el resultado de la suma de la imagen. Vence en 2 minutos y sirve **una sola vez**: si te equivocas, sale otra. **↻** pide una nueva |
 
 ![Verificación Soy humano](manual/img/03_soy_humano.jpg)
 
-Para proteger el sitio de programas automáticos, la primera vez que cotizas, creas cuenta, inicias sesión o usas el
-asistente aparece **"Verificación rápida"**:
-
-1. Marca **Soy humano** (o completa el recuadro de Cloudflare, si el sitio lo tiene activo).
-2. Pulsa **Continuar**. Tu acción sigue sola; no tienes que repetirla.
-
-La verificación dura 30 minutos. Si cierras la ventana sin verificar, la acción se cancela.
+Si el sitio está publicado, las dos verificaciones se reemplazan por el recuadro de Cloudflare.
 
 ### 3.4 Carrito de cotización
 
@@ -141,10 +143,11 @@ La verificación dura 30 minutos. Si cierras la ventana sin verificar, la acció
 
 ![Mi cuenta](manual/img/04_mi_cuenta.jpg)
 
-- **Crear cuenta**: nombre, correo, contraseña (10 o más caracteres, con letras y números), tipo de cliente y
-  aceptación de la Ley 1581.
-- **Ingresar**: correo y contraseña. Tras 5 intentos fallidos el ingreso se bloquea 5 minutos.
-- Dentro de la cuenta verás **Mis cotizaciones** (estado, total, vigencia y mensaje del vendedor) y la opción de
+- **Crear cuenta**: nombre, correo, contraseña (10 o más caracteres, con letras y números), tipo de cliente,
+  aceptación de la Ley 1581 y la suma de verificación.
+- **Ingresar**: correo, contraseña y la suma de verificación. Tras 5 intentos fallidos el ingreso se bloquea 5 minutos.
+- Dentro de la cuenta verás **Mis cotizaciones** (estado, total, **tiempos**: recibida, generada y enviada, y si el
+  correo salió de verdad o en modo simulado; vigencia y mensaje del vendedor) y la opción de
   **activar o desactivar el seguimiento** en cualquier momento.
 
 ### 3.6 Asistente "¿Te ayudo?"
@@ -161,11 +164,20 @@ Botón naranja abajo a la derecha. Escribe tu duda, por ejemplo *"pastillas para
 - Con el enlace **"Darme de baja"** al final de cualquier correo de seguimiento, o
 - desde **Mi cuenta**, desmarcando el seguimiento.
 
+### 3.8 Campañas
+
+![Campañas](manual/img/15_campanas.jpg)
+
+En `/campanas.html` (enlace **Campañas** del encabezado) están las tres campañas de Carsystem: **Tu taller no se
+detiene** (talleres), **El repuesto correcto a la primera** (particulares) y **Conversión Exprés**. Cada botón te lleva
+al catálogo con el código de la campaña: aparece el aviso "Llegaste por la campaña…" y tu cotización queda asociada
+a ella. Lo mismo pasa con los enlaces de las piezas publicadas en WhatsApp e Instagram.
+
 ---
 
 ## 4. Vendedor (asesor)
 
-Ingresa por `login.html` con tu correo y contraseña (y la verificación "Soy humano"). La sesión dura 8 horas;
+Ingresa por `/login` con tu correo, tu contraseña y la suma de verificación (CAPTCHA). La sesión dura 8 horas;
 **Salir** la cierra. Arriba a la derecha ves tu correo y tu rol.
 
 ### 4.1 Mis tareas
@@ -215,7 +227,8 @@ Cada columna indica qué tiene que pasar para avanzar ("Sale cuando…"). Arriba
 
 ![Respondidas y cierre](manual/img/08_respondidas_cierre.jpg)
 
-Cotizaciones ya respondidas y abiertas.
+Cotizaciones ya respondidas y abiertas. Bajo cada código se ve cuánto tardó en **enviarse** la primera respuesta al
+cliente y si Make la envió de verdad o en modo simulado.
 
 - **Recordar (N/2)**: envía el recordatorio (versión A o B) si el cliente lo autorizó. Máximo 2. El sistema también
   los envía **solo**, al cumplirse el plazo configurado por el gerente.
@@ -354,6 +367,8 @@ Detalle de consultas, medidas y páginas: `docs/powerbi.md`.
 |---|---|
 | La página sale sin colores o vacía después de una actualización | Recarga forzada: **Ctrl + Shift + R** (Mac: Cmd + Shift + R) |
 | "Confirma que eres humano para continuar" | Completa la verificación "Soy humano" que aparece en pantalla |
+| "CAPTCHA incorrecto / vencido / ya utilizado" | Escribe el resultado de la suma nueva que aparece (o pulsa ↻); cada suma sirve una vez y vence en 2 minutos |
+| Desde otro computador de la red no abre `IP:8000` | Es a propósito: Docker solo atiende en el propio equipo. Para mostrarlo fuera se usa un túnel HTTPS temporal (`docs/despliegue.md`) |
 | "No pudimos verificar que eres humano" | Espera un par de segundos y vuelve a pulsar Continuar; si persiste, recarga la página |
 | "Demasiadas solicitudes / Demasiados intentos" | Espera un minuto (5 minutos si fue el ingreso) y vuelve a intentar |
 | No puedo ingresar al panel con el usuario de prueba | Revisa que el `.env` tenga `ADMIN_PASS` / `ASESOR_PASS` propias (10+ caracteres); con las de ejemplo no se crean usuarios |
@@ -379,3 +394,5 @@ Detalle de consultas, medidas y páginas: `docs/powerbi.md`.
 | ROAS | Ventas generadas por cada peso invertido en una campaña |
 | Punto de reorden | Nivel de existencias en el que hay que pedir al proveedor |
 | Pase de humano | Permiso de 30 minutos que se obtiene con la verificación "Soy humano" |
+| CAPTCHA | Suma de verificación del ingreso y el registro; vence en 2 minutos y sirve una vez |
+| Código de campaña | Parte `?c=…` de un enlace (por ejemplo `?c=WA-EXPR01`) que asocia la cotización a una campaña |

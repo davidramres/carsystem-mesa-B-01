@@ -3,6 +3,8 @@ from datetime import date, timedelta
 
 import pytest
 
+from conftest import captcha_valido
+
 from src.crm import proxima_accion, relacion
 
 REGISTRO = {"nombre": "Taller Las Palmas", "correo": "palmas@ejemplo.com", "password": "ClaveSegura2026",
@@ -12,22 +14,22 @@ REGISTRO = {"nombre": "Taller Las Palmas", "correo": "palmas@ejemplo.com", "pass
 
 @pytest.fixture(scope="module")
 def cliente(client):
-    r = client.post("/api/clientes/registro", json=REGISTRO)
+    r = client.post("/api/clientes/registro", json={**REGISTRO, **captcha_valido()})
     assert r.status_code == 201, r.text
     return {"Authorization": "Bearer " + r.json()["access_token"]}
 
 
 # ---------------------------------------------------------------- cuentas de cliente
 def test_registro_exige_ley_1581_y_clave_fuerte(client):
-    assert client.post("/api/clientes/registro", json=dict(REGISTRO, correo="x1@ejemplo.com", acepta_ley_1581=False)).status_code == 422
-    assert client.post("/api/clientes/registro", json=dict(REGISTRO, correo="x2@ejemplo.com", password="1234567890")).status_code == 422
+    assert client.post("/api/clientes/registro", json={**dict(REGISTRO, correo="x1@ejemplo.com", acepta_ley_1581=False), **captcha_valido()}).status_code == 422
+    assert client.post("/api/clientes/registro", json={**dict(REGISTRO, correo="x2@ejemplo.com", password="1234567890"), **captcha_valido()}).status_code == 422
 
 
 def test_registro_duplicado_y_login(client, cliente):
-    assert client.post("/api/clientes/registro", json=REGISTRO).status_code == 409
-    r = client.post("/api/clientes/login", json={"email": REGISTRO["correo"], "password": REGISTRO["password"]})
+    assert client.post("/api/clientes/registro", json={**REGISTRO, **captcha_valido()}).status_code == 409
+    r = client.post("/api/clientes/login", json={"email": REGISTRO["correo"], "password": REGISTRO["password"], **captcha_valido()})
     assert r.status_code == 200 and r.json()["rol"] == "cliente"
-    assert client.post("/api/clientes/login", json={"email": REGISTRO["correo"], "password": "incorrecta123"}).status_code == 401
+    assert client.post("/api/clientes/login", json={"email": REGISTRO["correo"], "password": "incorrecta123", **captcha_valido()}).status_code == 401
     perfil = client.get("/api/clientes/yo", headers=cliente).json()
     assert perfil["tipo_cliente"] == "taller_credito" and "password_hash" not in perfil
 
@@ -72,7 +74,7 @@ def test_cliente_se_da_de_baja_desde_su_cuenta(client, cliente):
 
 def test_cuenta_sobre_correo_anonimo_no_muestra_historial_previo(client, solicitud):
     client.post("/api/cotizaciones", json=dict(solicitud, correo="previo@ejemplo.com"))
-    r = client.post("/api/clientes/registro", json=dict(REGISTRO, correo="previo@ejemplo.com"))
+    r = client.post("/api/clientes/registro", json={**dict(REGISTRO, correo="previo@ejemplo.com"), **captcha_valido()})
     assert r.status_code == 201
     mias = client.get("/api/clientes/mis-cotizaciones", headers={"Authorization": "Bearer " + r.json()["access_token"]}).json()
     assert mias == []

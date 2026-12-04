@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="showroom">
+  <title>Carsystem Medellín — Tres campañas de marketing digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Showroom) */
+      --background: #fbfbfd;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+
+      /* Ink */
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      /* Rules */
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      /* Accents */
+      --primary: #006bd6;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #248a3d;
+      --positive-container: #e8f5ec;
+      --warning: #bf4800;
+      --warning-container: #fdf0e8;
+      --focus: #006bd6;
+
+      /* Data series */
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* Fonts */
+      --font-headline: 'Inter Tight', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Inter', sans-serif;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-lg: 1.25rem;
+      --rounded-md: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --headline-tracking: -0.035em;
+      --section-tracking: -0.025em;
+      --figure-tracking: -0.03em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --focus-ring: 0 0 0 3px rgb(0 107 214 / 0.25);
+      --chevron: " \203A";
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.4rem + 4vw, 4.35rem);
+      --headline-size: clamp(1.75rem, 1.2rem + 2vw, 2.65rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.875rem);
+      --figure-size: clamp(2rem, 1.5rem + 1.8vw, 2.85rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin-inline: auto;
+      padding-inline: var(--space-lg);
+    }
+    .container * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Top bar (static) */
+    .site-header {
+      background-color: var(--background);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-block: var(--space-md);
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-block {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .brand-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: var(--section-tracking);
+      color: var(--on-surface);
+    }
+    .brand-meta {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-lg);
+    }
+    .nav-link {
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      padding-block: var(--space-xs);
+      transition: color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      color: var(--primary);
+    }
+
+    /* Tonal bands (Showroom treatment #4) */
+    .band {
+      padding-block: var(--space-2xl);
+      background-color: var(--background);
+    }
+    .band.alt {
+      background-color: var(--surface-container-low);
+    }
+    .band.alt .tile {
+      background-color: var(--background);
+    }
+    .band.hero-band {
+      padding-block: var(--space-xl) var(--space-2xl);
+    }
+
+    /* Centered headline stack (Showroom treatment #1) */
+    .headline-stack {
+      text-align: center;
+      max-width: 52rem;
+      margin-inline: auto;
+      margin-bottom: var(--space-xl);
+    }
+    .eyebrow {
+      display: inline-block;
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
+    }
+    .headline-stack h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.05;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .headline-stack h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: var(--section-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .headline-stack .lede {
+      color: var(--on-surface-variant);
+      max-width: 54ch;
+      margin: var(--space-md) auto 0;
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      line-height: 1.5;
+    }
+
+    /* Actions (Showroom treatment #3) */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .action-row-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover {
+      background-color: var(--on-primary-container);
+    }
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .btn-secondary:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .link-more {
+      color: var(--primary);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: var(--space-xs);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+    .link-more:hover {
+      text-decoration: underline;
+    }
+    .link-more::after {
+      content: var(--chevron);
+      margin-left: var(--space-xs);
+    }
+
+    /* Borderless rounded tiles (Showroom treatment #2) */
+    .tile {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl) var(--space-lg);
+      border: 0;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .tile.compact {
+      padding: var(--space-lg);
+    }
+    .tile.clickable {
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tile.clickable:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--tile-shadow-hover);
+    }
+    .tile.figure {
+      text-align: center;
+      padding: var(--space-lg);
+    }
+    .tile.figure .label {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+      margin-bottom: var(--space-xs);
+    }
+    .tile.figure .value {
+      font-family: var(--font-headline);
+      font-size: var(--figure-size);
+      font-weight: 700;
+      letter-spacing: var(--figure-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .tile.figure .caption {
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-top: var(--space-xs);
+    }
+
+    /* Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-2-asym {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .grid-2-eq {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .chip.positive {
+      background-color: var(--positive-container);
+      color: var(--positive);
+    }
+    .chip.warning {
+      background-color: var(--warning-container);
+      color: var(--secondary);
+    }
+    .chip.neutral {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    /* Typography helpers inside tiles */
+    .tile h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      color: var(--on-surface);
+      margin: var(--space-sm) 0 var(--space-sm);
+    }
+    .tile p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: 0.96875rem;
+    }
+    .tile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-badge.orange {
+      background-color: var(--warning-container);
+      color: var(--secondary);
+    }
+    .icon-badge.green {
+      background-color: var(--positive-container);
+      color: var(--positive);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .form-row-align {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-md);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field.full {
+      grid-column: 1 / -1;
+    }
+    .field label {
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .field .helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .input-pill,
+    .select-pill {
+      height: 44px;
+      background-color: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding-inline: var(--space-md);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      width: 100%;
+      transition: box-shadow var(--dur-micro) var(--ease-out), outline-color var(--dur-micro) var(--ease-out);
+    }
+    .band .tile .input-pill,
+    .band .tile .select-pill {
+      background-color: var(--background);
+    }
+    .select-pill {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .input-pill:focus-visible,
+    .select-pill:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 0;
+      box-shadow: var(--focus-ring);
+    }
+    .input-range {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 28px;
+    }
+
+    /* Segmented control (Showroom component) */
+    .segmented {
+      display: inline-flex;
+      background-color: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      gap: var(--space-xs);
+      width: 100%;
+    }
+    .seg-btn {
+      flex: 1 1 0;
+      min-height: 38px;
+      border: 0;
+      border-radius: var(--rounded);
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-md);
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out);
+    }
+    .seg-btn.active {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Preset pills */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .preset-btn {
+      min-height: 36px;
+      border: 0;
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .preset-btn.active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Key-value data rows */
+    .spec-list {
+      display: flex;
+      flex-direction: column;
+      margin-top: var(--space-md);
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+      padding-block: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .spec-row:last-child {
+      border-bottom: 0;
+    }
+    .spec-key {
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+    .spec-val {
+      color: var(--on-surface);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .spec-val.accent {
+      color: var(--primary);
+    }
+    .spec-val.positive {
+      color: var(--positive);
+    }
+
+    /* Route Schematic SVG wrapper */
+    .route-map-wrap {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .band.alt .route-map-wrap {
+      background-color: var(--surface-container-low);
+    }
+    .route-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Catalog result card */
+    .result-box {
+      background-color: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .band .tile .result-box {
+      background-color: var(--background);
+    }
+    .sku-item {
+      padding-block: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .sku-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    .sku-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .sku-code {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .sku-price {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Chat Advisory Simulator */
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      max-height: 310px;
+      overflow-y: auto;
+      padding: var(--space-md);
+      background-color: var(--background);
+      border-radius: var(--rounded-md);
+      margin-top: var(--space-md);
+    }
+    .chat-msg {
+      max-width: 88%;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-lg);
+      font-size: 0.9125rem;
+      line-height: 1.45;
+    }
+    .chat-msg.advisor {
+      align-self: flex-start;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .chat-msg.user {
+      align-self: flex-end;
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .chat-meta {
+      display: block;
+      font-size: 0.75rem;
+      margin-bottom: var(--space-xs);
+      opacity: 0.8;
+      font-weight: 500;
+    }
+
+    /* Inline status banner */
+    .inline-notice {
+      display: none;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-md);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-top: var(--space-md);
+    }
+    .inline-notice.visible {
+      display: flex;
+    }
+    .inline-notice.success {
+      background-color: var(--positive-container);
+      color: var(--positive);
+    }
+    .inline-notice.error {
+      background-color: var(--warning-container);
+      color: var(--error);
+    }
+
+    /* Chart container */
+    .chart-box {
+      position: relative;
+      min-height: 290px;
+      width: 100%;
+      margin-top: var(--space-md);
+    }
+
+    /* Saved leads table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: var(--space-md);
+    }
+    .clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .clean-table th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: var(--label-size);
+    }
+    .clean-table td {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      vertical-align: middle;
+    }
+    .clean-table tr:last-child td {
+      border-bottom: 0;
+    }
+    .empty-state {
+      text-align: center;
+      padding: var(--space-xl) var(--space-lg);
+      color: var(--on-surface-variant);
+    }
+
+    /* Footer */
+    .site-footer {
+      background-color: var(--surface-container-low);
+      padding-block: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Container queries for adaptive internal cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 480px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2-asym,
+      .grid-2-eq { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .nav-links { gap: var(--space-md); }
+      .band { padding-block: var(--space-xl); }
+      .tile { padding: var(--space-lg) var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <span class="brand-name">Carsystem</span>
+        <span class="brand-meta">Guayabal, Medellín · Desde 2009</span>
+      </div>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a class="nav-link" href="#campana-b2b">Campaña B2B</a>
+        <a class="nav-link" href="#campana-b2c">Campaña B2C</a>
+        <a class="nav-link" href="#campana-expres">Conversión Exprés</a>
+        <a class="nav-link" href="#registro-acciones">Solicitudes guardadas</a>
+        <a class="btn-primary" href="#cotizador-rapido">Cotizar en &lt; 30 min</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO Y DIAGNÓSTICO DE PARTIDA -->
+    <section class="band hero-band">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">Arquitectura de 3 campañas digitales · Valle de Aburrá</span>
+          <h1>Tres campañas para convertir cada consulta en una entrega el mismo día</h1>
+          <p class="lede">
+            Durante diecisiete años Carsystem ha competido con asesoría técnica desde Guayabal. Este sistema de campañas conecta talleres mecánicos, propietarios particulares y cotización exprés en menos de 30 minutos.
+          </p>
+          <div class="action-row">
+            <a class="btn-primary" href="#cotizador-rapido">
+              <i data-lucide="zap" width="18" height="18" aria-hidden="true"></i>
+              Probar cotizador exprés (&lt; 30 min)
+            </a>
+            <a class="link-more" href="#campana-b2b">Recorrer las campañas</a>
+          </div>
+        </div>
+
+        <!-- 3 Campañas resumen (tiles clickeables) -->
+        <div class="grid-3" style="margin-bottom: var(--space-xl);">
+          <a class="tile clickable" href="#campana-b2b">
+            <div>
+              <div class="tile-header">
+                <span class="chip">Campaña 1 · B2B</span>
+                <span class="icon-badge"><i data-lucide="wrench" width="20" height="20" aria-hidden="true"></i></span>
+              </div>
+              <h3>Tu taller no se detiene</h3>
+              <p>Dirigida a talleres mecánicos de Medellín, Bello, Itagüí, Envigado y Sabaneta con crédito comercial, pedidos recurrentes y 2 rutas diarias en moto.</p>
+            </div>
+            <div style="margin-top: var(--space-md);">
+              <span class="link-more">Programar ruta y crédito</span>
+            </div>
+          </a>
+
+          <a class="tile clickable" href="#campana-b2c">
+            <div>
+              <div class="tile-header">
+                <span class="chip warning">Campaña 2 · B2C</span>
+                <span class="icon-badge orange"><i data-lucide="search-check" width="20" height="20" aria-hidden="true"></i></span>
+              </div>
+              <h3>El repuesto correcto a la primera</h3>
+              <p>Para propietarios particulares. Buscador interactivo por placa o SKU, validación técnica de compatibilidad y chat directo con un asesor.</p>
+            </div>
+            <div style="margin-top: var(--space-md);">
+              <span class="link-more">Buscar por placa o SKU</span>
+            </div>
+          </a>
+
+          <a class="tile clickable" href="#campana-expres">
+            <div>
+              <div class="tile-header">
+                <span class="chip positive">Campaña 3 · Conversión Exprés</span>
+                <span class="icon-badge green"><i data-lucide="timer" width="20" height="20" aria-hidden="true"></i></span>
+              </div>
+              <h3>Cotiza y recibe el mismo día</h3>
+              <p>Garantía de primera respuesta en menos de 30 minutos frente a las 4 horas actuales, diseñada para elevar el cierre del 45,8 % al 65 %.</p>
+            </div>
+            <div style="margin-top: var(--space-md);">
+              <span class="link-more">Simular cotización ahora</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Línea base real jul-sep 2026 -->
+        <div class="grid-4">
+          <div class="tile figure">
+            <div class="label">Ventas jul–sep 2026</div>
+            <div class="value">$ 27,5 M</div>
+            <div class="caption">44 ventas · ticket promedio $ 625.341</div>
+          </div>
+          <div class="tile figure">
+            <div class="label">Tasa de cierre actual</div>
+            <div class="value">45,8 %</div>
+            <div class="caption">44 de 96 cotizaciones · meta 65 %</div>
+          </div>
+          <div class="tile figure">
+            <div class="label">Mediana 1.ª respuesta</div>
+            <div class="value">4 h</div>
+            <div class="caption">Meta de campaña: menos de 30 min</div>
+          </div>
+          <div class="tile figure">
+            <div class="label">Contactos sin identificar</div>
+            <div class="value">53 / 204</div>
+            <div class="caption">26 % de contactos sin cliente asociado</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAMPAÑA 1: B2B — TU TALLER NO SE DETIENE -->
+    <section id="campana-b2b" class="band alt reveal">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">Campaña 1 · Segmento B2B (59 % de las ventas actuales)</span>
+          <h2>Tu taller no se detiene</h2>
+          <p class="lede">
+            Hoy 6 talleres mecánicos generan $ 16,4 millones en ventas trimestrales. Esta campaña atrae nuevos talleres en los cinco municipios del área metropolitana con crédito, reposición ágil y rutas fijas en moto.
+          </p>
+        </div>
+
+        <!-- Panel explicativo para talleres -->
+        <div class="grid-3" style="margin-bottom: var(--space-xl);">
+          <div class="tile compact">
+            <div class="tile-header">
+              <span class="chip">Beneficio 01</span>
+              <span class="icon-badge"><i data-lucide="credit-card" width="18" height="18" aria-hidden="true"></i></span>
+            </div>
+            <h3>Crédito comercial</h3>
+            <p>Cupo aprobado para talleres frecuentes con facturación consolidada, evitando que un vehículo detenido en el elevador espere por transferencias.</p>
+          </div>
+          <div class="tile compact">
+            <div class="tile-header">
+              <span class="chip">Beneficio 02</span>
+              <span class="icon-badge"><i data-lucide="repeat" width="18" height="18" aria-hidden="true"></i></span>
+            </div>
+            <h3>Pedidos recurrentes</h3>
+            <p>Lista de reposición semanal o quincenal sobre las 12 referencias de alta rotación y 6 categorías críticas con reserva prioritaria de inventario.</p>
+          </div>
+          <div class="tile compact">
+            <div class="tile-header">
+              <span class="chip">Beneficio 03</span>
+              <span class="icon-badge"><i data-lucide="bike" width="18" height="18" aria-hidden="true"></i></span>
+            </div>
+            <h3>Dos rutas diarias en moto</h3>
+            <p>Salidas fijas desde Guayabal a las 10:00 a. m. y 3:00 p. m. de lunes a viernes (7:30 a. m.–6:00 p. m.) y ruta matutina los sábados (hasta la 1:00 p. m.).</p>
+          </div>
+        </div>
+
+        <!-- Simulador interactivo B2B + Mapa esquemático Valle de Aburrá -->
+        <div class="grid-2-asym">
+          <div class="tile card-wrapper">
+            <span class="chip">Panel explicativo y programador B2B</span>
+            <h3>Configura la operación para tu taller</h3>
+            <p style="margin-bottom: var(--space-md);">Selecciona tu municipio, oleada de despacho y volumen mensual para estimar el cupo comercial y la ventana exacta de entrega en moto.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="b2b-city">Municipio del taller</label>
+                <select id="b2b-city" class="select-pill" onchange="updateB2BPlanner()">
+                  <option value="Medellín">Medellín (Sede Guayabal y zona centro/sur)</option>
+                  <option value="Itagüí">Itagüí (zona automotriz y sur)</option>
+                  <option value="Envigado">Envigado (corredor Vegas / Poblado sur)</option>
+                  <option value="Bello">Bello (corredor Autopista Norte)</option>
+                  <option value="Sabaneta">Sabaneta (extremo sur)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="b2b-wave">Oleada diaria de moto</label>
+                <select id="b2b-wave" class="select-pill" onchange="updateB2BPlanner()">
+                  <option value="10:00 a. m.">Ruta 1 · Salida 10:00 a. m. (corte 9:30 a. m.)</option>
+                  <option value="3:00 p. m.">Ruta 2 · Salida 3:00 p. m. (corte 2:30 p. m.)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="b2b-freq">Frecuencia de reposición</label>
+                <select id="b2b-freq" class="select-pill" onchange="updateB2BPlanner()">
+                  <option value="Semanal">Reposición semanal (4 despachos/mes)</option>
+                  <option value="Quincenal">Reposición quincenal (2 despachos/mes)</option>
+                  <option value="Bajo demanda">Bajo demanda (según orden de taller)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="b2b-volume-num">Compra mensual estimada (COP)</label>
+                <input id="b2b-volume-num" class="input-pill" type="number" min="1000000" max="15000000" step="250000" value="3000000" oninput="syncB2BFromNumber(this.value)">
+              </div>
+              <div class="field full">
+                <label for="b2b-volume-range">Ajuste rápido de volumen mensual</label>
+                <input id="b2b-volume-range" class="input-range" type="range" min="1000000" max="15000000" step="250000" value="3000000" oninput="syncB2BFromSlider(this.value)">
+              </div>
+              <div class="field full">
+                <label for="b2b-workshop-name">Nombre del taller (para guardar solicitud)</label>
+                <input id="b2b-workshop-name" class="input-pill" type="text" placeholder="Ej. Serviteca La 65 — Guayabal">
+              </div>
+            </div>
+
+            <div class="action-row-left">
+              <button type="button" class="btn-primary" onclick="submitB2BLead()">
+                <i data-lucide="calendar-check" width="18" height="18" aria-hidden="true"></i>
+                Activar cupo y programar ruta B2B
+              </button>
+              <a class="link-more" href="#cotizador-rapido">Ir al cotizador exprés</a>
+            </div>
+            <div id="b2b-notice" class="inline-notice" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- Resultado en vivo + mapa SVG corredor Valle de Aburrá -->
+          <div class="tile">
+            <div class="tile-header">
+              <span class="chip positive" id="b2b-wave-badge">Salida 10:00 a. m.</span>
+              <span class="spec-key">Cobertura metropolitana</span>
+            </div>
+            <h3 id="b2b-summary-title">Ruta activa hacia Medellín desde Guayabal</h3>
+            <p id="b2b-summary-desc">Despacho prioritario para talleres con entregas en ventana matutina sin costo por pedido recurrente.</p>
+
+            <div class="spec-list">
+              <div class="spec-row">
+                <span class="spec-key">Cupo comercial sugerido</span>
+                <span class="spec-val accent" id="b2b-credit-val">$ 4.500.000 COP</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Descuento por recurrencia</span>
+                <span class="spec-val positive" id="b2b-discount-val">8 % en las 6 categorías</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Ventana estimada de llegada</span>
+                <span class="spec-val" id="b2b-eta-val">10:25 a. m. – 11:05 a. m.</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Hora límite de confirmación</span>
+                <span class="spec-val" id="b2b-cutoff-val">9:30 a. m.</span>
+              </div>
+            </div>
+
+            <!-- Esquema vectorial del corredor Valle de Aburrá -->
+            <div class="route-map-wrap">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: var(--space-sm);">
+                <span style="font-size: var(--label-size); font-weight:600; color: var(--on-surface);">Corredor de entregas en moto · Valle de Aburrá</span>
+                <span style="font-size: 0.8125rem; color: var(--on-surface-variant);">Sede central: Guayabal</span>
+              </div>
+              <svg class="route-svg" viewBox="0 0 600 170" role="img" aria-label="Esquema de las rutas en moto entre Bello, Medellín Guayabal, Itagüí, Envigado y Sabaneta">
+                <!-- Eje del río / corredor metro -->
+                <line x1="55" y1="88" x2="545" y2="88" stroke="var(--outline)" stroke-width="4" stroke-linecap="round"/>
+                <line id="svg-active-corridor" x1="175" y1="88" x2="175" y2="88" stroke="var(--primary)" stroke-width="6" stroke-linecap="round"/>
+
+                <!-- Sabaneta -->
+                <g class="city-node" data-city="Sabaneta">
+                  <circle id="node-Sabaneta" cx="55" cy="88" r="11" fill="var(--surface-container-high)" stroke="var(--background)" stroke-width="3"/>
+                  <text x="55" y="122" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Sabaneta</text>
+                  <text x="55" y="138" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="var(--on-surface-variant)">40–55 min</text>
+                </g>
+                <!-- Envigado -->
+                <g class="city-node" data-city="Envigado">
+                  <circle id="node-Envigado" cx="170" cy="88" r="11" fill="var(--surface-container-high)" stroke="var(--background)" stroke-width="3"/>
+                  <text x="170" y="122" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Envigado</text>
+                  <text x="170" y="138" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="var(--on-surface-variant)">25–40 min</text>
+                </g>
+                <!-- Itagüí -->
+                <g class="city-node" data-city="Itagüí">
+                  <circle id="node-Itagüí" cx="285" cy="88" r="11" fill="var(--surface-container-high)" stroke="var(--background)" stroke-width="3"/>
+                  <text x="285" y="122" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Itagüí</text>
+                  <text x="285" y="138" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="var(--on-surface-variant)">20–35 min</text>
+                </g>
+                <!-- Medellín (Guayabal - Origen) -->
+                <g class="city-node" data-city="Medellín">
+                  <circle id="node-Medellín" cx="400" cy="88" r="15" fill="var(--secondary)" stroke="var(--background)" stroke-width="3"/>
+                  <text x="400" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="var(--secondary)">Sede Guayabal</text>
+                  <text x="400" y="122" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="var(--on-surface)">Medellín</text>
+                  <text x="400" y="138" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="var(--on-surface-variant)">15–30 min</text>
+                </g>
+                <!-- Bello -->
+                <g class="city-node" data-city="Bello">
+                  <circle id="node-Bello" cx="545" cy="88" r="11" fill="var(--surface-container-high)" stroke="var(--background)" stroke-width="3"/>
+                  <text x="545" y="122" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="var(--on-surface)">Bello</text>
+                  <text x="545" y="138" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="var(--on-surface-variant)">35–55 min</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAMPAÑA 2: B2C — EL REPUESTO CORRECTO A LA PRIMERA -->
+    <section id="campana-b2c" class="band reveal">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">Campaña 2 · Segmento B2C (41 % de las ventas actuales)</span>
+          <h2>El repuesto correcto a la primera</h2>
+          <p class="lede">
+            Quien compra para su carro particular teme pedir la referencia equivocada. Unimos búsqueda por placa o código SKU con verificación técnica de compatibilidad y asesoría humana antes del despacho.
+          </p>
+        </div>
+
+        <!-- Panel explicativo para conductores -->
+        <div class="grid-3" style="margin-bottom: var(--space-xl);">
+          <div class="tile compact">
+            <div class="tile-header">
+              <span class="chip warning">Paso 1 · Conductores</span>
+              <span class="icon-badge orange"><i data-lucide="car" width="18" height="18" aria-hidden="true"></i></span>
+            </div>
+            <h3>Busca con tu placa o SKU</h3>
+            <p>Sin memorizar medidas de fábrica: escribe la placa del vehículo o el código de la pieza para filtrar compatibilidades reales.</p>
+          </div>
+          <div class="tile compact">
+            <div class="tile-header">
+              <span class="chip warning">Paso 2 · Garantía técnica</span>
+              <span class="icon-badge orange"><i data-lucide="shield-check" width="18" height="18" aria-hidden="true"></i></span>
+            </div>
+            <h3>Compatibilidad verificada</h3>
+            <p>Cruzamos línea, motor y año contra las 12 referencias activas en stock para eliminar devoluciones y demoras en el taller.</p>
+          </div>
+          <div class="tile compact">
+            <div class="tile-header">
+              <span class="chip warning">Paso 3 · Respaldo experto</span>
+              <span class="icon-badge orange"><i data-lucide="message-square-text" width="18" height="18" aria-hidden="true"></i></span>
+            </div>
+            <h3>Chat con asesor especializado</h3>
+            <p>Resuelve dudas sobre motorización, caja o sensores con nuestro equipo en Guayabal antes de confirmar la ruta en moto.</p>
+          </div>
+        </div>
+
+        <!-- Buscador B2C + Chat de asesoría -->
+        <div class="grid-2-eq">
+          <!-- Buscador Placa / SKU -->
+          <div class="tile card-wrapper">
+            <span class="chip warning">Buscador interactivo Placa / SKU</span>
+            <h3>Verifica compatibilidad técnica</h3>
+            <p>Prueba una placa de ejemplo o escribe un código SKU, marca o categoría (ej. Onix, Duster, Frenos, CS-FRN-014).</p>
+
+            <div class="form-row-align" style="margin-top: var(--space-md);">
+              <div class="field" style="flex: 1 1 220px;">
+                <label for="b2c-search-input">Placa del vehículo o código SKU</label>
+                <input id="b2c-search-input" class="input-pill" type="text" value="KLM-482" oninput="runB2CSearch()">
+              </div>
+              <button type="button" class="btn-primary" onclick="runB2CSearch()">
+                <i data-lucide="search" width="18" height="18" aria-hidden="true"></i>
+                Verificar pieza
+              </button>
+            </div>
+
+            <div class="preset-row" aria-label="Ejemplos rápidos de placa o SKU">
+              <button type="button" class="preset-btn active" onclick="setB2CPreset('KLM-482', this)">Placa KLM-482 · Onix</button>
+              <button type="button" class="preset-btn" onclick="setB2CPreset('JTR-915', this)">Placa JTR-915 · Duster</button>
+              <button type="button" class="preset-btn" onclick="setB2CPreset('MZD-308', this)">Placa MZD-308 · Mazda 3</button>
+              <button type="button" class="preset-btn" onclick="setB2CPreset('CS-DST-004', this)">SKU CS-DST-004</button>
+            </div>
+
+            <div id="b2c-results" class="result-box" aria-live="polite"></div>
+          </div>
+
+          <!-- Chat de asesoría especializada -->
+          <div class="tile">
+            <div class="tile-header">
+              <span class="chip">Asesoría técnica Carsystem</span>
+              <span class="chip positive">En línea · Guayabal</span>
+            </div>
+            <h3>Chat de verificación técnica</h3>
+            <p>Consulta dudas sobre año, versión de motor o entrega el mismo día. Cada consulta puede pasar directo al cotizador exprés.</p>
+
+            <div id="chat-log" class="chat-log" aria-live="polite"></div>
+
+            <div class="preset-row" style="margin-top: var(--space-md);" aria-label="Preguntas frecuentes de conductores">
+              <button type="button" class="preset-btn" onclick="askPresetQuestion('¿Cómo confirmo si mi Onix usa disco de 256 mm o 276 mm?')">¿Diámetro de disco Onix?</button>
+              <button type="button" class="preset-btn" onclick="askPresetQuestion('Si pago antes de las 2:30 p. m., ¿llega hoy mismo a Envigado?')">¿Entrega hoy a Envigado?</button>
+              <button type="button" class="preset-btn" onclick="askPresetQuestion('¿Qué garantía tienen los kits de distribución?')">¿Garantía en distribución?</button>
+            </div>
+
+            <div class="form-row-align" style="margin-top: var(--space-md);">
+              <div class="field" style="flex: 1 1 220px;">
+                <label for="chat-input">Escribe tu consulta técnica</label>
+                <input id="chat-input" class="input-pill" type="text" placeholder="Ej. ¿El filtro CS-FLT-008 sirve para Picanto 2022?" onkeydown="handleChatKey(event)">
+              </div>
+              <button type="button" class="btn-primary" onclick="sendChatMessage()">
+                <i data-lucide="send" width="18" height="18" aria-hidden="true"></i>
+                Consultar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAMPAÑA 3: CONVERSIÓN EXPRÉS — COTIZA Y RECIBE EL MISMO DÍA -->
+    <section id="campana-expres" class="band alt reveal">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">Campaña 3 · Conversión Exprés (Meta: respuesta &lt; 30 min · 65 % cierre)</span>
+          <h2>Cotiza y recibe el mismo día</h2>
+          <p class="lede">
+            En el último trimestre el tiempo mediano de primera respuesta fue de 4 horas y se perdieron 52 de 96 cotizaciones. Responder en menos de 30 minutos y asignar ruta de moto al instante permite llevar la tasa de cierre del 45,8 % al 65 %.
+          </p>
+        </div>
+
+        <!-- Cotizador rápido interactivo -->
+        <div id="cotizador-rapido" class="grid-2-asym" style="margin-bottom: var(--space-xl);">
+          <div class="tile card-wrapper">
+            <span class="chip positive">Cotizador rápido interactivo</span>
+            <h3>Simula tu cotización en menos de 30 minutos</h3>
+            <p style="margin-bottom: var(--space-md);">Calcula disponibilidad, precio total en COP y la ruta exacta de entrega en moto según la hora de tu solicitud.</p>
+
+            <div class="form-grid">
+              <div class="field full">
+                <label>Segmento del solicitante</label>
+                <div class="segmented" role="group" aria-label="Tipo de cliente">
+                  <button type="button" id="seg-b2c" class="seg-btn active" onclick="setQuoteSegment('B2C')">Particular (B2C)</button>
+                  <button type="button" id="seg-b2b" class="seg-btn" onclick="setQuoteSegment('B2B')">Taller mecánico (B2B · -8 %)</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="q-category">Categoría (6 activas)</label>
+                <select id="q-category" class="select-pill" onchange="populateQuoteSkus()">
+                  <option value="Todas">Todas las categorías (12 SKUs)</option>
+                  <option value="Frenos">Frenos</option>
+                  <option value="Suspensión">Suspensión</option>
+                  <option value="Filtración">Filtración</option>
+                  <option value="Encendido">Encendido</option>
+                  <option value="Distribución">Distribución</option>
+                  <option value="Refrigeración">Refrigeración</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="q-sku">Referencia activa</label>
+                <select id="q-sku" class="select-pill" onchange="updateQuotePreview()"></select>
+              </div>
+
+              <div class="field">
+                <label for="q-qty">Cantidad de unidades</label>
+                <input id="q-qty" class="input-pill" type="number" min="1" max="20" value="1" oninput="updateQuotePreview()">
+              </div>
+
+              <div class="field">
+                <label for="q-city">Destino de entrega</label>
+                <select id="q-city" class="select-pill" onchange="updateQuotePreview()">
+                  <option value="Medellín">Medellín (moto Valle de Aburrá)</option>
+                  <option value="Itagüí">Itagüí (moto Valle de Aburrá)</option>
+                  <option value="Envigado">Envigado (moto Valle de Aburrá)</option>
+                  <option value="Bello">Bello (moto Valle de Aburrá)</option>
+                  <option value="Sabaneta">Sabaneta (moto Valle de Aburrá)</option>
+                  <option value="Guayabal">Recoger en sede Guayabal</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="q-hour">Hora simulada de solicitud</label>
+                <select id="q-hour" class="select-pill" onchange="updateQuotePreview()">
+                  <option value="8:45">8:45 a. m. (entra en ruta 10:00 a. m.)</option>
+                  <option value="13:15">1:15 p. m. (entra en ruta 3:00 p. m.)</option>
+                  <option value="16:20">4:20 p. m. (sale mañana 10:00 a. m.)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="q-channel">Canal de respuesta (&lt; 30 min)</label>
+                <select id="q-channel" class="select-pill" onchange="updateQuotePreview()">
+                  <option value="WhatsApp">WhatsApp comercial</option>
+                  <option value="Correo">Correo electrónico</option>
+                  <option value="Llamada">Llamada técnica directa</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label for="q-contact">Cliente, placa o contacto (evita contactos sin identificar)</label>
+                <input id="q-contact" class="input-pill" type="text" placeholder="Ej. Carlos Gómez · Placa KLM-482 · 300 412 8890">
+              </div>
+            </div>
+
+            <div class="action-row-left">
+              <button type="button" class="btn-primary" onclick="saveExpressQuote()">
+                <i data-lucide="check-circle-2" width="18" height="18" aria-hidden="true"></i>
+                Confirmar cotización garantizada (&lt; 30 min)
+              </button>
+              <span class="helper" style="font-size: 0.875rem; color: var(--on-surface-variant);">Captura obligatoria de cliente para eliminar los 53 contactos anónimos.</span>
+            </div>
+            <div id="quote-notice" class="inline-notice" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- Salida en tiempo real del cotizador -->
+          <div class="tile">
+            <div class="tile-header">
+              <span class="chip positive">Garantía: 1.ª respuesta &lt; 30 min</span>
+              <span class="spec-key" id="q-sla-compare">Antes: 4 h · Hoy: 18 min prom.</span>
+            </div>
+            <h3 id="q-out-title">Juego de pastillas cerámicas delanteras</h3>
+            <p id="q-out-compat">Compatibilidad: Chevrolet Onix / Tracker 2019–2025 · Stock disponible en Guayabal.</p>
+
+            <div class="spec-list">
+              <div class="spec-row">
+                <span class="spec-key">Subtotal repuestos</span>
+                <span class="spec-val" id="q-out-subtotal">$ 185.000 COP</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Beneficio comercial</span>
+                <span class="spec-val positive" id="q-out-discount">$ 0 COP</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Domicilio moto Valle de Aburrá</span>
+                <span class="spec-val" id="q-out-shipping">$ 12.000 COP</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Total estimado</span>
+                <span class="spec-val accent" style="font-size: 1.35rem;" id="q-out-total">$ 197.000 COP</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Ruta asignada</span>
+                <span class="spec-val positive" id="q-out-route">Hoy · Salida 10:00 a. m.</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Compromiso de primera respuesta</span>
+                <span class="spec-val" id="q-out-sla">Antes de las 9:15 a. m. (&lt; 30 min)</span>
+              </div>
+            </div>
+
+            <div style="margin-top: var(--space-lg); padding: var(--space-md); background-color: var(--surface-container-low); border-radius: var(--rounded-md);">
+              <div style="font-weight: 600; font-size: 0.9rem; color: var(--on-surface); margin-bottom: var(--space-xs);">Por qué esta campaña eleva el cierre al 65 %</div>
+              <p style="font-size: 0.875rem;">Cuando la respuesta tarda 4 horas, el taller o conductor cotiza con otro importador. Al responder en menos de 30 minutos con stock confirmado y hora exacta de moto, la decisión se cierra en la misma conversación.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfica comparativa COT-01 vs Meta 65 % -->
+        <div class="grid-2-asym">
+          <div class="tile">
+            <div class="tile-header">
+              <span class="chip">Evidencia COT-01 vs. Meta de campaña</span>
+              <span class="spec-key">Cotizaciones mensuales</span>
+            </div>
+            <h3>De 45,8 % de cierre actual hacia la meta del 65 %</h3>
+            <p>Registro real julio–septiembre 2026 (44 ganadas y 52 perdidas) comparado con la proyección mensual tras activar la garantía de menos de 30 minutos.</p>
+            <div class="chart-box">
+              <canvas id="conversionChart" aria-label="Gráfica de cotizaciones ganadas y perdidas entre julio y septiembre 2026 comparada con la meta del 65 %"></canvas>
+            </div>
+          </div>
+
+          <div class="tile">
+            <span class="chip positive">Impacto proyectado del ecosistema</span>
+            <h3>Comparativa operativa antes y después</h3>
+            <p style="margin-bottom: var(--space-md);">Cifras ancladas en los registros VTA-01, COT-01 y CLI-01 del expediente Carsystem.</p>
+            <div class="spec-list">
+              <div class="spec-row">
+                <span class="spec-key">Mediana de primera respuesta</span>
+                <span class="spec-val positive">4 h &rarr; &lt; 30 min</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Tasa de cierre de cotizaciones</span>
+                <span class="spec-val accent">45,8 % &rarr; 65,0 %</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Cotizaciones ganadas por trimestre (sobre 96)</span>
+                <span class="spec-val">44 &rarr; 62 ventas</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Ventas trimestrales proyectadas (ticket $ 625.341)</span>
+                <span class="spec-val positive">$ 27,5 M &rarr; ~$ 39,0 M</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Contactos sin cliente identificado</span>
+                <span class="spec-val">53 de 204 &rarr; 0 (captura guiada)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTRO PERSISTENTE DE SOLICITUDES Y COTIZACIONES SIMULADAS -->
+    <section id="registro-acciones" class="band reveal">
+      <div class="container">
+        <div class="headline-stack">
+          <span class="eyebrow">Trazabilidad digital en tiempo real</span>
+          <h2>Solicitudes y cotizaciones simuladas</h2>
+          <p class="lede">
+            Cada reserva de ruta B2B o cotización exprés que registres arriba queda guardada en tu sesión para demostrar cómo Carsystem elimina los 53 contactos sin identificar.
+          </p>
+        </div>
+
+        <div class="tile">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap: var(--space-md);">
+            <div>
+              <h3 style="margin:0;">Bandeja unificada de campañas</h3>
+              <p id="leads-counter" style="margin-top: var(--space-xs);">0 registros guardados en esta sesión</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap: var(--space-sm);">
+              <button type="button" class="btn-secondary" onclick="exportLeadsCsv()">
+                <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+                Exportar CSV
+              </button>
+              <button type="button" id="btn-reset-leads" class="btn-secondary" onclick="resetLeads(this)">
+                <i data-lucide="trash-2" width="16" height="16" aria-hidden="true"></i>
+                Limpiar bandeja
+              </button>
+            </div>
+          </div>
+
+          <div id="leads-container" style="margin-top: var(--space-md);"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="color: var(--on-surface);">Carsystem Repuestos S.A.S.</strong> · Sede Guayabal, Medellín, Antioquia.
+        <div style="margin-top: var(--space-xs);">Horario: lunes a viernes 7:30 a. m. – 6:00 p. m. · Sábados 7:30 a. m. – 1:00 p. m. · Rutas en moto: 10:00 a. m. y 3:00 p. m.</div>
+      </div>
+      <div>
+        Base cuantitativa: Expediente interno Carsystem julio–septiembre 2026 (VTA-01, COT-01, CLI-01).
+      </div>
+    </div>
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script>
+    // Catálogo grounded: 12 referencias activas en 6 categorías
+    const CATALOG = [
+      {
+        sku: `CS-FRN-014`,
+        category: `Frenos`,
+        name: `Juego de pastillas cerámicas delanteras`,
+        vehicles: [`Chevrolet Onix`, `Chevrolet Tracker`, `Onix Turbo`],
+        plates: [`KLM-482`],
+        years: `2019–2025`,
+        price: 185000,
+        stock: 14,
+        note: `Incluye láminas antirruido y sensor mecánico de desgaste.`
+      },
+      {
+        sku: `CS-FRN-029`,
+        category: `Frenos`,
+        name: `Kit discos ventilados + pastillas delanteras`,
+        vehicles: [`Renault Duster`, `Renault Oroch`],
+        plates: [`JTR-915`],
+        years: `2018–2024`,
+        price: 440000,
+        stock: 8,
+        note: `Diámetro 280 mm validado para versiones 4x2 y 4x4.`
+      },
+      {
+        sku: `CS-SUS-022`,
+        category: `Suspensión`,
+        name: `Amortiguador delantero gas reforzado`,
+        vehicles: [`Renault Logan`, `Renault Sandero`, `Renault Stepway`],
+        plates: [`JTR-915`],
+        years: `2016–2024`,
+        price: 265000,
+        stock: 10,
+        note: `Calibrado para vías urbanas con resaltos en el Valle de Aburrá.`
+      },
+      {
+        sku: `CS-SUS-031`,
+        category: `Suspensión`,
+        name: `Kit tijera inferior + rótula reforzada`,
+        vehicles: [`Mazda 2`, `Mazda 3`],
+        plates: [`MZD-308`],
+        years: `2017–2024`,
+        price: 390000,
+        stock: 6,
+        note: `Bujes vulcanizados de alta duración lado izquierdo o derecho.`
+      },
+      {
+        sku: `CS-FLT-008`,
+        category: `Filtración`,
+        name: `Kit mantenimiento filtros (aceite, aire y cabina)`,
+        vehicles: [`Kia Picanto`, `Kia Rio`],
+        plates: [`KIA-214`],
+        years: `2018–2025`,
+        price: 145000,
+        stock: 22,
+        note: `Filtración con carbón activado para tráfico urbano.`
+      },
+      {
+        sku: `CS-FLT-019`,
+        category: `Filtración`,
+        name: `Filtro separador diésel alta eficiencia`,
+        vehicles: [`Toyota Hilux 2.4`, `Toyota Hilux 2.8`],
+        plates: [`TYH-771`],
+        years: `2017–2025`,
+        price: 210000,
+        stock: 11,
+        note: `Retención de agua y microimpurezas para inyección common-rail.`
+      },
+      {
+        sku: `CS-ENC-012`,
+        category: `Encendido`,
+        name: `Juego 4 bujías Iridium + bobina directa`,
+        vehicles: [`Chevrolet Spark GT`, `Chevrolet Beat`],
+        plates: [`SPK-509`],
+        years: `2015–2023`,
+        price: 310000,
+        stock: 9,
+        note: `Mejora arranque en frío y estabilidad en ralentí.`
+      },
+      {
+        sku: `CS-ENC-025`,
+        category: `Encendido`,
+        name: `Sensor posición de cigüeñal CKP OEM`,
+        vehicles: [`Renault Duster`, `Renault Logan`, `Renault Sandero`],
+        plates: [`JTR-915`],
+        years: `2016–2024`,
+        price: 195000,
+        stock: 12,
+        note: `Conector de 2 pines sellado contra humedad.`
+      },
+      {
+        sku: `CS-DST-004`,
+        category: `Distribución`,
+        name: `Kit correa de repartición + tensor hidráulico`,
+        vehicles: [`Chevrolet Onix`, `Chevrolet Tracker`],
+        plates: [`KLM-482`],
+        years: `2020–2025`,
+        price: 520000,
+        stock: 7,
+        note: `Correa húmeda / kit reforzado según serial de motor.`
+      },
+      {
+        sku: `CS-DST-017`,
+        category: `Distribución`,
+        name: `Kit cadena de distribución completo`,
+        vehicles: [`Kia Rio`, `Hyundai Accent`],
+        plates: [`KIA-214`],
+        years: `2016–2023`,
+        price: 680000,
+        stock: 5,
+        note: `Incluye cadena, guías, piñones y tensor hidráulico.`
+      },
+      {
+        sku: `CS-REF-006`,
+        category: `Refrigeración`,
+        name: `Bomba de agua en aluminio + empaque`,
+        vehicles: [`Mazda 3`, `Mazda CX-30`],
+        plates: [`MZD-308`],
+        years: `2018–2025`,
+        price: 345000,
+        stock: 7,
+        note: `Para motores Skyactiv 2.0 y 2.5 con rotor balanceado.`
+      },
+      {
+        sku: `CS-REF-015`,
+        category: `Refrigeración`,
+        name: `Termostato electrónico con carcasa`,
+        vehicles: [`Chevrolet Tracker`, `Chevrolet Cruze`],
+        plates: [`KLM-482`],
+        years: `2017–2023`,
+        price: 280000,
+        stock: 9,
+        note: `Apertura controlada 105 °C con sensor integrado.`
+      }
+    ];
+
+    const CITY_INFO = {
+      'Medellín': { eta10: `10:15 a. m. – 10:50 a. m.`, eta15: `3:15 p. m. – 3:55 p. m.`, shipping: 10000, nodeX: 400 },
+      'Itagüí':   { eta10: `10:20 a. m. – 10:55 a. m.`, eta15: `3:20 p. m. – 4:00 p. m.`, shipping: 12000, nodeX: 285 },
+      'Envigado': { eta10: `10:25 a. m. – 11:05 a. m.`, eta15: `3:25 p. m. – 4:10 p. m.`, shipping: 12000, nodeX: 170 },
+      'Bello':    { eta10: `10:35 a. m. – 11:25 a. m.`, eta15: `3:35 p. m. – 4:30 p. m.`, shipping: 15000, nodeX: 545 },
+      'Sabaneta': { eta10: `10:40 a. m. – 11:30 a. m.`, eta15: `3:40 p. m. – 4:35 p. m.`, shipping: 15000, nodeX: 55 },
+      'Guayabal': { eta10: `Recogida inmediata en mostrador`, eta15: `Recogida inmediata en mostrador`, shipping: 0, nodeX: 400 }
+    };
+
+    const PLATE_MAP = {
+      'KLM-482': `Chevrolet Onix Turbo 2021 (Motor 1.0L)`,
+      'JTR-915': `Renault Duster Intens 2020 (Motor 1.6L 16V)`,
+      'MZD-308': `Mazda 3 Touring 2021 (Skyactiv-G 2.0L)`,
+      'KIA-214': `Kia Picanto Emotion 2022 (Motor 1.25L)`,
+      'TYH-771': `Toyota Hilux SRV 2021 (Diésel 2.8L)`,
+      'SPK-509': `Chevrolet Spark GT 2019 (Motor 1.2L)`
+    };
+
+    let appState = {
+      quoteSegment: `B2C`,
+      selectedSku: `CS-FRN-014`,
+      leads: [],
+      chatHistory: [
+        {
+          sender: `advisor`,
+          time: `Ahora`,
+          text: `Hola, soy asesor técnico de Carsystem en Guayabal. Indícame tu placa o duda sobre frenos, suspensión, filtración o distribución y validamos la pieza exacta antes de enviarla.`
+        }
+      ]
+    };
+
+    let conversionChartInstance = null;
+
+    function formatCOP(amount) {
+      return `$ ` + Math.round(amount).toLocaleString(`es-CO`) + ` COP`;
+    }
+
+    function readCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // --- B2B Planner ---
+    function syncB2BFromSlider(val) {
+      const numInput = document.getElementById(`b2b-volume-num`);
+      if (numInput) numInput.value = val;
+      updateB2BPlanner();
+    }
+
+    function syncB2BFromNumber(val) {
+      const slider = document.getElementById(`b2b-volume-range`);
+      if (slider) slider.value = val;
+      updateB2BPlanner();
+    }
+
+    function updateB2BPlanner() {
+      const cityEl = document.getElementById(`b2b-city`);
+      const waveEl = document.getElementById(`b2b-wave`);
+      const freqEl = document.getElementById(`b2b-freq`);
+      const volEl = document.getElementById(`b2b-volume-num`);
+      if (!cityEl || !waveEl || !freqEl || !volEl) return;
+
+      const city = cityEl.value;
+      const wave = waveEl.value;
+      const freq = freqEl.value;
+      const volume = Math.max(1000000, Number(volEl.value) || 3000000);
+
+      const credit = Math.round((volume * 1.5) / 100000) * 100000;
+      const discount = freq === `Semanal` ? `10 % en las 6 categorías` : (freq === `Quincenal` ? `8 % en las 6 categorías` : `5 % tarifa taller`);
+      const cityMeta = CITY_INFO[city] || CITY_INFO[`Medellín`];
+      const eta = wave === `10:00 a. m.` ? cityMeta.eta10 : cityMeta.eta15;
+      const cutoff = wave === `10:00 a. m.` ? `9:30 a. m.` : `2:30 p. m.`;
+
+      const waveBadge = document.getElementById(`b2b-wave-badge`);
+      const titleEl = document.getElementById(`b2b-summary-title`);
+      const descEl = document.getElementById(`b2b-summary-desc`);
+      const creditVal = document.getElementById(`b2b-credit-val`);
+      const discVal = document.getElementById(`b2b-discount-val`);
+      const etaVal = document.getElementById(`b2b-eta-val`);
+      const cutoffVal = document.getElementById(`b2b-cutoff-val`);
+
+      if (waveBadge) waveBadge.textContent = `Salida ` + wave;
+      if (titleEl) titleEl.textContent = `Ruta activa hacia ` + city + ` desde Guayabal`;
+      if (descEl) {
+        descEl.textContent = freq === `Bajo demanda`
+          ? `Despacho en moto el mismo día para pedidos confirmados antes de la hora de corte.`
+          : `Reposición ` + freq.toLowerCase() + ` con domicilio sin costo adicional para tu taller en ` + city + `.`;
+      }
+      if (creditVal) creditVal.textContent = formatCOP(credit);
+      if (discVal) discVal.textContent = discount;
+      if (etaVal) etaVal.textContent = eta;
+      if (cutoffVal) cutoffVal.textContent = cutoff;
+
+      // Update SVG route highlight
+      const corridor = document.getElementById(`svg-active-corridor`);
+      if (corridor) {
+        const startX = 400;
+        const endX = cityMeta.nodeX;
+        corridor.setAttribute(`x1`, Math.min(startX, endX));
+        corridor.setAttribute(`x2`, Math.max(startX, endX));
+      }
+      const cities = [`Sabaneta`, `Envigado`, `Itagüí`, `Medellín`, `Bello`];
+      cities.forEach(function (c) {
+        const node = document.getElementById(`node-` + c);
+        if (!node) return;
+        if (c === city) {
+          node.setAttribute(`fill`, c === `Medellín` ? `var(--primary)` : `var(--primary)`);
+          node.setAttribute(`r`, `14`);
+        } else if (c === `Medellín`) {
+          node.setAttribute(`fill`, `var(--secondary)`);
+          node.setAttribute(`r`, `14`);
+        } else {
+          node.setAttribute(`fill`, `var(--surface-container-high)`);
+          node.setAttribute(`r`, `11`);
+        }
+      });
+    }
+
+    async function submitB2BLead() {
+      const cityEl = document.getElementById(`b2b-city`);
+      const waveEl = document.getElementById(`b2b-wave`);
+      const freqEl = document.getElementById(`b2b-freq`);
+      const volEl = document.getElementById(`b2b-volume-num`);
+      const nameEl = document.getElementById(`b2b-workshop-name`);
+      const notice = document.getElementById(`b2b-notice`);
+      if (!cityEl || !waveEl || !freqEl || !volEl || !nameEl || !notice) return;
+
+      const workshopName = nameEl.value.trim();
+      if (workshopName.length < 3) {
+        notice.className = `inline-notice visible error`;
+        notice.textContent = `Ingresa el nombre del taller (mínimo 3 caracteres) para asignar el cupo y la ruta.`;
+        nameEl.focus();
+        return;
+      }
+
+      const volume = Math.max(1000000, Number(volEl.value) || 3000000);
+      const lead = {
+        id: `B2B-` + String(appState.leads.length + 1).padStart(3, `0`),
+        campaign: `B2B · Tu taller no se detiene`,
+        client: workshopName,
+        city: cityEl.value,
+        detail: `Reposición ` + freqEl.value.toLowerCase() + ` · Ruta ` + waveEl.value,
+        total: volume,
+        sla: `Ruta ` + waveEl.value + ` + cupo comercial`
+      };
+
+      appState.leads.unshift(lead);
+      await persistAppState();
+      renderLeads();
+
+      notice.className = `inline-notice visible success`;
+      notice.textContent = `Solicitud ` + lead.id + ` registrada para ` + workshopName + ` en ` + cityEl.value + ` (ruta ` + waveEl.value + `).`;
+      nameEl.value = ``;
+    }
+
+    // --- B2C Finder & Chat ---
+    function setB2CPreset(query, btn) {
+      const input = document.getElementById(`b2c-search-input`);
+      if (input) input.value = query;
+      document.querySelectorAll(`#campana-b2c .preset-btn`).forEach(function (el) {
+        if (!btn || el.closest(`.tile`) === btn.closest(`.tile`)) {
+          el.classList.remove(`active`);
+        }
+      });
+      if (btn) btn.classList.add(`active`);
+      runB2CSearch();
+    }
+
+    function runB2CSearch() {
+      const input = document.getElementById(`b2c-search-input`);
+      const resultsEl = document.getElementById(`b2c-results`);
+      if (!input || !resultsEl) return;
+
+      const raw = input.value.trim().toUpperCase();
+      if (!raw) {
+        resultsEl.innerHTML = `<p style="color:var(--on-surface-variant);">Escribe una placa (ej. KLM-482), un modelo (ej. Onix, Duster) o un SKU (ej. CS-FRN-014) para verificar compatibilidad.</p>`;
+        return;
+      }
+
+      const plateVehicle = PLATE_MAP[raw];
+      const matches = CATALOG.filter(function (item) {
+        if (item.plates.indexOf(raw) !== -1) return true;
+        if (item.sku.toUpperCase().indexOf(raw) !== -1) return true;
+        if (item.category.toUpperCase().indexOf(raw) !== -1) return true;
+        if (item.name.toUpperCase().indexOf(raw) !== -1) return true;
+        return item.vehicles.some(function (v) { return v.toUpperCase().indexOf(raw) !== -1; });
+      });
+
+      if (matches.length === 0) {
+        resultsEl.innerHTML = `<div class="sku-item">
+          <div class="sku-top"><span class="chip warning">Verificación manual requerida</span></div>
+          <p style="margin-top:var(--space-xs);">No encontramos coincidencia directa para <strong>` + escapeHtml(raw) + `</strong> entre las 12 referencias base. Escríbenos en el chat técnico de al lado con el modelo y año para confirmarte en menos de 30 minutos.</p>
+        </div>`;
+        return;
+      }
+
+      let html = ``;
+      if (plateVehicle) {
+        html += `<div style="margin-bottom: var(--space-sm);"><span class="chip positive">Vehículo identificado: ` + escapeHtml(plateVehicle) + `</span></div>`;
+      }
+
+      matches.slice(0, 3).forEach(function (item) {
+        html += `<div class="sku-item">
+          <div class="sku-top">
+            <span class="sku-code">` + escapeHtml(item.sku) + ` · ` + escapeHtml(item.category) + `</span>
+            <span class="sku-price">` + formatCOP(item.price) + `</span>
+          </div>
+          <div style="font-weight:600; color:var(--on-surface);">` + escapeHtml(item.name) + `</div>
+          <div style="font-size:0.85rem; color:var(--on-surface-variant);">Compatible: ` + escapeHtml(item.vehicles.join(`, `)) + ` (` + escapeHtml(item.years) + `) · Stock Guayabal: ` + item.stock + ` uds</div>
+          <div style="font-size:0.825rem; color:var(--on-surface-variant);">` + escapeHtml(item.note) + `</div>
+          <div style="margin-top:var(--space-xs); display:flex; align-items:center; justify-content:space-between; gap:var(--space-sm); flex-wrap:wrap;">
+            <span class="chip positive">Compatibilidad verificada</span>
+            <button type="button" class="link-more" onclick="sendToExpressQuote('` + item.sku + `')">Cotizar este repuesto (&lt; 30 min)</button>
+          </div>
+        </div>`;
+      });
+
+      resultsEl.innerHTML = html;
+    }
+
+    function sendToExpressQuote(sku) {
+      const catEl = document.getElementById(`q-category`);
+      const skuEl = document.getElementById(`q-sku`);
+      if (catEl) catEl.value = `Todas`;
+      populateQuoteSkus();
+      if (skuEl) skuEl.value = sku;
+      appState.selectedSku = sku;
+      updateQuotePreview();
+      const target = document.getElementById(`cotizador-rapido`);
+      if (target) target.scrollIntoView({ behavior: `smooth` });
+    }
+
+    function renderChat() {
+      const log = document.getElementById(`chat-log`);
+      if (!log) return;
+      log.innerHTML = appState.chatHistory.map(function (m) {
+        const roleLabel = m.sender === `advisor` ? `Asesor Carsystem · Guayabal` : `Tu consulta`;
+        return `<div class="chat-msg ` + m.sender + `">
+          <span class="chat-meta">` + escapeHtml(roleLabel) + ` · ` + escapeHtml(m.time) + `</span>
+          ` + escapeHtml(m.text) + `
+        </div>`;
+      }).join(``);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function askPresetQuestion(question) {
+      const input = document.getElementById(`chat-input`);
+      if (input) input.value = question;
+      sendChatMessage();
+    }
+
+    function handleChatKey(e) {
+      if (e.key === `Enter`) {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById(`chat-input`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      appState.chatHistory.push({ sender: `user`, time: `Ahora`, text: text });
+      input.value = ``;
+
+      const lower = text.toLowerCase();
+      let reply = `Recibido. Nuestro asesor en Guayabal valida tu referencia por serial de chasis o placa en menos de 30 minutos. Puedes confirmar tu solicitud abajo en el Cotizador Exprés para reservar moto.`;
+      if (lower.indexOf(`disco`) !== -1 || lower.indexOf(`onix`) !== -1 || lower.indexOf(`256`) !== -1) {
+        reply = `Para Chevrolet Onix 1.0 Turbo (2020–2025), validamos con los últimos 6 dígitos del VIN si monta disco de 256 mm o 276 mm. La referencia CS-FRN-014 ($ 185.000 COP) tiene 14 unidades disponibles hoy en Guayabal.`;
+      } else if (lower.indexOf(`envigado`) !== -1 || lower.indexOf(`2:30`) !== -1 || lower.indexOf(`llega`) !== -1 || lower.indexOf(`moto`) !== -1) {
+        reply = `Sí. Todo pedido confirmado antes de las 2:30 p. m. entra en la ruta en moto de las 3:00 p. m. desde Guayabal y llega a Envigado entre 3:25 p. m. y 4:10 p. m. el mismo día.`;
+      } else if (lower.indexOf(`distribuc`) !== -1 || lower.indexOf(`garant`) !== -1 || lower.indexOf(`correa`) !== -1) {
+        reply = `Nuestros kits de distribución (CS-DST-004 y CS-DST-017) cuentan con garantía de compatibilidad y defecto de fábrica de 6 meses o 20.000 km instalados en taller certificado.`;
+      } else if (lower.indexOf(`picanto`) !== -1 || lower.indexOf(`flt`) !== -1 || lower.indexOf(`filtro`) !== -1) {
+        reply = `Confirmado: el kit CS-FLT-008 ($ 145.000 COP) aplica para Kia Picanto 1.25L 2018–2025 e incluye filtro de aceite, aire de motor y cabina con carbón activado.`;
+      }
+
+      appState.chatHistory.push({ sender: `advisor`, time: `En < 1 min`, text: reply });
+      if (appState.chatHistory.length > 10) {
+        appState.chatHistory = appState.chatHistory.slice(-10);
+      }
+      renderChat();
+      await persistAppState();
+    }
+
+    // --- Express Quote Simulator ---
+    function setQuoteSegment(seg) {
+      appState.quoteSegment = seg;
+      const b2cBtn = document.getElementById(`seg-b2c`);
+      const b2bBtn = document.getElementById(`seg-b2b`);
+      if (b2cBtn) b2cBtn.classList.toggle(`active`, seg === `B2C`);
+      if (b2bBtn) b2bBtn.classList.toggle(`active`, seg === `B2B`);
+      updateQuotePreview();
+    }
+
+    function populateQuoteSkus() {
+      const catEl = document.getElementById(`q-category`);
+      const skuEl = document.getElementById(`q-sku`);
+      if (!catEl || !skuEl) return;
+
+      const cat = catEl.value;
+      const filtered = cat === `Todas` ? CATALOG : CATALOG.filter(function (i) { return i.category === cat; });
+      skuEl.innerHTML = filtered.map(function (i) {
+        return `<option value="` + escapeHtml(i.sku) + `">` + escapeHtml(i.sku) + ` — ` + escapeHtml(i.name) + ` (` + formatCOP(i.price) + `)</option>`;
+      }).join(``);
+
+      if (filtered.some(function (i) { return i.sku === appState.selectedSku; })) {
+        skuEl.value = appState.selectedSku;
+      } else if (filtered.length > 0) {
+        appState.selectedSku = filtered[0].sku;
+      }
+      updateQuotePreview();
+    }
+
+    function updateQuotePreview() {
+      const skuEl = document.getElementById(`q-sku`);
+      const qtyEl = document.getElementById(`q-qty`);
+      const cityEl = document.getElementById(`q-city`);
+      const hourEl = document.getElementById(`q-hour`);
+      if (!skuEl || !qtyEl || !cityEl || !hourEl) return;
+
+      const item = CATALOG.find(function (i) { return i.sku === skuEl.value; }) || CATALOG[0];
+      appState.selectedSku = item.sku;
+      const qty = Math.max(1, Math.min(20, Number(qtyEl.value) || 1));
+      const city = cityEl.value;
+      const hour = hourEl.value;
+
+      const subtotal = item.price * qty;
+      const isB2B = appState.quoteSegment === `B2B`;
+      const discount = isB2B ? Math.round(subtotal * 0.08) : 0;
+      const cityMeta = CITY_INFO[city] || CITY_INFO[`Medellín`];
+      const shipping = (isB2B && subtotal >= 300000) ? 0 : cityMeta.shipping;
+      const total = subtotal - discount + shipping;
+
+      let routeText = `Hoy · Salida 10:00 a. m.`;
+      let slaText = `Antes de las 9:15 a. m. (< 30 min)`;
+      if (hour === `13:15`) {
+        routeText = city === `Guayabal` ? `Hoy · Disponible en mostrador` : `Hoy · Salida 3:00 p. m.`;
+        slaText = `Antes de la 1:45 p. m. (< 30 min)`;
+      } else if (hour === `16:20`) {
+        routeText = city === `Guayabal` ? `Hoy hasta 6:00 p. m. o mañana` : `Mañana · Salida 10:00 a. m.`;
+        slaText = `Antes de las 4:50 p. m. (< 30 min)`;
+      } else if (city === `Guayabal`) {
+        routeText = `Hoy · Disponible en mostrador`;
+      }
+
+      const titleEl = document.getElementById(`q-out-title`);
+      const compatEl = document.getElementById(`q-out-compat`);
+      const subEl = document.getElementById(`q-out-subtotal`);
+      const discEl = document.getElementById(`q-out-discount`);
+      const shipEl = document.getElementById(`q-out-shipping`);
+      const totEl = document.getElementById(`q-out-total`);
+      const routeEl = document.getElementById(`q-out-route`);
+      const slaEl = document.getElementById(`q-out-sla`);
+
+      if (titleEl) titleEl.textContent = item.name + ` (` + item.sku + `)`;
+      if (compatEl) compatEl.textContent = `Compatibilidad: ` + item.vehicles.join(`, `) + ` (` + item.years + `) · Stock: ` + item.stock + ` uds.`;
+      if (subEl) subEl.textContent = formatCOP(subtotal);
+      if (discEl) discEl.textContent = isB2B ? `- ` + formatCOP(discount) + ` (8 % B2B)` : `$ 0 COP`;
+      if (shipEl) shipEl.textContent = shipping === 0 ? `Sin costo` : formatCOP(shipping);
+      if (totEl) totEl.textContent = formatCOP(total);
+      if (routeEl) routeEl.textContent = routeText;
+      if (slaEl) slaEl.textContent = slaText;
+
+      return { item: item, qty: qty, city: city, total: total, routeText: routeText };
+    }
+
+    async function saveExpressQuote() {
+      const contactEl = document.getElementById(`q-contact`);
+      const channelEl = document.getElementById(`q-channel`);
+      const notice = document.getElementById(`quote-notice`);
+      if (!contactEl || !channelEl || !notice) return;
+
+      const contact = contactEl.value.trim();
+      if (contact.length < 3) {
+        notice.className = `inline-notice visible error`;
+        notice.textContent = `Ingresa tu nombre, placa o teléfono (mínimo 3 caracteres) para registrar la cotización identificada.`;
+        contactEl.focus();
+        return;
+      }
+
+      const calc = updateQuotePreview();
+      if (!calc) return;
+
+      const lead = {
+        id: `EXP-` + String(appState.leads.length + 1).padStart(3, `0`),
+        campaign: `Conversión Exprés (` + appState.quoteSegment + `)`,
+        client: contact,
+        city: calc.city,
+        detail: calc.qty + `x ` + calc.item.sku + ` · Vía ` + channelEl.value,
+        total: calc.total,
+        sla: `< 30 min · ` + calc.routeText
+      };
+
+      appState.leads.unshift(lead);
+      await persistAppState();
+      renderLeads();
+
+      notice.className = `inline-notice visible success`;
+      notice.textContent = `Cotización ` + lead.id + ` confirmada para ` + contact + `. Compromiso de respuesta por ` + channelEl.value + ` en menos de 30 minutos.`;
+      contactEl.value = ``;
+    }
+
+    // --- Leads Table & Persistence ---
+    function renderLeads() {
+      const container = document.getElementById(`leads-container`);
+      const counter = document.getElementById(`leads-counter`);
+      if (!container || !counter) return;
+
+      counter.textContent = appState.leads.length === 1
+        ? `1 registro guardado en esta sesión`
+        : appState.leads.length + ` registros guardados en esta sesión`;
+
+      if (appState.leads.length === 0) {
+        container.innerHTML = `<div class="empty-state">
+          <p style="margin:0 0 var(--space-sm);">Aún no hay solicitudes guardadas en tu sesión.</p>
+          <p style="margin:0; font-size:0.875rem;">Activa una ruta B2B o simula una cotización exprés arriba para ver aquí el registro trazable sin contactos anónimos.</p>
+        </div>`;
+        return;
+      }
+
+      const rows = appState.leads.map(function (l) {
+        return `<tr>
+          <td><strong>` + escapeHtml(l.id) + `</strong></td>
+          <td>` + escapeHtml(l.campaign) + `</td>
+          <td>` + escapeHtml(l.client) + `</td>
+          <td>` + escapeHtml(l.city) + `</td>
+          <td>` + escapeHtml(l.detail) + `</td>
+          <td><strong>` + formatCOP(l.total) + `</strong></td>
+          <td><span class="chip positive">` + escapeHtml(l.sla) + `</span></td>
+        </tr>`;
+      }).join(``);
+
+      container.innerHTML = `<div class="table-wrap">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Campaña</th>
+              <th>Cliente identificado</th>
+              <th>Destino</th>
+              <th>Detalle</th>
+              <th>Valor</th>
+              <th>Compromiso SLA</th>
+            </tr>
+          </thead>
+          <tbody>` + rows + `</tbody>
+        </table>
+      </div>`;
+    }
+
+    async function resetLeads(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar limpieza`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.innerHTML = `<i data-lucide="trash-2" width="16" height="16" aria-hidden="true"></i> Limpiar bandeja`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+      appState.leads = [];
+      await persistAppState();
+      renderLeads();
+    }
+
+    function exportLeadsCsv() {
+      const headers = [`Folio`, `Campaña`, `Cliente`, `Municipio`, `Detalle`, `Valor_COP`, `Compromiso_SLA`];
+      const rows = appState.leads.map(function (l) {
+        return [l.id, l.campaign, l.client, l.city, l.detail, l.total, l.sla]
+          .map(function (v) { return `"` + String(v).replace(/"/g, `""`) + `"`; })
+          .join(`,`);
+      });
+      const csv = [headers.join(`,`)].concat(rows).join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `carsystem_campanas_registros.csv`
+        });
+      }
+    }
+
+    // --- Chart.js Conversion Chart ---
+    function initConversionChart() {
+      const canvas = document.getElementById(`conversionChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const blue = readCssVar(`--data-1`) || `#006bd6`;
+      const contextGray = readCssVar(`--data-context`) || `#aeaeb2`;
+      const green = readCssVar(`--data-3`) || `#248a3d`;
+      const gridColor = readCssVar(`--outline-variant`) || `#e5e5ea`;
+      const textColor = readCssVar(`--on-surface-variant`) || `#6e6e73`;
+
+      if (conversionChartInstance) {
+        conversionChartInstance.destroy();
+      }
+
+      conversionChartInstance = new Chart(canvas.getContext(`2d`), {
+        type: `bar`,
+        data: {
+          labels: [`Jul 2026 (real)`, `Ago 2026 (real)`, `Sep 2026 (real)`, `Meta campaña (<30 min)`],
+          datasets: [
+            {
+              label: `Cotizaciones ganadas`,
+              data: [13, 15, 16, 21],
+              backgroundColor: [blue, blue, blue, green],
+              borderRadius: 6,
+              borderSkipped: false
+            },
+            {
+              label: `Cotizaciones perdidas`,
+              data: [20, 20, 12, 11],
+              backgroundColor: contextGray,
+              borderRadius: 6,
+              borderSkipped: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: `top`,
+              align: `start`,
+              labels: {
+                boxWidth: 12,
+                color: textColor,
+                font: { family: `Inter`, size: 12, weight: `500` }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                afterBody: function (items) {
+                  if (!items || items.length === 0) return ``;
+                  const idx = items[0].dataIndex;
+                  const rates = [`39,4 % de cierre`, `42,9 % de cierre`, `57,1 % de cierre`, `65,6 % meta campaña`];
+                  return `Tasa del periodo: ` + (rates[idx] || ``);
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: { color: textColor, font: { family: `Inter`, size: 12 } }
+            },
+            y: {
+              beginAtZero: true,
+              border: { display: false },
+              grid: { color: gridColor },
+              ticks: { color: textColor, stepSize: 5, font: { family: `Inter`, size: 12 } }
+            }
+          }
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    // --- Scroll Reveals ---
+    function setupReveals() {
+      const els = document.querySelectorAll(`.reveal`);
+      if (!(`IntersectionObserver` in window)) {
+        els.forEach(function (el) { el.classList.add(`is-visible`); });
+        return;
+      }
+      const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      els.forEach(function (el) { io.observe(el); });
+    }
+
+    // --- State Persistence via notebookAppApi ---
+    async function persistAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        await window.notebookAppApi.setAppState({
+          quoteSegment: appState.quoteSegment,
+          selectedSku: appState.selectedSku,
+          leads: appState.leads,
+          chatHistory: appState.chatHistory
+        });
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        const saved = await window.notebookAppApi.getAppState();
+        if (saved && typeof saved === `object`) {
+          if (saved.quoteSegment === `B2B` || saved.quoteSegment === `B2C`) {
+            appState.quoteSegment = saved.quoteSegment;
+          }
+          if (typeof saved.selectedSku === `string`) {
+            appState.selectedSku = saved.selectedSku;
+          }
+          if (Array.isArray(saved.leads)) {
+            appState.leads = saved.leads;
+          }
+          if (Array.isArray(saved.chatHistory) && saved.chatHistory.length > 0) {
+            appState.chatHistory = saved.chatHistory;
+          }
+        }
+      }
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+      updateB2BPlanner();
+      runB2CSearch();
+      renderChat();
+      setQuoteSegment(appState.quoteSegment);
+      populateQuoteSkus();
+      renderLeads();
+      initConversionChart();
+      setupReveals();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

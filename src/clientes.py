@@ -11,7 +11,7 @@ import sqlite3
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 
-from .antibot import requiere_humano
+from . import captcha
 from .database import ahora, ahora_iso, get_db, registrar_auditoria
 from .models import CarritoIn, LoginIn, RegistroClienteIn, SeguimientoIn
 from .security import (
@@ -34,10 +34,12 @@ def _perfil(c: dict) -> dict:
             "fecha_consentimiento": c["fecha_consentimiento"], "cuenta_creada": c["cuenta_creada"]}
 
 
-@router.post("/registro", status_code=201, dependencies=[Depends(requiere_humano)])
+@router.post("/registro", status_code=201)
 def registro(datos: RegistroClienteIn, request: Request, con: sqlite3.Connection = Depends(get_db)):
     from .main import limitar
     limitar(request, limite=5, grupo="registro")
+    captcha.verificar(datos.captcha_id, datos.captcha_respuesta, datos.captcha_token,
+                      request.client.host if request.client else "?")
     segmento = "Particular" if datos.tipo_cliente == "particular" else "Taller"
     condicion = "Crédito" if datos.tipo_cliente == "taller_credito" else "Contado"
     momento = ahora().isoformat(timespec="milliseconds")
@@ -66,10 +68,12 @@ def registro(datos: RegistroClienteIn, request: Request, con: sqlite3.Connection
     return {"access_token": crear_token_cliente(cliente_id), "token_type": "bearer", "rol": "cliente"}
 
 
-@router.post("/login", dependencies=[Depends(requiere_humano)])
+@router.post("/login")
 def login_cliente(datos: LoginIn, request: Request):
-    clave = f"cliente|{datos.email}|{request.client.host if request.client else '?'}"
+    ip = request.client.host if request.client else "?"
+    clave = f"cliente|{datos.email}|{ip}"
     verificar_bloqueo(clave)
+    captcha.verificar(datos.captcha_id, datos.captcha_respuesta, datos.captcha_token, ip)
     c = autenticar_cliente(datos.email, datos.password)
     if c is None:
         registrar_fallo(clave)
@@ -88,7 +92,8 @@ def mi_perfil(cliente: dict = Depends(cliente_actual)):
 def mis_cotizaciones(cliente: dict = Depends(cliente_actual), con: sqlite3.Connection = Depends(get_db)):
     filas = con.execute(
         """SELECT q.codigo, q.carrito_id, q.sku, r.producto, q.cantidad, q.estado, q.precio_unit, q.total,
-                  q.vigencia_hasta, q.fecha_solicitud, q.fecha_respuesta, q.respuesta_final
+                  q.vigencia_hasta, q.fecha_solicitud, q.fecha_respuesta, q.respuesta_final,
+                  q.segundos_respuesta, q.fecha_primer_envio, q.segundos_primer_envio, q.estado_envio_cliente
            FROM cotizaciones q JOIN referencias r ON r.sku = q.sku
            WHERE q.cliente_id = ? AND q.fecha_solicitud > ?
            ORDER BY q.id DESC LIMIT 100""",

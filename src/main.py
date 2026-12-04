@@ -32,7 +32,7 @@ from .security import (
     autenticar, crear_respaldo, crear_token, crear_token_baja, equipo, leer_token, limpiar_fallos,
     registrar_fallo, restaurar_respaldo, solo_gerencia, usuario_actual, verificar_bloqueo,
 )
-from . import antibot, asistente, clientes, crm
+from . import antibot, asistente, captcha, clientes, crm, reportes_tablas
 from .antibot import requiere_humano
 from .crm import calcular_rfm
 from .services import ai_service
@@ -381,10 +381,28 @@ def baja_seguimiento(t: str = Query(min_length=10, max_length=600), con: sqlite3
 
 
 # ---------------------------------------------------------------- autenticación
-@app.post("/api/auth/login", tags=["auth"], dependencies=[Depends(requiere_humano)])
+@app.get("/api/auth/captcha/config", tags=["auth"])
+def captcha_config():
+    return captcha.configuracion()
+
+
+@app.get("/api/auth/captcha", tags=["auth"])
+def nuevo_captcha(request: Request):
+    limitar(request, limite=30, grupo="captcha")
+    return captcha.crear()
+
+
+@app.get("/login", include_in_schema=False)
+def pagina_login():
+    return FileResponse(STATIC / "login.html")
+
+
+@app.post("/api/auth/login", tags=["auth"])
 def login(datos: LoginIn, request: Request):
-    clave_bloqueo = f"{datos.email}|{request.client.host if request.client else '?'}"
+    ip = request.client.host if request.client else "?"
+    clave_bloqueo = f"{datos.email}|{ip}"
     verificar_bloqueo(clave_bloqueo)
+    captcha.verificar(datos.captcha_id, datos.captcha_respuesta, datos.captcha_token, ip)
     usuario = autenticar(datos.email, datos.password)
     if usuario is None:
         registrar_fallo(clave_bloqueo)
@@ -947,6 +965,7 @@ app.include_router(crm.router)
 app.include_router(clientes.router)
 app.include_router(asistente.router)
 app.include_router(antibot.router)
+app.include_router(reportes_tablas.router)
 
 # ---------------------------------------------------------------- frontend
 app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")

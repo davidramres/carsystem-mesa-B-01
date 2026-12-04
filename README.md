@@ -7,7 +7,9 @@ motivo que descuenta inventario, indicadores para Power BI y ocho controles de s
 Stack: Python 3.11+ · FastAPI · SQLite · HTML + Tailwind (CDN) + JavaScript servido por la misma API · Gemini · Make.
 
 **Manual de usuario** (clientes, vendedor y gerente, con capturas): [docs/manual_usuario.md](docs/manual_usuario.md) ·
-**Seguridad** (8 controles, OWASP Top 10, Ley 1581, lista antes de publicar): [docs/seguridad.md](docs/seguridad.md)
+**Seguridad** (8 controles, OWASP Top 10, Ley 1581, lista antes de publicar): [docs/seguridad.md](docs/seguridad.md) ·
+**Campañas** (Girletza): `/campanas.html` y [docs/marketing/campanas.md](docs/marketing/campanas.md) ·
+**Quién hizo qué**: [docs/aportes.md](docs/aportes.md)
 
 ## Arranque en 1 comando
 
@@ -27,9 +29,10 @@ reinicios); para empezar de cero: `docker compose down -v`.
 |---|---|
 | Portal de clientes | http://localhost:8000/ (con campaña: `/?c=WA-CMP01`) |
 | Cuenta del cliente y carrito | http://localhost:8000/cuenta.html |
-| Ingreso del equipo (gerente / vendedor) | http://localhost:8000/login.html |
+| Ingreso del equipo (gerente / vendedor), con CAPTCHA | http://localhost:8000/login |
 | Documentación de la API | http://localhost:8000/docs |
-| Datos para Power BI | http://localhost:8000/api/reportes/kpis |
+| Datos para Power BI | http://localhost:8000/api/reportes/kpis y `/api/reportes/tablas/{nombre}` |
+| Referencia de la API | [docs/api.md](docs/api.md) (generada del código) · [docs/api_referencia.pdf](docs/api_referencia.pdf) |
 
 Sin `GEMINI_API_KEY` la bandeja usa un clasificador por reglas de respaldo; sin `MAKE_WEBHOOK_URL` los envíos quedan
 registrados como "simulado" en la tabla `mensajes`. El flujo completo funciona igual.
@@ -50,6 +53,25 @@ registrados como "simulado" en la tabla `mensajes`. El flujo completo funciona i
 6. **Indicadores**: pestaña *Indicadores* o Power BI → la mediana del tiempo de respuesta baja con cada cotización nueva.
 7. **Controles de gerencia**: *Cartera RFM*, *Reglas*, *Auditoría* y *Respaldo* solo existen para gerencia; un asesor
    recibe HTTP 403 en esos endpoints.
+
+## Ingreso con CAPTCHA
+
+Los dos ingresos (`/login` para el equipo y *Ya tengo cuenta* en `cuenta.html` para clientes) piden usuario,
+contraseña y un CAPTCHA que **valida la API** (`src/captcha.py`): el desafío caduca a los 120 s
+(`CAPTCHA_SEGUNDOS`) y es de **un solo uso**, aunque se responda mal; la pantalla pide uno nuevo tras cada intento.
+Se valida antes de la contraseña y se suma al bloqueo por intentos fallidos.
+
+- **Local** (`CAPTCHA_PROVEEDOR=local`, por defecto): suma en SVG para probar en Docker o sin internet. Un bot podría
+  leerla: es un control de demostración.
+- **Publicación** (`CAPTCHA_PROVEEDOR=turnstile` + `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET`): Cloudflare Turnstile,
+  verificado en el servidor. Si falta el secreto, el ingreso se rechaza (falla cerrado).
+
+El registro de clientes (*Crear cuenta*) también pide CAPTCHA, porque entrega una sesión.
+
+Pruebas: `tests/test_captcha.py` (válido, incorrecto, vencido, reutilizado, equipo, cliente y registro, Turnstile sin secreto).
+
+**Datos de demostración**: con la API en marcha, `python3 tools/generar_datos_demo.py` crea 3 cotizaciones
+automáticas, 2 por bandeja confirmadas por el asesor y 3 cierres (datos marcados como prueba, `@example.com`).
 
 ## Roles y CRM
 
@@ -93,6 +115,15 @@ Medidas sugeridas: `Mediana horas = MEDIAN(kpis[horas_respuesta])` filtrando `re
 ganadas / cerradas, `% automáticas`, `% con canal`. Resumen calculado: `/api/reportes/resumen`; ROAS: `/api/reportes/campanas`.
 Tras crear una cotización, pulsa *Actualizar* en Power BI.
 
+**Tablas del expediente desde la API** (mismo token, sin datos personales): `/api/reportes/tablas` lista las
+disponibles y `/api/reportes/tablas/{nombre}` entrega una: `productos` (con alerta de stock), `clientes` (solo
+`cliente_id`, segmento, ciudad y condición de pago), `cotizaciones_historicas`, `ventas`, `interacciones`, `pqr` (sin la
+descripción libre), `campanas` y `publicaciones`. Consulta M en `docs/powerbi.md`.
+
+**Mostrarlo a alguien fuera de este computador** (Docker publica el puerto solo en `127.0.0.1`): túnel HTTPS temporal
+con `cloudflared tunnel --url http://localhost:8000`, con `REPORTES_TOKEN` definido. Cerrar el túnel y cambiar el token
+al terminar.
+
 ## Cumplimiento de la guía
 
 Ver [docs/cumplimiento.md](docs/cumplimiento.md): cada requisito con su estado y evidencia.
@@ -106,6 +137,8 @@ python -m pytest -q
 Cubren: 5 casos de precio con margen mínimo (+ todas las referencias × segmentos), 403 para asesor en precios/RFM/
 respaldo/auditoría, 3 intentos de prompt injection, Ley 1581 obligatoria, SQL injection en filtros, flujo por las dos
 ramas, cierre con descuento de existencias, máximo de recordatorios, reporte de KPI y respaldo/restauración.
+También: CAPTCHA de un solo uso en ingreso y registro, pase "Soy humano" en cotizar y asistente, cabeceras de
+seguridad, reportes por tabla sin datos personales y campañas rastreables. **113 pruebas en verde** (3 de diciembre).
 
 ## Estructura
 

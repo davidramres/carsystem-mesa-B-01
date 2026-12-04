@@ -32,6 +32,10 @@ El `.pbix` se arma en Power BI Desktop (Windows) con esta guía, en unos 20 minu
 institucional, verde = cumple meta, ámbar = cerca, rojo = no cumple). Tema generado por el equipo con Gemini
 (declarado en `docs/nota_ia.md`).
 
+Encabezado de página (Girletza): *Insertar → Imagen* → `docs/marketing/original_girletza/banner_dashboard_kpis.jpg`,
+ancho completo arriba de cada página. Nota para Jennifer: la pieza repite "DASHBOARD DE KPIS"; pedir a Girletza la
+versión corregida antes de la entrega final.
+
 ## 1. Consultas (Inicio → Obtener datos → Consulta en blanco → Editor avanzado)
 
 **kpis** (una fila por cotización: histórico + MVP, sin datos personales)
@@ -71,6 +75,21 @@ let
 in
     Tabla
 ```
+
+**Tablas del expediente desde la API** (opcional, mismo token; sin datos personales). Con dos parámetros de texto
+`BaseUrl` (sin `/` final) y `Token`, una consulta por tabla (`productos`, `clientes`, `cotizaciones_historicas`, `ventas`,
+`interacciones`, `pqr`, `campanas`, `publicaciones`):
+
+```m
+let
+    Fuente = Json.Document(Web.Contents(BaseUrl, [RelativePath = "api/reportes/tablas/productos", Headers = [#"X-Reporte-Token" = Token]])),
+    Tabla = Table.FromRecords(Fuente)
+in
+    Tabla
+```
+
+Relaciones: `kpis[sku]` → `productos[sku]`; `kpis[campana_id]` → `campanas[campana_id]`; `ventas[sku]` → `productos[sku]`.
+`/api/reportes/kpis` no cambió con estas tablas: las consultas ya hechas siguen funcionando.
 
 ## 2. Medidas DAX (tabla kpis → Nueva medida)
 

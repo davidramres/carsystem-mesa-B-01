@@ -1,2 +1,5 @@
 campana_id,nombre,canal,tipo,fecha_inicio,fecha_fin,inversion_cop,alcance,clics,contactos_registrados,cotizaciones_con_origen,ventas_con_origen,valor_ventas_con_origen_cop
 LAN-01,Lanzamiento nueva imagen Carsystem 360,WhatsApp e Instagram,Lanzamiento,2026-12-01,2026-12-31,0,,,,,,
+TALL-01,Tu taller no se detiene (talleres B2B),WhatsApp,Captación B2B,2026-12-01,2026-12-31,0,,,,,,
+PART-01,El repuesto correcto a la primera (particulares B2C),Instagram,Conversión B2C,2026-12-01,2026-12-31,0,,,,,,
+EXPR-01,Conversión Exprés: cotiza y recibe el mismo día,WhatsApp e Instagram,Conversión,2026-12-01,2026-12-31,0,,,,,,

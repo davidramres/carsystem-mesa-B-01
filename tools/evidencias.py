@@ -32,6 +32,20 @@ from src.main import app  # noqa: E402
 from src.services import ai_service  # noqa: E402
 
 
+def captcha() -> dict:
+    """Desafío con respuesta conocida en la base TEMPORAL (el real solo guarda el hash)."""
+    from datetime import timedelta
+    from src import captcha as cap
+    from src.database import ahora, conectar
+    cid = secrets.token_urlsafe(16)
+    con = conectar()
+    with con:
+        con.execute("INSERT INTO captchas (id, respuesta_hash, expira_en, usado) VALUES (?, ?, ?, 0)",
+                    (cid, cap._hash(cid, "7"), (ahora() + timedelta(seconds=120)).isoformat()))
+    con.close()
+    return {"captcha_id": cid, "captcha_respuesta": "7"}
+
+
 def bloque(texto: str) -> str:
     return "```\n" + texto.strip() + "\n```"
 
@@ -43,13 +57,13 @@ def main() -> None:
     with TestClient(app) as c:
         desafio = c.get("/api/antibot/config").json()["desafio"]
         c.headers["X-Humano"] = c.post("/api/antibot/verificar", json={"desafio": desafio, "casilla": True}).json()["pase"]
-        tg = {"Authorization": "Bearer " + c.post("/api/auth/login", json={"email": "gerencia@evidencia.local", "password": CLAVE_G}).json()["access_token"]}
-        ta = {"Authorization": "Bearer " + c.post("/api/auth/login", json={"email": "asesor@evidencia.local", "password": CLAVE_A}).json()["access_token"]}
+        tg = {"Authorization": "Bearer " + c.post("/api/auth/login", json={"email": "gerencia@evidencia.local", "password": CLAVE_G, **captcha()}).json()["access_token"]}
+        ta = {"Authorization": "Bearer " + c.post("/api/auth/login", json={"email": "asesor@evidencia.local", "password": CLAVE_A, **captcha()}).json()["access_token"]}
 
         con = sqlite3.connect(os.environ["CARSYSTEM_DB"])
         hashes = con.execute("SELECT email, rol, substr(password_hash, 1, 7) || '…' FROM usuarios").fetchall()
         con.close()
-        fallos = [c.post("/api/auth/login", json={"email": "intruso@x.co", "password": "x"}).status_code for _ in range(6)]
+        fallos = [c.post("/api/auth/login", json={"email": "intruso@x.co", "password": "x", **captcha()}).status_code for _ in range(6)]
         md += ["## 1. Autenticación con hash (bcrypt)", bloque("\n".join(f"{e} ({r}): {h}" for e, r, h in hashes)),
                f"Intentos fallidos seguidos: {fallos} → bloqueo temporal (429).", ""]
 
@@ -58,7 +72,7 @@ def main() -> None:
         r3 = c.put("/api/admin/referencias/FR-101/precio", json={"precio_lista": 130000}, headers=tg)
         r4 = c.get("/api/crm/clientes", headers={"Authorization": "Bearer " + c.post("/api/clientes/registro", json={
             "nombre": "Cliente Evidencia", "correo": "cliente@evidencia.local", "password": "ClaveCliente2026",
-            "tipo_cliente": "particular", "acepta_ley_1581": True}).json()["access_token"]})
+            "tipo_cliente": "particular", "acepta_ley_1581": True, **captcha()}).json()["access_token"]})
         md += ["## 2. Rol verificado en la API (solo gerencia cambia precios y ve RFM)", bloque(
             f"PUT precio como vendedor  -> {r1.status_code} {r1.json()['detail']}\n"
             f"GET RFM como vendedor     -> {r2.status_code} {r2.json()['detail']}\n"

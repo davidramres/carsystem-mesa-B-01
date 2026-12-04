@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="/img/favicon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Carsystem · Panel del equipo</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -11,8 +12,7 @@
   <a href="#vista" class="solo-lector">Saltar al contenido</a>
   <header class="sticky top-0 z-30 bg-marca-900 text-white shadow-md">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-      <!-- LOGO: reemplazar este texto por <img src="/logo.svg" alt="Carsystem 360" class="h-7 w-auto"> cuando esté listo. -->
-      <p class="font-bold shrink-0">Carsystem <span class="text-acento-400">360</span> <span class="font-normal text-marca-200 text-sm">· Panel</span></p>
+      <p class="font-bold shrink-0 flex items-center gap-2"><span class="inline-flex items-center bg-white rounded-lg px-2 py-1 shrink-0"><img src="/img/logo_carsystem.png" alt="Carsystem" class="h-7 w-auto"></span><span><span class="solo-lector">Carsystem </span><span class="text-acento-400">360</span> <span class="font-normal text-marca-200 text-sm">· Panel</span></span></p>
       <div class="text-sm flex items-center gap-3 min-w-0">
         <span id="quien" class="text-marca-100 truncate"></span>
         <button id="salir" type="button" class="shrink-0 border border-marca-600 rounded-lg px-3 py-1 hover:bg-marca-800">Salir</button>
@@ -115,12 +115,23 @@ function formCierre(c) {
     } }, "Cerrar"));
 }
 
+// Primera respuesta ENVIADA al cliente: tiempo desde la solicitud y si Make la envió de verdad o fue simulada.
+function envioCliente(c) {
+  const seg = s => s < 1 ? `${Math.max(1, Math.round(s * 1000))} ms` : s < 90 ? `${s.toFixed(1)} s` : `${(s / 60).toFixed(1)} min`;
+  const estilo = { enviado: "text-emerald-700", simulado: "text-amber-700", error: "text-red-700" }[c.estado_envio_cliente] || "text-slate-500";
+  const texto = c.segundos_primer_envio != null
+    ? `enviada en ${seg(c.segundos_primer_envio)} · Make ${c.estado_envio_cliente}`
+    : (c.estado_envio_cliente === "error" ? "envío con error" : "envío pendiente");
+  return el("span", { class: `text-xs ${estilo}` }, texto);
+}
+
 async function vistaRespondidas() {
   const d = await api("/api/asesor/cotizaciones?grupo=respondidas");
   motivos = { ganada: d.motivos_ganada, perdida: d.motivos_perdida };
   maxRecordatorios = d.max_recordatorios;
   const filas = d.cotizaciones.map(c => el("tr", {},
-    td(el("strong", {}, c.codigo), el("br"), el("span", { class: "text-xs text-slate-600" }, c.es_automatica ? "automática" : "asesor")),
+    td(el("strong", {}, c.codigo), el("br"), el("span", { class: "text-xs text-slate-600" }, c.es_automatica ? "automática" : "asesor"),
+      el("br"), envioCliente(c)),
     td(c.cliente_nombre, el("br"), el("span", { class: "text-xs text-slate-600" }, `${SEG[c.segmento] || c.segmento} · ${c.canal}`)),
     td(`${c.producto} × ${c.cantidad}`),
     td(COP.format(c.total)),
