@@ -333,8 +333,10 @@ Los envía Make (por Gmail) en segundos; si Make no está configurado quedan reg
 ## 7. Tablero de Power BI
 
 1. Con el sistema corriendo, abre `docs/carsystem.pbix` en Power BI Desktop.
-2. Pulsa **Inicio → Actualizar**. Si pregunta cómo conectarse a `localhost`, elige **Anónimo**.
-3. Si el servidor tiene `REPORTES_TOKEN`, agrega en la consulta el encabezado `X-Reporte-Token`.
+2. Los reportes están protegidos con `REPORTES_TOKEN`. La primera vez: **Inicio → Transformar datos → Editar
+   parámetros** → pega el valor de `REPORTES_TOKEN` del archivo `.env` en `ReporteToken`.
+3. Pulsa **Inicio → Actualizar**. Si pregunta cómo conectarse a `localhost`, elige **Anónimo** (el token va en el
+   encabezado `X-Reporte-Token`, no en la conexión).
 
 Detalle de consultas, medidas y páginas: `docs/powerbi.md`.
 

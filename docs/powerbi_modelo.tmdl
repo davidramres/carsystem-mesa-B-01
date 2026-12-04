@@ -175,7 +175,7 @@ createOrReplace
 			mode: import
 			source =
 					let
-					    Fuente = Json.Document(Web.Contents("http://localhost:8000/api/reportes/kpis")),
+					    Fuente = Json.Document(Web.Contents("http://localhost:8000/api/reportes/kpis", [Headers = [#"X-Reporte-Token" = ReporteToken]])),
 					    Tabla = Table.FromRecords(Fuente, {"origen", "cotizacion_id", "fecha", "cliente_id", "segmento", "sku", "categoria", "cantidad", "canal", "con_canal", "campana_id", "codigo_campana", "horas_respuesta", "segundos_respuesta", "respondida", "es_automatica", "rama", "estado", "cerrada", "motivo", "version_ab", "recordatorios", "recuperada", "venta_cruzada", "valor_cop"}, MissingField.UseNull),
 					    Tipos = Table.TransformColumnTypes(Tabla, {{"fecha", type date}, {"cantidad", Int64.Type}, {"horas_respuesta", type number}, {"segundos_respuesta", type number}, {"recordatorios", Int64.Type}, {"valor_cop", Int64.Type}, {"con_canal", type logical}, {"respondida", type logical}, {"es_automatica", type logical}, {"cerrada", type logical}, {"recuperada", type logical}, {"venta_cruzada", type logical}})
 					in
@@ -266,7 +266,7 @@ createOrReplace
 			mode: import
 			source =
 					let
-					    Fuente = Json.Document(Web.Contents("http://localhost:8000/api/reportes/campanas")),
+					    Fuente = Json.Document(Web.Contents("http://localhost:8000/api/reportes/campanas", [Headers = [#"X-Reporte-Token" = ReporteToken]])),
 					    Tabla = Table.FromRecords(Fuente, {"campana_id", "nombre", "canal", "inversion_cop", "ventas_con_origen", "valor_ventas_cop", "roas", "roas_minimo", "alerta_roas", "costo_por_venta", "supera_costo_maximo", "escenario_menos_20_inversion", "escenario_roas_si_ventas_se_mantienen", "cotizaciones_mvp"}, MissingField.UseNull),
 					    Tipos = Table.TransformColumnTypes(Tabla, {{"inversion_cop", Int64.Type}, {"ventas_con_origen", Int64.Type}, {"valor_ventas_cop", Int64.Type}, {"roas", type number}, {"roas_minimo", type number}, {"alerta_roas", type logical}, {"costo_por_venta", type number}, {"supera_costo_maximo", type logical}, {"escenario_menos_20_inversion", type number}, {"escenario_roas_si_ventas_se_mantienen", type number}, {"cotizaciones_mvp", Int64.Type}})
 					in
@@ -288,10 +288,11 @@ createOrReplace
 			mode: import
 			source =
 					let
-					    Fuente = Json.Document(Web.Contents("http://localhost:8000/api/reportes/resumen")),
+					    Fuente = Json.Document(Web.Contents("http://localhost:8000/api/reportes/resumen", [Headers = [#"X-Reporte-Token" = ReporteToken]])),
 					    Metas = Record.ToTable(Fuente[metas]),
 					    Renombrada = Table.RenameColumns(Metas, {{"Name", "meta"}, {"Value", "valor"}}),
 					    Tipos = Table.TransformColumnTypes(Renombrada, {{"valor", type number}})
 					in
 					    Tipos
 
+	expression ReporteToken = "PEGAR_AQUI_EL_REPORTES_TOKEN" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

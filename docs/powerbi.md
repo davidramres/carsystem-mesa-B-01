@@ -1,5 +1,17 @@
 # Tablero Power BI (docs/carsystem.pbix)
 
+## Reportes protegidos con token (2026-12-04)
+
+`REPORTES_TOKEN` está encendido: sin el encabezado `X-Reporte-Token` la API responde 401. Las 3 consultas del `.pbix`
+lo envían desde el parámetro de Power BI **`ReporteToken`** (`Web.Contents(url, [Headers = [#"X-Reporte-Token" =
+ReporteToken]])`).
+
+- En el repositorio, `docs/carsystem.pbix` trae `ReporteToken = "PEGAR_AQUI_EL_REPORTES_TOKEN"`: el token nunca va a
+  GitHub. Para usarlo: *Inicio → Transformar datos → Editar parámetros* → pegar el valor de `REPORTES_TOKEN` del `.env`
+  → *Actualizar*.
+- La copia de trabajo con el token puesto está fuera del repositorio (carpeta de entrega del equipo).
+- La pestaña *Indicadores* del panel usa la sesión del equipo, así que no necesita el token.
+
 ## Estado (2026-12-02)
 
 `docs/carsystem.pbix` está armado y conectado a la API local (`http://localhost:8000`, que debe estar corriendo):
