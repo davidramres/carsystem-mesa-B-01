@@ -1,5 +1,5 @@
 pqr_id,urgencia_esperada,nota
-PQR-01,Media,Garantía de batería (1 de 4) sin vehículo detenido: mismo criterio que PQR-07
+PQR-01,Alta,Revisada 2026-12-03 tras la 1ª medición: batería recién instalada que falla a los 2 días (regla 7: repuesto recién instalado que falla) con riesgo de dejar el vehículo varado
 PQR-02,Baja,Reclamo ya resuelto: se recogió y se cambió
 PQR-03,Baja,Queja informativa sobre domicilio
 PQR-04,Alta,Pedido llegó incompleto (1 de 2 radiadores)
@@ -7,5 +7,5 @@ PQR-05,Baja,Trámite de factura
 PQR-06,Alta,Entrega tardía: el vehículo quedó un día más en el taller
 PQR-07,Media,Pendiente prueba de carga con el proveedor
 PQR-08,Baja,Consulta de compatibilidad
-PQR-09,Media,Respuesta tardía: cliente insatisfecho que ya se fue con otro proveedor
+PQR-09,Baja,Revisada 2026-12-03 tras la 1ª medición: el cliente ya resolvió con otro proveedor; no hay vehículo detenido ni venta que rescatar con una respuesta
 PQR-10,Baja,Ya reemplazado en la siguiente ruta
