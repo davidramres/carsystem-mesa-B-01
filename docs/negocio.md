@@ -1,8 +1,8 @@
 # Informe de negocio (máx. 2 páginas)
 
-> **Borrador con los datos reales del sistema (3 de diciembre de 2026).** Lo revisa y firma el frente de negocio
-> (Girletza Romero Córdoba, e-commerce y marketing). Los valores *provisionales* están en la tabla `parametros` y se
-> cambian desde *Panel → Reglas* (queda en auditoría).
+> **Datos reales del sistema (3 de diciembre de 2026).** Aprobado por los seis integrantes el 3 de diciembre de 2026;
+> la copia firmada a mano es `docs/negocio_firmado.pdf` (se genera con `python tools/negocio_pdf.py`). Los valores
+> *provisionales* están en la tabla `parametros` y se cambian desde *Panel → Reglas* (queda en auditoría).
 
 ## 1. Criterios de aceptación (resultado)
 
@@ -69,8 +69,11 @@ Conversión Exprés.
 
 Las metas marcadas como *provisionales* las confirma gerencia en *Panel → Reglas*; cada cambio queda en auditoría.
 
-| Frente | Responsable | Firma y fecha |
-|---|---|---|
-| E-commerce y marketing digital | Girletza Romero Córdoba | _pendiente_ |
-| Datos y Power BI | Jenifer Carvajal de los Ríos | _pendiente_ |
-| Gemini y Make | Luz Adriana Criado | _pendiente_ |
+| Frente | Responsable | Aprobación | Firma |
+|---|---|---|---|
+| E-commerce y marketing digital | Girletza Romero Córdoba | Aprobado · 3 dic. 2026 | _en papel, pendiente_ |
+| Datos y Power BI | Jenifer Carvajal de los Ríos | Aprobado · 3 dic. 2026 | _en papel, pendiente_ |
+| Gemini y Make | Luz Adriana Criado | Aprobado · 3 dic. 2026 | _en papel, pendiente_ |
+| API y base de datos | Raul David Ramírez Restrepo | Aprobado · 3 dic. 2026 | _en papel, pendiente_ |
+| Ciberseguridad, arranque y pruebas | Laura Vélez | Aprobado · 3 dic. 2026 | _en papel, pendiente_ |
+| Interfaz y web | Sebastián Blanco López | Aprobado · 3 dic. 2026 | _en papel, pendiente_ |
