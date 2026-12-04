@@ -124,7 +124,7 @@ def test_campana_propia_de_lanzamiento(client, solicitud):
 def test_casos_gemini_versionados_en_instrucciones():
     from src.services import ai_service
     texto = ai_service.instrucciones()
-    assert "CASOS DE REFERENCIA (v1" in texto
+    assert f"CASOS DE REFERENCIA ({ai_service.VERSION_INSTRUCCIONES}" in texto
     assert sum(1 for linea in texto.splitlines() if linea.startswith('- "')) == 8
 
 
