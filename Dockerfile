@@ -1,5 +1,5 @@
 # Imagen del MVP Carsystem 360: API FastAPI + frontend estático + asistente con IA + SQLite en un volumen.
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
