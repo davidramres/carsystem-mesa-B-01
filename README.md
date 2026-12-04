@@ -158,5 +158,6 @@ src/static/              index.html, login.html, dashboard.html, app.js
 data/                    CSV del expediente + compatibilidad + base de conocimiento
 tools/evidencias.py      genera la evidencia de los 8 controles (docs/evidencias/)
 tools/evaluar_ia.py      mide la IA sobre las 10 PQR, 8 mensajes nuevos y 4 ataques (docs/evaluacion_ia.md)
+tools/pruebas_humo.py    210 verificaciones de punta a punta contra un servidor en marcha (correr sobre una copia)
 docs/                    cumplimiento, despliegue, negocio, nota de IA, aportes, Power BI, Make, evidencias
 ```
